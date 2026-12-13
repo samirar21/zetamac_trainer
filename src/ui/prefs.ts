@@ -1,0 +1,50 @@
+import type { DeviceType, GameSettings } from '../core/types';
+import { CLASSIC_SETTINGS, cloneSettings, sanitizeSettings } from '../core/settings';
+import { detectDevice } from '../core/device';
+
+export type DevicePref = 'auto' | DeviceType;
+
+export interface DrillPrefs {
+  durationSec: number;
+  /** Graduation target as a fraction of the overall median (1 = median, 0.8 = 20% faster). */
+  targetFactor: number;
+  /** Absolute target in ms; when set, overrides targetFactor. */
+  targetMs: number | null;
+}
+
+export interface Prefs {
+  custom: GameSettings;
+  device: DevicePref;
+  drill: DrillPrefs;
+}
+
+const KEY = 'zt.prefs.v1';
+
+const DEFAULTS: Prefs = {
+  custom: cloneSettings(CLASSIC_SETTINGS),
+  device: 'auto',
+  drill: { durationSec: 300, targetFactor: 1, targetMs: null },
+};
+
+export function loadPrefs(): Prefs {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return structuredClone(DEFAULTS);
+    const p = JSON.parse(raw) as Partial<Prefs>;
+    return {
+      custom: sanitizeSettings({ ...DEFAULTS.custom, ...(p.custom ?? {}) }),
+      device: p.device ?? 'auto',
+      drill: { ...DEFAULTS.drill, ...(p.drill ?? {}) },
+    };
+  } catch {
+    return structuredClone(DEFAULTS);
+  }
+}
+
+export function savePrefs(p: Prefs): void {
+  localStorage.setItem(KEY, JSON.stringify(p));
+}
+
+export function resolveDevice(pref: DevicePref): DeviceType {
+  return pref === 'auto' ? detectDevice() : pref;
+}
