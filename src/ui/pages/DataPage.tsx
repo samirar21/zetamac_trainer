@@ -30,7 +30,7 @@ export default function DataPage() {
         <p>
           {c ? (
             <>
-              {c.sessions.toLocaleString()} sessions · {c.attempts.toLocaleString()} logged problems · {c.unsynced.toLocaleString()} not yet synced
+              {c.sessions.toLocaleString()} sessions · {c.attempts.toLocaleString()} logged problems · {c.unsynced.toLocaleString()} records not yet synced
             </>
           ) : (
             'Loading…'
