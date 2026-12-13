@@ -1,4 +1,5 @@
 import { fmtMs } from '../format';
+import { vars } from '../console/kit';
 
 export interface SplitRow {
   label: string;
@@ -15,11 +16,11 @@ export function SplitBars({ rows }: { rows: SplitRow[] }) {
         <span><i className="sw sw-hes" /> hesitation (to first key)</span>
         <span><i className="sw sw-exe" /> execution (typing → correct)</span>
       </div>
-      {rows.map((r) => {
+      {rows.map((r, i) => {
         const h = Number.isFinite(r.hesitation) ? r.hesitation : 0;
         const e = Number.isFinite(r.execution) ? r.execution : 0;
         return (
-          <div className="split-row" key={r.label} title={`${r.label}: hesitation ${fmtMs(h)}, execution ${fmtMs(e)}`}>
+          <div className="split-row" key={r.label} style={vars({ '--i': i })} title={`${r.label}: hesitation ${fmtMs(h)}, execution ${fmtMs(e)}`}>
             <span className="split-label">{r.label}</span>
             <span className="split-track">
               <span className="seg seg-hes" style={{ width: `${(h / max) * 100}%` }} />

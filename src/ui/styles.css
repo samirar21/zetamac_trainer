@@ -19,8 +19,8 @@
 
 * { box-sizing: border-box; }
 /* Nothing animates in the app chrome or during a run (the dashboard opts into a one-off entrance). */
-*, *::before, *::after { transition: none !important; }
-.game, .game *, .menu, .menu *, .end, .end * { animation: none !important; }
+/* The game, menu and end screen never animate. The console pages (dashboard, data) opt in. */
+.game, .game *, .menu, .menu *, .end, .end *, .nav, .nav * { animation: none !important; transition: none !important; }
 
 html, body, #root { height: 100%; }
 body {
@@ -213,6 +213,6 @@ section.section { overflow-x: auto; }
   .tile-value { font-size: 26px; }
 }
 
-/* Dashboard route: nav blends into the dashboard's darker canvas. */
-.app.route-dashboard { background: #07090d; }
-.app.route-dashboard .nav { background: #07090d; border-bottom-color: rgba(148, 163, 184, 0.12); }
+/* Console routes (dashboard, data): nav blends into the darker canvas. */
+.app.route-dashboard, .app.route-data { background: #07090d; }
+.app.route-dashboard .nav, .app.route-data .nav { background: #07090d; border-bottom-color: rgba(148, 163, 184, 0.12); }

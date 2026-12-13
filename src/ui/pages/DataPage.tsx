@@ -1,16 +1,41 @@
 import { useEffect, useRef, useState } from 'react';
 import { counts } from '../../logging/repo';
-import { db } from '../../logging/db';
+import { db, getMeta } from '../../logging/db';
 import { attemptsCsv, buildBackup, download, importFile, sessionsCsv } from '../../io/exportImport';
 import { getSyncStatus, onSyncStatus, requestSync, syncConfigured, type SyncStatus } from '../../sync/scheduler';
+import { Card, Header, Kpi, Shell, vars } from '../console/kit';
+
+type Counts = { attempts: number; sessions: number; unsynced: number };
+
+const int = (v: number) => (Number.isFinite(v) ? Math.round(v).toLocaleString() : '—');
+
+function statusView(s: SyncStatus): { dot: 'good' | 'warn' | 'bad'; label: string; cls: string } {
+  switch (s.state) {
+    case 'disabled':
+      return { dot: 'warn', label: 'Local only', cls: 'status-warn' };
+    case 'signed-out':
+      return { dot: 'warn', label: 'Signed out', cls: 'status-warn' };
+    case 'syncing':
+      return { dot: 'good', label: 'Syncing…', cls: 'status-ok' };
+    case 'error':
+      return { dot: 'bad', label: 'Sync error', cls: 'status-bad' };
+    case 'idle':
+      return { dot: 'good', label: 'Synced', cls: 'status-ok' };
+  }
+}
 
 export default function DataPage() {
-  const [c, setC] = useState<{ attempts: number; sessions: number; unsynced: number } | null>(null);
-  const [msg, setMsg] = useState<string | null>(null);
+  const [c, setC] = useState<Counts | null>(null);
+  const [lastSync, setLastSync] = useState<number | null>(null);
+  const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
   const [status, setStatus] = useState<SyncStatus>(getSyncStatus);
+  const [over, setOver] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const refresh = () => void counts().then(setC);
+  const refresh = () => {
+    void counts().then(setC);
+    void getMeta<number>('lastSyncAt').then((t) => setLastSync(t ?? null));
+  };
   useEffect(() => {
     refresh();
     return onSyncStatus((s) => {
@@ -20,90 +45,130 @@ export default function DataPage() {
   }, []);
 
   const stamp = new Date().toISOString().slice(0, 10);
+  const sv = statusView(status);
+
+  const doImport = async (f: File | undefined) => {
+    if (!f) return;
+    try {
+      const r = await importFile(f.name, await f.text());
+      setMsg({ text: `✓ Imported ${r.sessions.toLocaleString()} sessions and ${r.attempts.toLocaleString()} problems`, ok: true });
+      refresh();
+      requestSync('manual');
+    } catch (err) {
+      setMsg({ text: `Import failed: ${err instanceof Error ? err.message : String(err)}`, ok: false });
+    }
+  };
 
   return (
-    <div className="page data-page">
-      <h1>Data &amp; sync</h1>
+    <Shell>
+      <Header
+        dot={sv.dot}
+        eyebrow={<>Storage · {syncConfigured ? 'cloud sync available' : 'local-only deployment'}</>}
+        title="Data & sync"
+        sub="Local-first: every problem is written to this device before anything else. Sync is optional."
+      />
 
-      <section className="section">
-        <h2>Local data</h2>
-        <p>
-          {c ? (
-            <>
-              {c.sessions.toLocaleString()} sessions · {c.attempts.toLocaleString()} logged problems · {c.unsynced.toLocaleString()} records not yet synced
-            </>
-          ) : (
-            'Loading…'
-          )}
-        </p>
-        <p className="muted small">Everything is stored in this browser first (IndexedDB). Sync is optional.</p>
-      </section>
-
-      <section className="section">
-        <h2>Cloud sync</h2>
-        {!syncConfigured ? (
-          <p className="muted">
-            Sync isn’t configured on this deployment (no Supabase env vars). The app works fully in local-only mode — see the README to enable sync.
-          </p>
-        ) : (
-          <Auth status={status} />
-        )}
-      </section>
-
-      <section className="section">
-        <h2>Backup &amp; export</h2>
-        <div className="row">
-          <button onClick={async () => download(`zetamac-backup-${stamp}.json`, JSON.stringify(await buildBackup()), 'application/json')}>
-            Export JSON (full backup)
-          </button>
-          <button onClick={async () => download(`zetamac-attempts-${stamp}.csv`, await attemptsCsv(), 'text/csv')}>Export attempts CSV</button>
-          <button onClick={async () => download(`zetamac-sessions-${stamp}.csv`, await sessionsCsv(), 'text/csv')}>Export sessions CSV</button>
+      <div className="grid grid-kpi">
+        <Kpi delay={200} label="Sessions" value={c?.sessions ?? NaN} format={int} foot="stored on this device" />
+        <Kpi delay={260} label="Problems logged" value={c?.attempts ?? NaN} format={int} foot="one row per problem shown" />
+        <Kpi
+          delay={320}
+          label="Pending upload"
+          value={c?.unsynced ?? NaN}
+          format={int}
+          foot={syncConfigured ? 'records not yet in the cloud' : 'sync not configured'}
+          chip={c && c.unsynced === 0 && status.state === 'idle' ? <span className="chip up pop">✓ in sync</span> : null}
+        />
+        <div className="card kpi rise" style={vars({ '--d': '380ms' })}>
+          <div className="kpi-foot">
+            <span className="kpi-label">Cloud status</span>
+          </div>
+          <div className={`kpi-text ${sv.cls}`}>{sv.label}</div>
+          <div className="kpi-foot">
+            <span>{lastSync ? `last sync ${new Date(lastSync).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}` : 'never synced'}</span>
+          </div>
         </div>
-        <div className="row">
-          <button onClick={() => fileRef.current?.click()}>Import JSON / CSV…</button>
+      </div>
+
+      <div className="grid grid-data">
+        <Card idx="01" title="Cloud sync" delay={440} note="Syncs on page load and in the background after each run, never during a run.">
+          {!syncConfigured ? (
+            <p className="card-note">
+              This deployment has no Supabase environment variables, so the app runs fully in local-only mode. See the README to enable
+              sync across your laptop and phone.
+            </p>
+          ) : (
+            <Auth status={status} lastSync={lastSync} />
+          )}
+        </Card>
+
+        <Card idx="02" title="Backup & export" delay={500} note="Independent of Supabase. Imports merge by id, so nothing is duplicated or overwritten.">
+          <div className="actions stagger">
+            <button className="action" style={vars({ '--i': 0 })} onClick={async () => download(`zetamac-backup-${stamp}.json`, JSON.stringify(await buildBackup()), 'application/json')}>
+              <span className="action-top"><span className="action-title">Full backup</span><span className="badge">JSON</span></span>
+              <span className="action-desc">Sessions, every problem and spaced-repetition state.</span>
+            </button>
+            <button className="action" style={vars({ '--i': 1 })} onClick={async () => download(`zetamac-attempts-${stamp}.csv`, await attemptsCsv(), 'text/csv')}>
+              <span className="action-top"><span className="action-title">Problems</span><span className="badge">CSV</span></span>
+              <span className="action-desc">One row per problem, for spreadsheets.</span>
+            </button>
+            <button className="action" style={vars({ '--i': 2 })} onClick={async () => download(`zetamac-sessions-${stamp}.csv`, await sessionsCsv(), 'text/csv')}>
+              <span className="action-top"><span className="action-title">Sessions</span><span className="badge">CSV</span></span>
+              <span className="action-desc">Scores, modes, settings and dates.</span>
+            </button>
+          </div>
+          <div
+            className={`drop ${over ? 'over' : ''}`}
+            role="button"
+            tabIndex={0}
+            onClick={() => fileRef.current?.click()}
+            onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && fileRef.current?.click()}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setOver(true);
+            }}
+            onDragLeave={() => setOver(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setOver(false);
+              void doImport(e.dataTransfer.files[0]);
+            }}
+          >
+            <b>Import</b> — drop a JSON or CSV backup here, or click to choose a file
+          </div>
           <input
             ref={fileRef}
             type="file"
             accept=".json,.csv,application/json,text/csv"
             hidden
-            onChange={async (e) => {
+            onChange={(e) => {
               const f = e.target.files?.[0];
               e.target.value = '';
-              if (!f) return;
-              try {
-                const r = await importFile(f.name, await f.text());
-                setMsg(`Imported ${r.sessions} new sessions and ${r.attempts} new problems.`);
-                refresh();
-                requestSync('manual');
-              } catch (err) {
-                setMsg(`Import failed: ${err instanceof Error ? err.message : String(err)}`);
-              }
+              void doImport(f);
             }}
           />
-        </div>
-        {msg && <p className="small">{msg}</p>}
-        <p className="muted small">Imports merge by id: nothing already present is duplicated or overwritten.</p>
-      </section>
+          {msg && <p key={msg.text} className={`notice toast ${msg.ok ? 'status-ok' : 'status-bad'}`}>{msg.text}</p>}
+        </Card>
+      </div>
 
-      <section className="section danger">
-        <h2>Reset</h2>
+      <Card idx="03" title="Danger zone" delay={560} className="danger-card" note="Clears this browser only. Synced data stays in the cloud and re-downloads on the next sync. Export a backup first if unsure.">
         <button
-          className="danger-btn"
+          className="btn-ghost btn-danger"
           onClick={async () => {
-            if (!confirm('Delete ALL local data in this browser? Synced data stays in the cloud and will re-download on the next sync. Export a backup first if unsure.')) return;
+            if (!confirm('Delete ALL local data in this browser?')) return;
             await Promise.all([db.attempts.clear(), db.sessions.clear(), db.reviews.clear(), db.meta.clear()]);
-            setMsg('Local data cleared.');
+            setMsg({ text: 'Local data cleared.', ok: true });
             refresh();
           }}
         >
           Clear local data
         </button>
-      </section>
-    </div>
+      </Card>
+    </Shell>
   );
 }
 
-function Auth({ status }: { status: SyncStatus }) {
+function Auth({ status, lastSync }: { status: SyncStatus; lastSync: number | null }) {
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -118,15 +183,20 @@ function Auth({ status }: { status: SyncStatus }) {
   if (signedIn || userEmail) {
     return (
       <div>
-        <p>
-          Signed in as <b>{userEmail ?? ('email' in status ? status.email : '')}</b>.{' '}
-          {status.state === 'syncing' && 'Syncing…'}
-          {status.state === 'idle' && (status.lastSyncAt ? `Last synced ${new Date(status.lastSyncAt).toLocaleString()}.` : 'Not synced yet.')}
-          {status.state === 'error' && <span className="bad">Sync error: {status.message}</span>}
-        </p>
-        <div className="row">
-          <button className="primary" onClick={() => requestSync('manual')}>Sync now</button>
+        <dl className="kv">
+          <dt>Account</dt>
+          <dd>{userEmail ?? ('email' in status ? status.email : '')}</dd>
+          <dt>State</dt>
+          <dd className={statusView(status).cls}>{status.state === 'error' ? `error — ${status.message}` : statusView(status).label}</dd>
+          <dt>Last sync</dt>
+          <dd>{lastSync ? new Date(lastSync).toLocaleString() : '—'}</dd>
+        </dl>
+        <div className="btn-row">
+          <button className="btn-glow" onClick={() => requestSync('manual')}>
+            {status.state === 'syncing' ? 'Syncing…' : 'Sync now'}
+          </button>
           <button
+            className="btn-ghost"
             onClick={async () => {
               const m = await import('../../sync/sync');
               await m.signOut();
@@ -136,16 +206,15 @@ function Auth({ status }: { status: SyncStatus }) {
             Sign out
           </button>
         </div>
-        <p className="muted small">Syncs automatically on page load and in the background after each run — never during a run.</p>
       </div>
     );
   }
 
   return (
     <div>
-      <p className="muted">Sign in to sync your stats across devices. Local data recorded before signing in is uploaded too.</p>
+      <p className="card-note">Sign in to keep laptop and phone in sync. Anything recorded before signing in is uploaded too.</p>
       <form
-        className="row"
+        className="btn-row"
         onSubmit={async (e) => {
           e.preventDefault();
           setErr(null);
@@ -158,10 +227,12 @@ function Auth({ status }: { status: SyncStatus }) {
           }
         }}
       >
-        <input type="email" required placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-        <button className="primary" type="submit">Email me a magic link</button>
+        <input className="field" type="email" required placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <button className="btn-glow" type="submit">Email magic link</button>
+      </form>
+      <div className="btn-row">
         <button
-          type="button"
+          className="btn-ghost"
           onClick={async () => {
             setErr(null);
             try {
@@ -172,11 +243,11 @@ function Auth({ status }: { status: SyncStatus }) {
             }
           }}
         >
-          Sign in with Google
+          Continue with Google
         </button>
-      </form>
-      {sent && <p className="good small">Check {sent} for the sign-in link. You can open it on any device.</p>}
-      {err && <p className="bad small">{err}</p>}
+      </div>
+      {sent && <p className="notice toast status-ok">✓ Check {sent} for the sign-in link — it works on any device.</p>}
+      {err && <p className="notice toast status-bad">{err}</p>}
     </div>
   );
 }

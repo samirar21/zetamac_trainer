@@ -75,14 +75,17 @@
   display: inline-flex; align-items: center; gap: 10px;
   font: 500 11px/1 var(--d-mono); letter-spacing: 0.18em; text-transform: uppercase; color: var(--d-text-2);
 }
-.live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--d-good); box-shadow: 0 0 0 3px rgba(60, 207, 85, 0.15), 0 0 12px rgba(60, 207, 85, 0.7); }
+.live-dot { position: relative; width: 7px; height: 7px; border-radius: 50%; background: var(--d-good); box-shadow: 0 0 0 3px rgba(60, 207, 85, 0.15), 0 0 12px rgba(60, 207, 85, 0.7); color: var(--d-good); }
+.live-dot.warn { background: #fbb315; color: #fbb315; box-shadow: 0 0 0 3px rgba(251, 179, 21, 0.15), 0 0 12px rgba(251, 179, 21, 0.6); }
+.live-dot.bad { background: var(--d-bad); color: var(--d-bad); box-shadow: 0 0 0 3px rgba(235, 98, 99, 0.15), 0 0 12px rgba(235, 98, 99, 0.6); }
+.live-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 1px solid currentColor; opacity: 0; }
 .dash-title {
   margin: 12px 0 6px; font-size: 40px; line-height: 1.05; font-weight: 650; letter-spacing: -0.035em;
   background: linear-gradient(180deg, #ffffff 0%, #aab6c8 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .dash-sub { color: var(--d-text-2); font-size: 14px; }
-.dash-sub b { color: var(--d-text); font-weight: 500; font-family: var(--d-mono); }
+.dash-sub b, .dash-sub .b { color: var(--d-text); font-weight: 500; font-family: var(--d-mono); }
 
 .controls {
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
@@ -97,8 +100,11 @@
   font: 500 12px/1 var(--d-sans); padding: 8px 12px; border-radius: 7px; letter-spacing: 0.01em;
 }
 .seg button:hover { color: var(--d-text); }
-.seg button.on {
-  color: #fff;
+.seg { position: relative; }
+.seg button { position: relative; z-index: 1; }
+.seg button.on { color: #fff; }
+.seg-pill {
+  position: absolute; top: 3px; bottom: 3px; left: 0; border-radius: 7px; pointer-events: none;
   background: linear-gradient(180deg, rgba(51, 140, 237, 0.35), rgba(51, 140, 237, 0.18));
   box-shadow: inset 0 0 0 1px rgba(92, 200, 255, 0.35), 0 0 16px -4px rgba(51, 140, 237, 0.8);
 }
@@ -119,6 +125,7 @@
 
 /* ---------- Glass cards ---------- */
 .card {
+  margin-bottom: 0;
   position: relative; border-radius: 18px; padding: 22px 22px 20px;
   background: linear-gradient(180deg, rgba(22, 27, 36, 0.78) 0%, rgba(13, 16, 22, 0.78) 100%);
   border: 1px solid var(--d-line);
@@ -142,7 +149,8 @@
 .grid-kpi { grid-template-columns: 1.25fr 1fr 1fr 1fr; }
 .grid-2 { grid-template-columns: 1fr 1fr; }
 .grid-2-wide { grid-template-columns: 1.4fr 1fr; align-items: start; }
-.stack { display: flex; flex-direction: column; min-width: 0; }
+.stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.dash > .card { margin-bottom: 16px; }
 @media (max-width: 1000px) { .grid-kpi { grid-template-columns: 1fr 1fr; } .grid-2, .grid-2-wide { grid-template-columns: 1fr; } }
 @media (max-width: 520px) { .grid-kpi { grid-template-columns: 1fr; } .dash-title { font-size: 32px; } .dash { padding: 24px 14px 60px; } }
 
@@ -161,7 +169,7 @@
 .spark { width: 100%; height: 40px; display: block; margin-top: 4px; }
 
 .kpi-hero { flex-direction: row; align-items: center; gap: 18px; }
-.kpi-hero .gauge { flex: 0 0 auto; width: 132px; height: 132px; }
+.kpi-hero .gauge { flex: 0 0 auto; width: 150px; height: 132px; margin-right: -12px; }
 .gauge-num { font: 600 34px/1 var(--d-mono); fill: #fff; letter-spacing: -0.04em; }
 .gauge-cap { font: 500 8.5px/1 var(--d-mono); fill: var(--d-text-2); letter-spacing: 0.16em; }
 .kpi-hero-text { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
@@ -186,7 +194,7 @@
 .dtable .bad { color: var(--d-bad); }
 .bar-cell { display: flex; align-items: center; gap: 10px; justify-content: flex-end; }
 .ibar { position: relative; height: 6px; width: 90px; border-radius: 999px; background: rgba(148, 163, 184, 0.1); overflow: hidden; flex: 0 0 auto; }
-.ibar > i { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: linear-gradient(90deg, #1f6fd1, var(--d-cyan)); box-shadow: 0 0 10px rgba(92, 200, 255, 0.6); }
+.ibar > i { position: absolute; inset: 0; transform-origin: left center; border-radius: 999px; background: linear-gradient(90deg, #1f6fd1, var(--d-cyan)); box-shadow: 0 0 10px rgba(92, 200, 255, 0.6); }
 .ibar.warm > i { background: linear-gradient(90deg, #b44a17, #ff8a4c); box-shadow: 0 0 10px rgba(231, 102, 36, 0.6); }
 .pts { font: 600 13px var(--d-mono); color: #fff; }
 .rank { font: 500 11px var(--d-mono); color: var(--d-text-3); width: 22px; }
@@ -257,11 +265,150 @@
 
 .empty-state { text-align: center; padding: 80px 20px; }
 
-/* Gentle entrance — dashboard only (the play screen never animates). */
-@media (prefers-reduced-motion: no-preference) {
-  .dash .rise { animation: dash-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both !important; }
-  @keyframes dash-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* =====================================================================
+   Motion
+   - entrances: ease-out, split into chunks and staggered (--d = delay)
+   - only transform / opacity / clip-path animate; updates use interruptible transitions
+   - hover effects only for real pointers; press = scale(0.97)
+   - everything is opt-in under prefers-reduced-motion: no-preference
+   ===================================================================== */
+.dash-shell {
+  --ease-out-quart: cubic-bezier(0.165, 0.84, 0.44, 1);
+  --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-in-out-cubic: cubic-bezier(0.645, 0.045, 0.355, 1);
 }
 
-.gauge-goal { font: 600 8px/1 var(--d-mono); fill: #3ccf55; letter-spacing: 0.06em; }
-@media (max-width: 600px) { .dash .chart-wrap { min-width: 600px; } .dash .kpi { min-height: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  /* Page entrance: header pieces, tiles and cards rise in, staggered. */
+  .dash .rise {
+    animation: rise 560ms var(--ease-out-quart) both;
+    animation-delay: var(--d, 0ms);
+  }
+  /* Scroll reveal: hold every animation in a card until it enters the viewport. */
+  .dash .card.reveal:not(.in), .dash .card.reveal:not(.in) * { animation-play-state: paused; }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(10px); filter: blur(4px); }
+    to { opacity: 1; transform: none; filter: blur(0); }
+  }
+
+  /* Ambient: the "live" dot pings slowly. */
+  .live-dot::after { animation: ping 2.6s var(--ease-out-quart) 1.2s infinite; }
+  @keyframes ping {
+    0% { transform: scale(1); opacity: 0.7; }
+    70%, 100% { transform: scale(2.8); opacity: 0; }
+  }
+
+  /* Delta chips pop in after their tile. */
+  .dash .chip.pop { animation: pop 320ms var(--ease-out-quart) both; animation-delay: calc(var(--d, 0ms) + 500ms); }
+  @keyframes pop { from { opacity: 0; transform: scale(0.9); } }
+
+  /* Inline bars grow from the left, row by row; value changes glide. */
+  .ibar > i {
+    animation: grow 700ms var(--ease-out-quart) both;
+    animation-delay: calc(var(--d, 300ms) + var(--i, 0) * 45ms + 200ms);
+    transition: transform 450ms var(--ease-in-out-cubic);
+  }
+  @keyframes grow { from { transform: scaleX(0); } }
+
+  /* Table rows fade up in sequence. */
+  .dtable tbody tr { animation: row-in 420ms var(--ease-out-quart) both; animation-delay: calc(var(--d, 300ms) + var(--i, 0) * 35ms + 120ms); }
+  @keyframes row-in { from { opacity: 0; transform: translateY(4px); } }
+
+  /* Charts: a left-to-right "scan" reveal of the plot, then labels. */
+  .dash .plot-reveal { animation: scan 1100ms var(--ease-out-quart) both; animation-delay: calc(var(--d, 0ms) + 150ms); }
+  .dash .plot-labels { animation: fade 400ms var(--ease-out-quart) both; animation-delay: calc(var(--d, 0ms) + 1000ms); }
+  @keyframes scan { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes fade { from { opacity: 0; } }
+  .spark-reveal { animation: scan 900ms var(--ease-out-quart) both; animation-delay: var(--sd, 300ms); }
+
+  /* Gauge arc sweeps to its value; later changes glide. */
+  .gauge-arc {
+    animation: sweep 1200ms var(--ease-out-expo) both;
+    animation-delay: 250ms;
+    transition: stroke-dasharray 600ms var(--ease-in-out-cubic);
+  }
+  @keyframes sweep { from { stroke-dasharray: 0 400; } }
+
+  /* Hesitation/execution bars reveal left-to-right per row. */
+  .dash .split-track { animation: scan 800ms var(--ease-out-quart) both; animation-delay: calc(var(--d, 300ms) + var(--i, 0) * 70ms + 200ms); }
+  .dash .seg-hes, .dash .seg-exe { transition: width 450ms var(--ease-in-out-cubic); }
+
+  /* Heatmap cells resolve diagonally; colours cross-fade when filters change. */
+  .dash .heatmap td {
+    animation: cell-in 380ms var(--ease-out-quart) both;
+    animation-delay: calc(var(--d, 300ms) + (var(--r, 0) + var(--c, 0)) * 18ms + 150ms);
+    transition: background-color 350ms ease, box-shadow 150ms ease;
+  }
+  @keyframes cell-in { from { opacity: 0; transform: scale(0.82); } }
+
+  /* Hint cards and action tiles stagger. */
+  .dash .stagger > * { animation: rise 480ms var(--ease-out-quart) both; animation-delay: calc(var(--d, 300ms) + var(--i, 0) * 60ms + 150ms); }
+
+  /* Segmented control pill slides (moving on screen → ease-in-out). */
+  .seg-pill.ready { transition: transform 280ms var(--ease-in-out-cubic), width 280ms var(--ease-in-out-cubic); }
+
+  /* Tooltip + toasts: quick ease-out entrance. */
+  .dash .tooltip-card { animation: tip 140ms var(--ease-out-quart) both; transform-origin: 50% 100%; }
+  @keyframes tip { from { opacity: 0; transform: translate(-50%, calc(-100% - 8px)) scale(0.96); } }
+  .toast { animation: toast 220ms var(--ease-out-quart) both; }
+  @keyframes toast { from { opacity: 0; transform: translateY(4px); } }
+
+  /* Feedback: hover (ease, pointer devices only) and press (scale 0.97). */
+  .dash button, .dash .ctl { transition: transform 120ms var(--ease-out-quart), background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease, filter 150ms ease; }
+  .dash button:active:not(:disabled) { transform: scale(0.97); }
+  .dash .card { transition: border-color 200ms ease; }
+  .dtable tbody tr td { transition: background-color 120ms ease; }
+  .dash .field { transition: border-color 150ms ease, box-shadow 150ms ease; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dash .card:hover { border-color: rgba(148, 163, 184, 0.2); }
+  .dash .hint-card:hover, .dash .action:hover { border-color: rgba(92, 200, 255, 0.3); }
+}
+
+/* ---------- Forms & actions (Data & sync) ---------- */
+.field {
+  font: 500 13px var(--d-sans); color: var(--d-text); padding: 10px 12px; border-radius: 9px; min-width: 260px;
+  background: rgba(0, 0, 0, 0.35); border: 1px solid var(--d-line); outline: none;
+}
+.field::placeholder { color: var(--d-text-3); }
+.field:focus { border-color: rgba(92, 200, 255, 0.55); box-shadow: 0 0 0 3px rgba(51, 140, 237, 0.18); }
+.btn-ghost {
+  font: 500 12px/1 var(--d-sans); color: var(--d-text); padding: 10px 14px; border-radius: 9px;
+  background: rgba(255, 255, 255, 0.03); border: 1px solid var(--d-line-strong);
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-ghost:hover { border-color: rgba(148, 163, 184, 0.4); background: rgba(255, 255, 255, 0.06); }
+.btn-danger { color: var(--d-bad); border-color: rgba(235, 98, 99, 0.4); background: rgba(235, 98, 99, 0.06); }
+.btn-danger:hover { border-color: rgba(235, 98, 99, 0.7); background: rgba(235, 98, 99, 0.12); }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; font-size: 13px; margin: 4px 0 0; }
+.kv dt { font: 500 10.5px/1.9 var(--d-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--d-text-3); }
+.kv dd { margin: 0; color: var(--d-text); font-family: var(--d-mono); font-size: 12.5px; line-height: 1.9; }
+.status-ok { color: var(--d-good); }
+.status-bad { color: var(--d-bad); }
+.status-warn { color: #fbb315; }
+.actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.action {
+  text-align: left; padding: 16px; border-radius: 14px; background: rgba(0, 0, 0, 0.25); border: 1px solid var(--d-line);
+  color: var(--d-text); display: flex; flex-direction: column; gap: 6px; font: inherit; cursor: pointer;
+}
+.action-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.action-title { font-weight: 600; font-size: 13.5px; }
+.action-desc { color: var(--d-text-3); font-size: 12px; line-height: 1.5; }
+.badge { font: 600 10px/1 var(--d-mono); letter-spacing: 0.12em; padding: 4px 7px; border-radius: 6px; color: var(--d-cyan); background: rgba(92, 200, 255, 0.08); border: 1px solid rgba(92, 200, 255, 0.22); }
+.drop {
+  margin-top: 12px; padding: 22px; border-radius: 14px; text-align: center; cursor: pointer;
+  border: 1px dashed rgba(148, 163, 184, 0.28); background: rgba(0, 0, 0, 0.18); color: var(--d-text-2); font-size: 13px;
+}
+.drop b { color: var(--d-text); }
+.drop.over { border-color: rgba(92, 200, 255, 0.7); background: rgba(51, 140, 237, 0.08); color: var(--d-text); }
+.notice { margin-top: 12px; font: 500 12px var(--d-mono); }
+.card.danger-card::before { background: linear-gradient(90deg, transparent, rgba(235, 98, 99, 0.55), transparent); }
+.grid-data { grid-template-columns: 1fr 1.2fr; align-items: stretch; }
+@media (max-width: 1000px) { .grid-data { grid-template-columns: 1fr; } }
+.kpi-text { font: 600 22px/1.2 var(--d-mono); color: #fff; margin: 14px 0 8px; letter-spacing: -0.02em; }
+
+.gauge-goal { font: 600 9px/1 var(--d-mono); fill: #3ccf55; letter-spacing: 0.04em; }
+@media (max-width: 600px) { .dash .chart-wrap { min-width: 600px; } .dash .kpi { min-height: 0; } .field { min-width: 0; width: 100%; } }

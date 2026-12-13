@@ -1,7 +1,8 @@
 import { useId } from 'react';
+import { vars } from '../console/kit';
 
-/** Minimal trend line with a soft area fill and an end-point marker. */
-export function Sparkline({ values, color = '#5cc8ff' }: { values: number[]; color?: string }) {
+/** Minimal trend line with a soft area fill and an end-point marker; scans in left-to-right. */
+export function Sparkline({ values, color = '#5cc8ff', delay = 300 }: { values: number[]; color?: string; delay?: number }) {
   const id = useId().replace(/:/g, '');
   if (values.length < 2) return <svg className="spark" />;
   const W = 200, H = 40, P = 3;
@@ -19,9 +20,11 @@ export function Sparkline({ values, color = '#5cc8ff' }: { values: number[]; col
           <stop offset="100%" stopColor={color} stopOpacity="0" />
         </linearGradient>
       </defs>
-      <path d={area} fill={`url(#sg${id})`} />
-      <path d={line} fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-      <circle cx={lx} cy={ly} r="2.5" fill="#fff" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+      <g className="spark-reveal" style={vars({ '--sd': `${delay}ms` })}>
+        <path d={area} fill={`url(#sg${id})`} />
+        <path d={line} fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+        <circle cx={lx} cy={ly} r="2.5" fill="#fff" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+      </g>
     </svg>
   );
 }

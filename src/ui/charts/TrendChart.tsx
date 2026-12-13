@@ -77,14 +77,18 @@ export function TrendChart({ points }: { points: TrendPoint[] }) {
             <text x={W - M.r + 8} y={geo.y(GOAL) + 4} className="label-goal">GOAL</text>
           </g>
         )}
+        <g className="plot-reveal">
         {geo.areaPath && <path d={geo.areaPath} fill="url(#trend-area)" />}
         <path d={geo.bestPath} className="line-best" />
         <path d={geo.avgPath} className="line-avg" />
         {points.map((p, i) => (
           <circle key={i} cx={geo.x(i)} cy={geo.y(p.score)} r={points.length > 150 ? 2.25 : 3.5} className="dot-score" />
         ))}
-        <text x={W - M.r + 8} y={geo.y(last.avg10) + 4} className="label">{last.avg10.toFixed(1)}</text>
-        <text x={W - M.r + 8} y={geo.y(last.best) - 6} className="label">PB {last.best}</text>
+        </g>
+        <g className="plot-labels">
+          <text x={W - M.r + 8} y={geo.y(last.avg10) + 4} className="label">{last.avg10.toFixed(1)}</text>
+          <text x={W - M.r + 8} y={geo.y(last.best) - 6} className="label">PB {last.best}</text>
+        </g>
         {hp && hover !== null && (
           <g>
             <line x1={geo.x(hover)} x2={geo.x(hover)} y1={M.t} y2={H - M.b} className="crosshair" />

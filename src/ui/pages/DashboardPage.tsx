@@ -20,10 +20,9 @@ import { TrendChart } from '../charts/TrendChart';
 import { Heatmap, HeatLegend } from '../charts/Heatmap';
 import { SplitBars } from '../charts/SplitBars';
 import { Gauge } from '../charts/Gauge';
-import { Sparkline } from '../charts/Sparkline';
 import { fmtMs, fmtPct, fmtDate } from '../format';
 import { navigate } from '../router';
-import './dashboard.css';
+import { Bar, Card, CountUp, Delta, Header, Kpi, Seg, Shell, vars } from '../console/kit';
 
 type DeviceFilter = 'all' | DeviceType;
 type ModeFilter = 'all' | 'classic';
@@ -68,22 +67,20 @@ export default function DashboardPage() {
 
   if (!raw || !data) {
     return (
-      <div className="dash-shell">
-        <div className="dash"><div className="eyebrow">Loading telemetry…</div></div>
-      </div>
+      <Shell>
+        <div className="eyebrow">Loading telemetry…</div>
+      </Shell>
     );
   }
 
   if (raw.attempts.length === 0) {
     return (
-      <div className="dash-shell">
-        <div className="dash empty-state">
-          <div className="eyebrow"><span className="live-dot" /> Awaiting data</div>
-          <h1 className="dash-title">No runs recorded yet</h1>
-          <p className="dash-sub">Play a few Classic runs — every problem you answer is logged and analysed here.</p>
-          <p><button className="btn-glow" onClick={() => navigate('play')}>Start Classic →</button></p>
+      <Shell>
+        <div className="empty-state">
+          <Header dot="warn" eyebrow="Awaiting data" title="No runs recorded yet" sub="Play a few Classic runs — every problem you answer is logged and analysed here." />
+          <p className="rise" style={vars({ '--d': '220ms' })}><button className="btn-glow" onClick={() => navigate('play')}>Start Classic →</button></p>
         </div>
-      </div>
+      </Shell>
     );
   }
 
@@ -118,38 +115,37 @@ export default function DashboardPage() {
   const n = () => String(++idx).padStart(2, '0');
 
   return (
-    <div className="dash-shell">
-      <div className="dash">
-        <header className="dash-head rise">
-          <div>
-            <div className="eyebrow">
-              <span className="live-dot" /> Training telemetry · {device === 'all' ? 'all devices' : device}
-            </div>
-            <h1 className="dash-title">Performance</h1>
-            <div className="dash-sub">
-              <b>{data.attempts.length.toLocaleString()}</b> problems analysed · <b>{trend.length}</b> Classic runs · updated{' '}
+    <Shell>
+        <Header
+          eyebrow={<>Training telemetry · {device === 'all' ? 'all devices' : device}</>}
+          title="Performance"
+          sub={
+            <>
+              <CountUp className="b" value={data.attempts.length} format={(v) => Math.round(v).toLocaleString()} delay={150} /> problems analysed · <b>{trend.length}</b> Classic runs · updated{' '}
               {new Date(raw.loadedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-            </div>
-          </div>
-          <div className="controls">
-            <Seg<DeviceFilter> value={device} onChange={setDevice} options={[['all', 'All'], ['desktop', 'Desktop'], ['mobile', 'Mobile']]} label="Device" />
-            <Seg<ModeFilter> value={mode} onChange={setMode} options={[['all', 'All modes'], ['classic', 'Classic']]} label="Problems from" />
-            <select className="ctl" value={windowN} onChange={(e) => setWindowN(+e.target.value)} aria-label="Window">
-              {WINDOWS.map((w) => (
-                <option key={w} value={w}>
-                  {w ? `Last ${w.toLocaleString()}` : 'All time'}
-                </option>
-              ))}
-            </select>
-            <button className="btn-glow" onClick={() => void copyReport()}>
-              Export report
-            </button>
-            {copied && <span className="toast">{copied}</span>}
-          </div>
-        </header>
+            </>
+          }
+          controls={
+            <>
+              <Seg<DeviceFilter> value={device} onChange={setDevice} options={[['all', 'All'], ['desktop', 'Desktop'], ['mobile', 'Mobile']]} label="Device" />
+              <Seg<ModeFilter> value={mode} onChange={setMode} options={[['all', 'All modes'], ['classic', 'Classic']]} label="Problems from" />
+              <select className="ctl" value={windowN} onChange={(e) => setWindowN(+e.target.value)} aria-label="Window">
+                {WINDOWS.map((w) => (
+                  <option key={w} value={w}>
+                    {w ? `Last ${w.toLocaleString()}` : 'All time'}
+                  </option>
+                ))}
+              </select>
+              <button className="btn-glow" onClick={() => void copyReport()}>
+                Export report
+              </button>
+              {copied && <span className="toast">{copied}</span>}
+            </>
+          }
+        />
 
         <div className="grid grid-kpi">
-          <div className="card kpi kpi-hero rise" style={{ animationDelay: '40ms' }}>
+          <div className="card kpi kpi-hero rise" style={vars({ '--d': '200ms' })}>
             <Gauge value={projected} caption="PROJECTED" />
             <div className="kpi-hero-text">
               <div className="kpi-label">Projected Classic score</div>
@@ -167,26 +163,29 @@ export default function DashboardPage() {
             </div>
           </div>
           <Kpi
-            delay={80}
+            delay={260}
             label="Personal best"
-            value={last ? String(last.best) : '—'}
+            value={last ? last.best : NaN}
+            format={(v) => (Number.isFinite(v) ? String(Math.round(v)) : '—')}
             foot={pbPoint ? `set ${fmtDate(pbPoint.t)}` : 'no Classic runs'}
             chip={last ? <span className="chip">{trend.length} runs</span> : null}
             spark={trend.map((p) => p.best).slice(-40)}
             sparkColor="#e76624"
           />
           <Kpi
-            delay={120}
+            delay={320}
             label="10-run average"
-            value={last ? last.avg10.toFixed(1) : '—'}
+            value={last ? last.avg10 : NaN}
+            format={(v) => (Number.isFinite(v) ? v.toFixed(1) : '—')}
             foot={last ? `latest run ${last.score}` : ''}
             chip={Number.isFinite(prevAvg) && last ? <Delta value={last.avg10 - prevAvg} digits={1} goodWhenPositive /> : null}
             spark={trend.map((p) => p.score).slice(-30)}
           />
           <Kpi
-            delay={160}
+            delay={380}
             label="Median solve"
-            value={fmtMs(centre).replace('s', '')}
+            value={centre}
+            format={(v) => (Number.isFinite(v) ? (v / 1000).toFixed(2) : '—')}
             unit="s"
             foot={`${fmtPct(data.ops.all.errorRate, 1)} error rate`}
             chip={Number.isFinite(data.speed.before) ? <Delta value={(data.speed.now - data.speed.before) / 1000} digits={2} suffix="s" goodWhenPositive={false} /> : null}
@@ -195,12 +194,12 @@ export default function DashboardPage() {
           />
         </div>
 
-        <Card idx={n()} title="Score trajectory" note={device === 'all' ? 'Filter by device: phone and keyboard scores aren’t comparable.' : 'Every Classic run, the rolling 10-run average and your personal best.'} delay={200}>
-          <TrendChart points={trend} />
+        <Card idx={n()} title="Score trajectory" note={device === 'all' ? 'Filter by device: phone and keyboard scores aren’t comparable.' : 'Every Classic run, the rolling 10-run average and your personal best.'} delay={440}>
+          <TrendChart key={device} points={trend} />
         </Card>
 
         <div className="grid grid-2">
-          <Card idx={n()} title="Operation breakdown" note="Median and p90 time to correct, error rate (any wrong-prefix keystroke)." delay={240}>
+          <Card idx={n()} title="Operation breakdown" note="Median and p90 time to correct, error rate (any wrong-prefix keystroke)." delay={500}>
             <table className="dtable">
               <thead>
                 <tr><th>Op</th><th className="num">n</th><th className="num">median</th><th className="num">p90</th><th className="num">errors</th></tr>
@@ -209,12 +208,12 @@ export default function DashboardPage() {
                 {OPS.map((op) => {
                   const s = data.ops[op];
                   return (
-                    <tr key={op}>
+                    <tr key={op} style={vars({ '--i': OPS.indexOf(op) })}>
                       <td><span className="op-sym">{OP_SYMBOL[op]}</span></td>
                       <td className="num">{s.n.toLocaleString()}</td>
                       <td className="num">
                         <div className="bar-cell">
-                          <span className="ibar"><i style={{ width: `${(s.median / maxOpMedian) * 100}%` }} /></span>
+                          <Bar frac={s.median / maxOpMedian} i={OPS.indexOf(op)} />
                           {fmtMs(s.median)}
                         </div>
                       </td>
@@ -223,7 +222,7 @@ export default function DashboardPage() {
                     </tr>
                   );
                 })}
-                <tr className="total">
+                <tr className="total" style={vars({ '--i': 4 })}>
                   <td>All</td>
                   <td className="num">{data.ops.all.n.toLocaleString()}</td>
                   <td className="num">{fmtMs(data.ops.all.median)}</td>
@@ -233,7 +232,7 @@ export default function DashboardPage() {
               </tbody>
             </table>
           </Card>
-          <Card idx={n()} title="Hesitation vs execution" note="Long hesitation: slow to recall or compute. Long execution: slow typing, or computing digit-by-digit while typing." delay={280}>
+          <Card idx={n()} title="Hesitation vs execution" note="Long hesitation: slow to recall or compute. Long execution: slow typing, or computing digit-by-digit while typing." delay={540}>
             <SplitBars
               rows={[
                 ...OPS.map((op) => ({ label: OP_SYMBOL[op], hesitation: data.ops[op].hesitationMedian, execution: data.ops[op].executionMedian })),
@@ -247,7 +246,7 @@ export default function DashboardPage() {
           idx={n()}
           title="Points left on the table"
           note="Extra Classic points if a category’s median dropped to your overall median, weighted by how often it appears in Classic. Projection = 120 s ÷ mean time per problem."
-          delay={320}
+          delay={580}
         >
           {data.proj ? (
             <table className="dtable">
@@ -256,7 +255,7 @@ export default function DashboardPage() {
               </thead>
               <tbody>
                 {opps.map((o, i) => (
-                  <tr key={o.key}>
+                  <tr key={o.key} style={vars({ '--i': i })}>
                     <td className="rank">{String(i + 1).padStart(2, '0')}</td>
                     <td>{categoryLabel(o.key)}</td>
                     <td className="num">{fmtMs(o.medianMs)}</td>
@@ -264,7 +263,7 @@ export default function DashboardPage() {
                     <td className="num">{fmtPct(o.share, 1)}</td>
                     <td className="num">
                       <div className="bar-cell">
-                        <span className="ibar warm"><i style={{ width: `${(o.points / maxPts) * 100}%` }} /></span>
+                        <Bar warm frac={o.points / maxPts} i={i} />
                         <span className="pts">+{o.points.toFixed(2)}</span>
                       </div>
                     </td>
@@ -282,7 +281,7 @@ export default function DashboardPage() {
           )}
         </Card>
 
-        <Card idx={n()} title="Multiplication map" note="Rows: the 2–12 factor. Left: bucketed by the other factor. Right: every fact up to 20 (7×8 and 8×7 combined). Hover a cell for details." delay={360}>
+        <Card idx={n()} title="Multiplication map" note="Rows: the 2–12 factor. Left: bucketed by the other factor. Right: every fact up to 20 (7×8 and 8×7 combined). Hover a cell for details." delay={620}>
           <HeatLegend centreMs={centre} />
           <div className="heat-pair">
             <div>
@@ -296,7 +295,7 @@ export default function DashboardPage() {
           </div>
         </Card>
 
-        <Card idx={n()} title="Division map" note="Rows: divisor 2–12. Columns: quotient (the answer)." delay={400}>
+        <Card idx={n()} title="Division map" note="Rows: divisor 2–12. Columns: quotient (the answer)." delay={660}>
           <div className="heat-pair">
             <div>
               <div className="subhead">Bucketed</div>
@@ -311,7 +310,7 @@ export default function DashboardPage() {
 
         <div className="grid grid-2-wide">
           <div className="stack">
-            <Card idx={n()} title="Addition & subtraction" note="Relative speed vs your overall median: under 100% is faster." delay={440}>
+            <Card idx={n()} title="Addition & subtraction" note="Relative speed vs your overall median: under 100% is faster." delay={700}>
               <table className="dtable">
                 <thead>
                   <tr><th>Category</th><th className="num">n</th><th className="num">median</th><th className="num">p90</th><th className="num">errors</th><th className="num">vs median</th></tr>
@@ -332,7 +331,7 @@ export default function DashboardPage() {
                 </tbody>
               </table>
             </Card>
-          <Card idx={n()} title="Weak spots & techniques" note="Weakness 1.00× = your average problem. Combines recent median time and error rate, with recent attempts weighted more." delay={520}>
+          <Card idx={n()} title="Weak spots & techniques" note="Weakness 1.00× = your average problem. Combines recent median time and error rate, with recent attempts weighted more." delay={740}>
             {weakest.length ? (
               <div className="hint-grid">
                 {weakest.map((c) => (
@@ -351,7 +350,7 @@ export default function DashboardPage() {
             )}
           </Card>
           </div>
-          <Card idx={n()} title="Slowest 25 facts" note="Seen at least twice, ranked by average time." delay={480}>
+          <Card idx={n()} title="Slowest 25 facts" note="Seen at least twice, ranked by average time." delay={700}>
             {data.slow.length ? (
               <table className="dtable">
                 <thead>
@@ -364,7 +363,7 @@ export default function DashboardPage() {
                       <td className="mono">{f.key}</td>
                       <td className="num">
                         <div className="bar-cell">
-                          <span className="ibar warm" style={{ width: 60 }}><i style={{ width: `${(f.avgMs / maxSlow) * 100}%` }} /></span>
+                          <Bar warm frac={f.avgMs / maxSlow} i={i} width={60} />
                           {fmtMs(f.avgMs)}
                         </div>
                       </td>
@@ -379,8 +378,7 @@ export default function DashboardPage() {
             )}
           </Card>
         </div>
-      </div>
-    </div>
+    </Shell>
   );
 }
 
@@ -393,73 +391,6 @@ function rollingMedians(attempts: Attempt[]): number[] {
     if (Number.isFinite(m)) out.push(-m); // inverted so "up" = faster
   }
   return out.slice(-30);
-}
-
-function Seg<T extends string>({ value, onChange, options, label }: { value: T; onChange: (v: T) => void; options: [T, string][]; label: string }) {
-  return (
-    <div className="seg" role="group" aria-label={label}>
-      {options.map(([v, l]) => (
-        <button key={v} className={value === v ? 'on' : ''} aria-pressed={value === v} onClick={() => onChange(v)}>
-          {l}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function Delta({ value, digits, suffix = '', goodWhenPositive }: { value: number; digits: number; suffix?: string; goodWhenPositive: boolean }) {
-  const good = goodWhenPositive ? value > 0 : value < 0;
-  const flat = Math.abs(value) < Math.pow(10, -digits) / 2;
-  const cls = flat ? '' : good ? 'up' : 'down';
-  const arrow = flat ? '→' : value > 0 ? '▲' : '▼';
-  return (
-    <span className={`chip ${cls}`} title="vs the previous period">
-      {arrow} {value > 0 ? '+' : ''}
-      {value.toFixed(digits)}
-      {suffix}
-    </span>
-  );
-}
-
-function Kpi(props: {
-  label: string;
-  value: string;
-  unit?: string;
-  foot: string;
-  chip: React.ReactNode;
-  spark: number[];
-  sparkColor?: string;
-  delay: number;
-}) {
-  return (
-    <div className="card kpi rise" style={{ animationDelay: `${props.delay}ms` }}>
-      <div className="kpi-foot">
-        <span className="kpi-label">{props.label}</span>
-        {props.chip}
-      </div>
-      <div className="kpi-value">
-        {props.value}
-        {props.unit && <small>{props.unit}</small>}
-      </div>
-      <Sparkline values={props.spark} color={props.sparkColor} />
-      <div className="kpi-foot">
-        <span>{props.foot}</span>
-      </div>
-    </div>
-  );
-}
-
-function Card({ idx, title, note, delay, children }: { idx: string; title: string; note?: string; delay: number; children: React.ReactNode }) {
-  return (
-    <section className="card rise" style={{ animationDelay: `${delay}ms`, marginBottom: 16 }}>
-      <div className="card-head">
-        <span className="card-idx">{idx}</span>
-        <h2 className="card-title">{title}</h2>
-      </div>
-      {note && <p className="card-note">{note}</p>}
-      <div className="card-body">{children}</div>
-    </section>
-  );
 }
 
 const FEATURE_OF: Record<string, string> = {

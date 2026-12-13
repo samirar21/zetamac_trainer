@@ -1,5 +1,6 @@
 import type { Cell } from '../../analytics/dashboard';
 import { fmtMs } from '../format';
+import { vars } from '../console/kit';
 
 /**
  * Diverging scale centred on the overall median: blue = faster than your median, gray = at median, red = slower.
@@ -44,13 +45,13 @@ export function Heatmap({ rows, cols, cells, centreMs, showValues, rowTitle, col
         </thead>
         <tbody>
           {cells.map((row, r) => (
-            <tr key={r}>
+            <tr key={r} style={vars({ '--r': r })}>
               <th>{rows[r]}</th>
               {row.map((cell, c) => (
                 <td
                   key={c}
                   className={cell.n ? '' : 'empty'}
-                  style={{ background: cell.n ? divergingColor(cell.median, centreMs) : undefined }}
+                  style={vars({ '--c': c, ...(cell.n ? { background: divergingColor(cell.median, centreMs) } : {}) })}
                   title={`${describe(r, c)}: ${cell.n ? `median ${fmtMs(cell.median)}, n=${cell.n}` : 'no data'}`}
                 >
                   {showValues && cell.n ? fmtMs(cell.median) : ''}
