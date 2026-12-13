@@ -29,7 +29,7 @@ export function App() {
   const onRunSaved = useCallback(() => requestSync('run'), []);
 
   return (
-    <div className={`app ${running ? 'running' : ''}`}>
+    <div className={`app ${running ? 'running' : ''} route-${route}`}>
       {!running && (
         <nav className="nav">
           <a className="brand" href="/" onClick={link('play')}>

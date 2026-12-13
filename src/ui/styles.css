@@ -18,8 +18,9 @@
 }
 
 * { box-sizing: border-box; }
-/* Nothing animates, anywhere. */
-*, *::before, *::after { transition: none !important; animation: none !important; }
+/* Nothing animates in the app chrome or during a run (the dashboard opts into a one-off entrance). */
+*, *::before, *::after { transition: none !important; }
+.game, .game *, .menu, .menu *, .end, .end * { animation: none !important; }
 
 html, body, #root { height: 100%; }
 body {
@@ -211,3 +212,7 @@ section.section { overflow-x: auto; }
   .brand { margin-right: 6px; }
   .tile-value { font-size: 26px; }
 }
+
+/* Dashboard route: nav blends into the dashboard's darker canvas. */
+.app.route-dashboard { background: #07090d; }
+.app.route-dashboard .nav { background: #07090d; border-bottom-color: rgba(148, 163, 184, 0.12); }

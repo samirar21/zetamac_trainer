@@ -26,7 +26,7 @@ export function SplitBars({ rows }: { rows: SplitRow[] }) {
               <span className="seg seg-exe" style={{ width: `${(e / max) * 100}%` }} />
             </span>
             <span className="split-val">
-              {fmtMs(h)} + {fmtMs(e)} <span className="muted">({h + e > 0 ? Math.round((h / (h + e)) * 100) : 0}% hesitation)</span>
+              {fmtMs(h)} + {fmtMs(e)} <span className="muted">· {h + e > 0 ? Math.round((h / (h + e)) * 100) : 0}% hes.</span>
             </span>
           </div>
         );

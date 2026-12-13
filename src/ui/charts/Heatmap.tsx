@@ -6,7 +6,7 @@ import { fmtMs } from '../format';
  * Clamped at 0.6× / 1.67× the median (log-symmetric).
  */
 const FAST = [0x33, 0x8c, 0xed];
-const MID = [0x38, 0x38, 0x38];
+const MID = [0x30, 0x35, 0x3f];
 const SLOW = [0xeb, 0x62, 0x63];
 
 export function divergingColor(ms: number, centre: number): string {
