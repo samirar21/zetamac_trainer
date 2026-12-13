@@ -20,18 +20,20 @@ describe('Classic generator matches Zetamac default ranges', () => {
   });
 
   it('keeps operands inside ranges and covers every value', () => {
+    // Count violations in a plain loop and assert once: ~800k individual expect() calls
+    // were slow enough to time out on 2-core CI machines.
     const addA = new Set<number>(), addB = new Set<number>(), mulA = new Set<number>(), mulB = new Set<number>();
+    let outOfRange = 0;
     for (const p of problems) {
       if (p.op === 'add' || p.op === 'sub') {
-        expect(p.a).toBeGreaterThanOrEqual(2); expect(p.a).toBeLessThanOrEqual(100);
-        expect(p.b).toBeGreaterThanOrEqual(2); expect(p.b).toBeLessThanOrEqual(100);
+        if (p.a < 2 || p.a > 100 || p.b < 2 || p.b > 100) outOfRange++;
         addA.add(p.a); addB.add(p.b);
       } else {
-        expect(p.a).toBeGreaterThanOrEqual(2); expect(p.a).toBeLessThanOrEqual(12);
-        expect(p.b).toBeGreaterThanOrEqual(2); expect(p.b).toBeLessThanOrEqual(100);
+        if (p.a < 2 || p.a > 12 || p.b < 2 || p.b > 100) outOfRange++;
         mulA.add(p.a); mulB.add(p.b);
       }
     }
+    expect(outOfRange).toBe(0);
     expect(addA.size).toBe(99); expect(addB.size).toBe(99);
     expect(mulA.size).toBe(11); expect(mulB.size).toBe(99);
   });
@@ -55,9 +57,8 @@ describe('Classic generator matches Zetamac default ranges', () => {
     // swap is only observable when a !== b; ~49% of add, ~49% of mul
     expect(addSwapped).toBeGreaterThan(0.45); expect(addSwapped).toBeLessThan(0.52);
     expect(mulSwapped).toBeGreaterThan(0.45); expect(mulSwapped).toBeLessThan(0.52);
-    for (const p of problems.filter((q) => q.op === 'sub' || q.op === 'div')) {
-      expect(p.right).toBe(p.a);
-    }
+    const reversed = problems.filter((q) => q.op === 'sub' || q.op === 'div');
+    expect(reversed.filter((p) => p.right !== p.a)).toEqual([]);
   });
 
   it('respects custom settings and disabled ops', () => {
@@ -66,29 +67,26 @@ describe('Classic generator matches Zetamac default ranges', () => {
     s.mulA = { min: 7, max: 8 };
     s.mulB = { min: 13, max: 50 };
     const r = seededRng(1);
-    for (let i = 0; i < 2000; i++) {
-      const p = generateProblem(s, r);
-      expect(p.op).toBe('mul');
-      expect([7, 8]).toContain(p.a);
-      expect(p.b).toBeGreaterThanOrEqual(13);
-      expect(p.b).toBeLessThanOrEqual(50);
-    }
+    const bad = Array.from({ length: 2000 }, () => generateProblem(s, r)).filter(
+      (p) => p.op !== 'mul' || (p.a !== 7 && p.a !== 8) || p.b < 13 || p.b > 50,
+    );
+    expect(bad).toEqual([]);
   });
 });
 
 describe('reverse operations are correct', () => {
   const rng = seededRng(7);
   it('every generated problem evaluates to its answer', () => {
+    const wrong = [];
     for (let i = 0; i < 50_000; i++) {
       const p = generateProblem(CLASSIC_SETTINGS, rng);
       const v =
         p.op === 'add' ? p.left + p.right :
         p.op === 'sub' ? p.left - p.right :
         p.op === 'mul' ? p.left * p.right : p.left / p.right;
-      expect(v).toBe(p.answer);
-      expect(Number.isInteger(p.answer)).toBe(true);
-      expect(p.answer).toBeGreaterThanOrEqual(0);
+      if (v !== p.answer || !Number.isInteger(p.answer) || p.answer < 0) wrong.push(p);
     }
+    expect(wrong).toEqual([]);
   });
 
   it('subtraction is addition in reverse: (a+b) − a = b', () => {

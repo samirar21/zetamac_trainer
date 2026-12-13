@@ -98,12 +98,9 @@ describe('DrillSource', () => {
     const carry = focusPool({ kind: 'addsub', op: 'add', features: ['carry'] });
     expect(carry.every((p) => addFeatures.carry(p.a, p.b))).toBe(true);
     const src = new DrillSource(poolSampler(pool), { weakShare: 1, factShare: 0, slowMs: 1e9, rng: seededRng(1) });
-    for (let i = 0; i < 500; i++) {
-      const p = src.next();
-      expect(p.op).toBe('mul');
-      expect([7, 8]).toContain(p.a);
-      expect(p.b).toBeGreaterThanOrEqual(13);
-      expect(p.b).toBeLessThanOrEqual(50);
-    }
+    const bad = Array.from({ length: 500 }, () => src.next()).filter(
+      (p) => p.op !== 'mul' || (p.a !== 7 && p.a !== 8) || p.b < 13 || p.b > 50,
+    );
+    expect(bad).toEqual([]);
   });
 });
