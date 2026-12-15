@@ -117,7 +117,7 @@ The repo is `samirar21/zetamac_trainer`. Vercel deploys production from `main`, 
 3. **Authentication → URL Configuration**:
    - **Site URL**: your Vercel URL, e.g. `https://zetamac-trainer.vercel.app`
    - **Redirect URLs**: add `https://zetamac-trainer.vercel.app/**` and `http://localhost:5173/**`. If you want sign-in to work on preview deployments, also add `https://*-<your-vercel-team>.vercel.app/**`.
-4. **Email magic link** is enabled by default (Authentication → Providers → Email). The free tier's built-in email sender is rate-limited to a few emails per hour, which is fine for personal use.
+4. **Email magic link** is enabled by default (Authentication → Providers → Email). The built-in email sender is limited to a few emails per hour **for the whole project**, so on a public site with several users, sign-ins will start failing. Fix: Authentication → Emails → **SMTP Settings** → enable custom SMTP (e.g. a free Resend or Brevo account), and raise the limit under Authentication → Rate Limits.
 5. **Google sign-in** (optional):
    1. In Google Cloud Console → APIs & Services → Credentials, create an **OAuth client ID** (type: Web application).
    2. Add `https://<project-ref>.supabase.co/auth/v1/callback` as an authorized redirect URI.
@@ -135,6 +135,8 @@ The anon key is designed to be public; RLS is what protects your data. Never put
 - Local rows not yet uploaded are upserted (rows never change once written, so duplicates are ignored).
 - New rows from other devices are pulled incrementally using an `inserted_at` cursor.
 - Anything you recorded before signing in is uploaded the first time you sign in.
+
+**Multiple users / shared devices:** every account's data is private (RLS). The browser cache belongs to one account at a time: signing out uploads what it can, then clears that account's runs from the browser. If a different account signs in on a browser that still holds someone else's runs, that cache is wiped first, so runs are never uploaded to, or shown under, the wrong account. Guest runs (played while signed out) are added to whichever account signs in next.
 
 ### 4. PWA
 On a phone, open the site and choose **Share → Add to Home Screen** (iOS) or **Install app** (Android/Chrome). On desktop, use the install icon in the address bar.

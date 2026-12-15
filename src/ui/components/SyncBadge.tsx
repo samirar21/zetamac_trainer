@@ -7,7 +7,7 @@ export function SyncBadge() {
   useEffect(() => onSyncStatus(setS), []);
   const [text, cls] =
     s.state === 'disabled' ? ['local only', 'muted'] :
-    s.state === 'signed-out' ? ['local only · sign in to sync', 'muted'] :
+    s.state === 'signed-out' ? ['sign in to save runs', 'muted'] :
     s.state === 'syncing' ? ['syncing…', 'muted'] :
     s.state === 'error' ? ['sync error', 'bad'] :
     ['synced', 'good'];

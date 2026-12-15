@@ -40,10 +40,10 @@ export class TrainerDB extends Dexie {
 
 export const db = new TrainerDB();
 
-export async function getMeta<T>(key: string): Promise<T | undefined> {
-  return (await db.meta.get(key))?.value as T | undefined;
+export async function getMeta<T>(key: string, d: TrainerDB = db): Promise<T | undefined> {
+  return (await d.meta.get(key))?.value as T | undefined;
 }
 
-export async function setMeta(key: string, value: unknown): Promise<void> {
-  await db.meta.put({ key, value });
+export async function setMeta(key: string, value: unknown, d: TrainerDB = db): Promise<void> {
+  await d.meta.put({ key, value });
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { counts } from '../../logging/repo';
-import { db, getMeta } from '../../logging/db';
+import { getMeta } from '../../logging/db';
+import { clearLocalData } from '../../logging/ownership';
 import { attemptsCsv, buildBackup, download, importFile, sessionsCsv } from '../../io/exportImport';
 import { getSyncStatus, onSyncStatus, requestSync, syncConfigured, type SyncStatus } from '../../sync/scheduler';
 import { Card, Header, Kpi, Shell, vars } from '../console/kit';
@@ -156,7 +157,7 @@ export default function DataPage() {
           className="btn-ghost btn-danger"
           onClick={async () => {
             if (!confirm('Delete ALL local data in this browser?')) return;
-            await Promise.all([db.attempts.clear(), db.sessions.clear(), db.reviews.clear(), db.meta.clear()]);
+            await clearLocalData();
             setMsg({ text: 'Local data cleared.', ok: true });
             refresh();
           }}
@@ -199,6 +200,12 @@ function Auth({ status, lastSync }: { status: SyncStatus; lastSync: number | nul
             className="btn-ghost"
             onClick={async () => {
               const m = await import('../../sync/sync');
+              const pending = await m.prepareSignOut();
+              const warn =
+                pending > 0
+                  ? `${pending.toLocaleString()} records haven't uploaded yet (offline?) and will be deleted from this browser. Sign out anyway?`
+                  : 'Sign out? Your runs are safe in the cloud and will be removed from this browser until you sign in again.';
+              if (!confirm(warn)) return;
               await m.signOut();
               setUserEmail(null);
             }}
@@ -212,7 +219,7 @@ function Auth({ status, lastSync }: { status: SyncStatus; lastSync: number | nul
 
   return (
     <div>
-      <p className="card-note">Sign in to keep laptop and phone in sync. Anything recorded before signing in is uploaded too.</p>
+      <p className="card-note">Sign in with your email or Google to save every run to your own private account and see it on any device. Runs you played before signing in are added to your account.</p>
       <form
         className="btn-row"
         onSubmit={async (e) => {

@@ -1,4 +1,5 @@
 import { db, getMeta, setMeta } from '../logging/db';
+import { claimLocalData, clearLocalData, unsyncedCount } from '../logging/ownership';
 import { supabase } from './client';
 import { attemptFromDb, attemptToDb, sessionFromDb, sessionToDb, type AttemptDbRow, type SessionDbRow } from './mapping';
 import { getSyncStatus, requestSync, setSyncStatus } from './scheduler';
@@ -49,6 +50,8 @@ async function doSync(): Promise<void> {
   }
   setSyncStatus({ state: 'syncing', email });
   try {
+    // Never upload one account's local runs into another account on a shared browser.
+    await claimLocalData(session.user.id);
     await push();
     await pull(session.user.id);
     const now = Date.now();
@@ -142,7 +145,18 @@ export async function signInWithGoogle(): Promise<void> {
   if (error) throw error;
 }
 
+/** How many local records would be lost by signing out right now (after a last upload attempt). */
+export async function prepareSignOut(): Promise<number> {
+  await syncNow().catch(() => undefined);
+  return unsyncedCount();
+}
+
+/**
+ * Signing out removes this account's runs from the browser, so the next person to use it
+ * (or play as a guest) starts clean. Everything already synced re-downloads on the next sign-in.
+ */
 export async function signOut(): Promise<void> {
   await supabase().auth.signOut();
+  await clearLocalData();
   setSyncStatus({ state: 'signed-out' });
 }
