@@ -16,6 +16,11 @@ export function App() {
   const [running, setRunning] = useState(false);
   const [hasUpdate, setHasUpdate] = useState(updateAvailable);
   useEffect(() => onUpdateAvailable(() => setHasUpdate(true)), []);
+  // Apply a new version automatically when it can't disturb anything: right after load (before a run
+  // could have started) or on the dashboard/data pages. Never during a run or on a fresh end screen.
+  useEffect(() => {
+    if (hasUpdate && !running && (performance.now() < 10_000 || route !== 'play')) applyUpdate();
+  }, [hasUpdate, running, route]);
   const setPrefs = useCallback((p: Prefs) => {
     setPrefsState(p);
     savePrefs(p);
