@@ -28,3 +28,11 @@ describe('Supabase row mapping', () => {
     for (const s of sessions) expect(sessionFromDb(sessionToDb(s))).toEqual(s);
   });
 });
+
+describe('Supabase URL normalisation', async () => {
+  const { normalizeSupabaseUrl } = await import('../../sync/client');
+  it('strips trailing slashes and the Data API path', () => {
+    for (const u of ['https://abc.supabase.co', 'https://abc.supabase.co/', ' https://abc.supabase.co/rest/v1/ ', 'https://abc.supabase.co/rest/v1', 'https://abc.supabase.co/auth/v1/'])
+      expect(normalizeSupabaseUrl(u)).toBe('https://abc.supabase.co');
+  });
+});
