@@ -8,6 +8,7 @@
   --bg-sunken: #070c18;
   --line: #1d2a42;
   --line-strong: #2b3b5a;
+  --line-input: #5a6a87; /* text-field edges: 3:1 against the page (WCAG 1.4.11) */
   --text: #e9eef6;
   --text-2: #9aa7bd;
   --text-3: #7f8ca3;

@@ -199,7 +199,7 @@ export function GameScreen({ config, device, onFinish, onAbort }: Props) {
           onClear={() => handlers.current?.clear()}
         />
       ) : (
-        <div className="game-hint">Esc to stop. Stopped runs aren't counted.</div>
+        <div className="game-hint">Esc to stop. Stopped runs aren’t counted.</div>
       )}
     </div>
   );

@@ -191,18 +191,20 @@ I could only reproduce "desktop shows the numpad" when the browser reports **no 
 - Focus links into a preset Focus mode. These become the "Drill this" actions.
 - Lazy dashboard and data chunks. The Play bundle doesn't pay for charts.
 
-## 5. Baseline numbers (to compare in Phase 4)
-| Metric | Now |
-|---|---|
-| Play bundle (`index-*.js`) | 363 kB / 115 kB gzip |
-| Dashboard chunk JS + CSS | 29.4 kB + 19.1 kB |
-| Animations on the dashboard at first paint | 633 |
-| Time until the 4th KPI is fully opaque | ~1.0 s |
-| Animations during a run | 0 |
-| Distinct radii on the dashboard | 12 |
-| Elements with `backdrop-filter` | 14 |
-| Lowest text contrast in use | 3.17:1 |
-| Font families in use | 3 (system-ui, Inter, JetBrains Mono) |
+## 5. Baseline numbers, before and after (Phase 4)
+| Metric | Before | After the redesign |
+|---|---|---|
+| Play bundle (`index-*.js`) | 363 kB / 115 kB gzip | 384 kB / 121 kB gzip (result screen, dial, settings) |
+| Progress chunk JS + CSS | 29.4 kB + 19.1 kB | 24.3 kB + 7.1 kB |
+| Animations on Progress at first paint | 633 | 0 |
+| Content fully visible on Progress | ~1.0 s after data loads | on first paint after data loads |
+| Animations during a run / network requests during a run | 0 / 0 | 0 / 0 |
+| Keypress → screen latency during a run (median, p95) | 1.5 ms, 3.5 ms (live site) | 1.6 ms, 3.7 ms |
+| Result screen orchestration | none | 460 ms total; 0 with reduced motion; Enter restarts mid-reveal |
+| Distinct radii | 12 | 1 (4px), plus 2px for nested segments |
+| Elements with `backdrop-filter` | 14 | 0 |
+| Lowest text contrast in use | 3.17:1 | 5.2:1 (heatmap values: large text, ≥3:1, tested) |
+| Font families in use | 3 (system-ui, Inter, JetBrains Mono) | 2 (Archivo, Atkinson Hyperlegible Next) |
 
 ## 6. Where the brief and the product pull in different directions
 I'm flagging these instead of silently picking one.

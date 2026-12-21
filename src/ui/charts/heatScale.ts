@@ -40,12 +40,22 @@ export function lchAt(t: number): LCH {
   return [MID[0] + (end[0] - MID[0]) * k, MID[1] + (end[1] - MID[1]) * k, k === 0 ? MID[2] : end[2]];
 }
 
-export function heatColor(ms: number, centre: number): { bg: string; ink: 'dark' | 'light' } | null {
+const lum = (c: readonly number[]) => {
+  const v = c.map((x) => x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+};
+const DARK_INK = lum([0x0a, 0x11, 0x20]);
+const LIGHT_INK = lum([0xe9, 0xee, 0xf6]);
+
+/** Cell fill plus whichever ink (--bg or --text) contrasts more with it. */
+export function heatColor(ms: number, centre: number): { bg: string; ink: 'dark' | 'light'; contrast: number } | null {
   const t = position(ms, centre);
   if (!Number.isFinite(t)) return null;
-  const lch = lchAt(t);
-  const [r, g, b] = oklchToRgb(...lch);
-  return { bg: `rgb(${r} ${g} ${b})`, ink: lch[0] > 0.62 ? 'dark' : 'light' };
+  const rgb = oklchToRgb(...lchAt(t));
+  const y = lum(rgb);
+  const dark = (y + 0.05) / (DARK_INK + 0.05);
+  const light = (LIGHT_INK + 0.05) / (y + 0.05);
+  return { bg: `rgb(${rgb[0]} ${rgb[1]} ${rgb[2]})`, ink: dark >= light ? 'dark' : 'light', contrast: Math.max(dark, light) };
 }
 
 export function legendStops(n = 9): string[] {

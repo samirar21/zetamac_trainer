@@ -20,6 +20,7 @@ Dark theme only, built on tokens so a light theme can be added by redefining `:r
 | `--bg-sunken` | `#070c18` | number pad keys, inputs | — |
 | `--line` | `#1d2a42` | hairline rules, table rows, chart grid | — |
 | `--line-strong` | `#2b3b5a` | control borders, axis | — |
+| `--line-input` | `#5a6a87` | text-field edges (must be identifiable) | 3.5:1 |
 | `--text` | `#e9eef6` | primary text and numbers | 16.2:1 |
 | `--text-2` | `#9aa7bd` | secondary text, labels | 7.8:1 |
 | `--text-3` | `#7f8ca3` | tertiary text, axis labels, captions | 5.6:1 |
@@ -64,7 +65,7 @@ Rules:
 
 ## Space, shape, layout
 - **4px grid.** Tokens `--s-1` (4) through `--s-24` (96). No other spacing values.
-- **One radius: `--radius: 4px`** for every corner (buttons, inputs, popovers, keys, heatmap cells). Circles only for data marks (dots).
+- **One radius: `--radius: 4px`** for every corner (buttons, inputs, popovers, keys, heatmap cells). Circles only for data marks (dots). The one derived value: a segment inside a control with 2px padding uses 2px, so the corners stay concentric.
 - **One level of container at most.** Sections are separated by hairlines (`--line`) and space, not boxes. A popover is the only floating surface.
 - Data pages use a left-aligned editorial grid. At ≥1100px, a 3/9 split puts the section title and one-line note on the left and the content on the right. Below that, it stacks.
 - Max content width 1200px; gutters 40px (desktop) / 20px (phone).
@@ -94,13 +95,14 @@ Everything in this section is wrapped in `@media (prefers-reduced-motion: no-pre
 - The diverging scale is centred on the player's overall median and computed in OKLCH: faster → `--up` hue, slower → `--down` hue, at median → a neutral. Lightness rises with distance from the median, so the scale reads in greyscale too.
 - Clamp at 0.6× / 1.67× the median (log-symmetric).
 - **No data:** a hatched cell with a `--line` hairline border. **Too little data (n < 2):** the same hatch with a dot. Neither may look like "at median".
-- Cell text is dark or light depending on the cell's lightness (AA in both cases).
+- Cell text uses whichever ink (`--bg` or `--text`) contrasts more with the fill, and is set at 19px bold so it counts as large text: every cell reaches at least 3:1 (tested).
 - A legend with numeric ends ("0.9s faster", "2.6s slower") and the centre value.
 - Every cell is focusable (roving tabindex) and shows its tooltip on focus.
 
 ## Components
 - **Buttons.** Primary: solid `--text` with `--bg` text, 700, radius 4. Secondary: transparent with a 1px `--line-strong` border. Tertiary: text link with a `--line-strong` underline. Keyboard hints (`Enter`, `Esc`) are plain text at 60% opacity, hidden on touch devices. No arrows or emoji.
 - **Segmented control.** 1px `--line-strong` border. The selected segment is `--bg-raised` with `--text`; the others are `--text-2`. No sliding pill.
+- **Text fields** use `--line-input` for their edge (3:1 against the page). Button and segment borders can stay `--line-strong` because their text labels identify them.
 - **Tables.** Header `--t-micro` `--text-3`, sentence case. Rows are separated by `--line` hairlines. Numbers are right-aligned and tabular. No zebra striping, no hover fills.
 - **Info tooltip.** A small "i" glyph button (SVG) next to a section title holds the methodology text. Open on hover/focus, close on Esc.
 - **Popover** (settings): `--bg-raised`, 1px `--line-strong` border, radius 4, shadow `0 8px 24px rgb(0 0 0 / 0.4)`, which is the only shadow in the system.

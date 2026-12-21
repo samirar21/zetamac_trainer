@@ -153,7 +153,7 @@ function Importer({ onDone }: { onDone: (m: { text: string; ok: boolean }) => vo
       const r = await importFile(f.name, await f.text());
       onDone({ text: `Imported ${plural(r.sessions, 'session')} and ${plural(r.attempts, 'problem')}.`, ok: true });
     } catch (err) {
-      onDone({ text: `That file couldn't be imported: ${err instanceof Error ? err.message : String(err)}`, ok: false });
+      onDone({ text: `That file couldn’t be imported: ${err instanceof Error ? err.message : String(err)}`, ok: false });
     }
   };
   return (
@@ -222,7 +222,7 @@ function SignedIn({ status, lastSync }: { status: SyncStatus; lastSync: number |
             const pending = await m.prepareSignOut();
             const warn =
               pending > 0
-                ? `${plural(pending, 'record')} haven't uploaded yet (offline?) and will be deleted from this browser. Sign out anyway?`
+                ? `${plural(pending, 'record')} haven’t uploaded yet (offline?) and will be deleted from this browser. Sign out anyway?`
                 : 'Sign out? Your runs are safe in the cloud and leave this browser until you sign in again.';
             if (!confirm(warn)) return;
             await m.signOut();
@@ -262,9 +262,9 @@ function SignIn() {
         <label className="sr-only" htmlFor="signin-email">
           Email
         </label>
-        <input id="signin-email" className="field signin-field" type="email" required autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input id="signin-email" name="email" className="field signin-field" type="email" required autoComplete="email" spellCheck={false} placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
         <button className="btn btn-primary" type="submit" disabled={busy}>
-          Email me a sign-in link
+          {busy ? 'Sending…' : 'Email me a sign-in link'}
         </button>
       </form>
       <button

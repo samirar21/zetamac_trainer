@@ -105,7 +105,7 @@ export function DrillSetup({ kind, prefs, setPrefs, device, onStart, initialFocu
           </select>
           {d.targetMs !== null && (
             <span className="range">
-              <input className="field field-num" type="number" inputMode="numeric" step={50} aria-label="Target in milliseconds" value={d.targetMs} onChange={(e) => setDrill({ targetMs: Math.max(200, +e.target.value) })} />
+              <input className="field field-num" type="number" name="n1" autoComplete="off" inputMode="numeric" step={50} aria-label="Target in milliseconds" value={d.targetMs} onChange={(e) => setDrill({ targetMs: Math.max(200, +e.target.value) })} />
               <span className="t3">ms</span>
             </span>
           )}
@@ -122,7 +122,7 @@ export function DrillSetup({ kind, prefs, setPrefs, device, onStart, initialFocu
         <p className="start-rule">
           Seven in ten problems aim at your weakest categories and slowest facts; the rest are Classic.
           <InfoTip label="How the drill picks problems">
-            Weakness combines each category's recent median time and error rate, with recent problems counting more. Missed or slow facts come back after 3, 10 and 30 problems, then in your next session.
+            Weakness combines each category’s recent median time and error rate, with recent problems counting more. Missed or slow facts come back after 3, 10 and 30 problems, then in your next session.
           </InfoTip>
         </p>
         <div className="form">{common}</div>
@@ -229,9 +229,9 @@ function FocusBuilder({
               <span className="form-label">{op === 'mul' ? 'Other factor' : 'Answer'}</span>
               <div className="form-ctl">
                 <span className="range">
-                  <input className="field field-num" type="number" inputMode="numeric" aria-label="From" value={bMin} onChange={(e) => setBMin(+e.target.value)} />
+                  <input className="field field-num" type="number" name="n2" autoComplete="off" inputMode="numeric" aria-label="From" value={bMin} onChange={(e) => setBMin(+e.target.value)} />
                   <span className="t3">to</span>
-                  <input className="field field-num" type="number" inputMode="numeric" aria-label="To" value={bMax} onChange={(e) => setBMax(+e.target.value)} />
+                  <input className="field field-num" type="number" name="n3" autoComplete="off" inputMode="numeric" aria-label="To" value={bMax} onChange={(e) => setBMax(+e.target.value)} />
                 </span>
                 <span className="quick" role="group" aria-label="Quick ranges">
                   {[

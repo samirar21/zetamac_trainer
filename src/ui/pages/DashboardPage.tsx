@@ -15,6 +15,7 @@ import { fmtDate } from '../format';
 import { navigate } from '../router';
 import { loadPrefs, resolveDevice } from '../prefs';
 import { stashIntent } from '../intent';
+import { readParam, writeParam } from '../urlState';
 import { Page, PageHead, Section, Seg, pct, plural, secs } from '../kit/kit';
 
 type DeviceFilter = 'all' | DeviceType;
@@ -38,9 +39,21 @@ function drillThis(keys: string[]) {
 
 export default function DashboardPage() {
   const [raw, setRaw] = useState<{ attempts: Attempt[]; sessions: Session[] } | null>(null);
-  const [device, setDevice] = useState<DeviceFilter>(() => resolveDevice(loadPrefs().device));
-  const [mode, setMode] = useState<ModeFilter>('all');
-  const [windowN, setWindowN] = useState<number>(2000);
+  const [defaultDevice] = useState<DeviceFilter>(() => resolveDevice(loadPrefs().device));
+  const [device, setDevice] = useState<DeviceFilter>(() => {
+    const d = readParam('device');
+    return d === 'desktop' || d === 'mobile' || d === 'all' ? d : defaultDevice;
+  });
+  const [mode, setMode] = useState<ModeFilter>(() => (readParam('modes') === 'classic' ? 'classic' : 'all'));
+  const [windowN, setWindowN] = useState<number>(() => {
+    const w = readParam('last');
+    return w === '500' ? 500 : w === 'all' ? 0 : 2000;
+  });
+  useEffect(() => {
+    writeParam('device', device, defaultDevice);
+    writeParam('modes', mode, 'all');
+    writeParam('last', windowN === 0 ? 'all' : String(windowN), '2000');
+  }, [device, mode, windowN, defaultDevice]);
   const [copied, setCopied] = useState('');
 
   useEffect(() => {
@@ -54,7 +67,7 @@ export default function DashboardPage() {
     const attempts = windowN ? filtered.slice(-windowN) : filtered;
     const ops = opBreakdown(attempts);
     const proj = projectScore(attempts);
-    // The headline projection is "what you'd score now": recent Classic problems only (drills over-sample weak facts).
+    // The headline projection is "what you’d score now": recent Classic problems only (drills over-sample weak facts).
     const recentClassic = raw.attempts.filter((a) => (!dev || a.device === dev) && a.mode === 'classic').slice(-600);
     return {
       attempts,
@@ -178,7 +191,7 @@ export default function DashboardPage() {
       )}
 
       {data.attempts.length === 0 ? (
-        <Section id="unlocks" title="What you'll see here">
+        <Section id="unlocks" title="What you’ll see here">
           <ul className="unlocks">
             <li>
               <b>After your first Classic run:</b> where you lose points, your operations, and maps of every multiplication and division fact.
@@ -193,8 +206,8 @@ export default function DashboardPage() {
       <Section
         id="losing"
         title="Where you lose points"
-        note="Points per run you'd gain if this matched your median."
-        info="Each category's median is moved down to your overall median and the Classic projection recomputed: points = 120s ÷ (mean − share × gap) − 120s ÷ mean, weighted by how often the category appears in Classic. Categories need at least 5 timed problems."
+        note="Points per run you’d gain if this matched your median."
+        info="Each category’s median is moved down to your overall median and the Classic projection recomputed: points = 120s ÷ (mean − share × gap) − 120s ÷ mean, weighted by how often the category appears in Classic. Categories need at least 5 timed problems."
       >
         {proj ? (
           data.opps.length ? (

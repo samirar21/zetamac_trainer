@@ -65,7 +65,7 @@ export default function Intro() {
           </div>
           <figcaption>
             <p className="h2">Drills that aim themselves</p>
-            <p className="t2">The trainer names what costs you the most points and builds a drill around it. Slow facts come back until they're fast.</p>
+            <p className="t2">The trainer names what costs you the most points and builds a drill around it. Slow facts come back until they’re fast.</p>
             <p className="micro t3">Sample data</p>
           </figcaption>
         </figure>

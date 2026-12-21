@@ -16,7 +16,7 @@ export function App() {
   const [running, setRunning] = useState(false);
   const [hasUpdate, setHasUpdate] = useState(updateAvailable);
   useEffect(() => onUpdateAvailable(() => setHasUpdate(true)), []);
-  // Apply a new version automatically when it can't disturb anything: right after load (before a run
+  // Apply a new version automatically when it can’t disturb anything: right after load (before a run
   // could have started) or on the dashboard/data pages. Never during a run or on a fresh end screen.
   useEffect(() => {
     if (hasUpdate && !running && (performance.now() < 10_000 || route !== 'play')) applyUpdate();
@@ -31,6 +31,18 @@ export function App() {
     requestSync('load');
   }, []);
 
+  // Warm the Progress and Data chunks once the browser is idle, so they open instantly. Skipped mid-run.
+  useEffect(() => {
+    const warm = () => {
+      if (document.querySelector('.game')) return;
+      void import('./pages/DashboardPage');
+      void import('./pages/DataPage');
+    };
+    const hasIdle = 'requestIdleCallback' in window;
+    const id = hasIdle ? window.requestIdleCallback(warm, { timeout: 3000 }) : window.setTimeout(warm, 1500);
+    return () => (hasIdle ? window.cancelIdleCallback(id) : window.clearTimeout(id));
+  }, []);
+
   const onRunSaved = useCallback(() => {
     localStorage.setItem('zt.returning', '1');
     requestSync('run');
@@ -43,8 +55,13 @@ export function App() {
   return (
     <div className={`app ${running ? 'running' : ''} route-${route}`}>
       {!running && (
+        <a className="skip" href="#main">
+          Skip to content
+        </a>
+      )}
+      {!running && (
         <nav className="nav" aria-label="Main">
-          <a className="wordmark" href="/" onClick={link('play')} aria-label="Zetamac trainer, play">
+          <a className="wordmark" href="/" onClick={link('play')} aria-label="Zetamac trainer, play" translate="no">
             <b>zetamac</b>
             <span> trainer</span>
           </a>
@@ -63,7 +80,7 @@ export function App() {
           </div>
         </nav>
       )}
-      <main className="main" id="main">
+      <main className="main" id="main" tabIndex={-1}>
         {route === 'play' && <PlayPage prefs={prefs} setPrefs={setPrefs} onRunningChange={setRunning} onRunSaved={onRunSaved} />}
         <Suspense fallback={null}>
           {route === 'dashboard' && <DashboardPage />}

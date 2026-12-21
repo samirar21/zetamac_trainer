@@ -12,6 +12,7 @@ import type { FocusSpec } from '../../drill/focus';
 import { resolveDevice } from '../prefs';
 import { takeFocusPreset } from '../../drill/preset';
 import { takeIntent } from '../intent';
+import { readParam, writeParam } from '../urlState';
 import { SettingsPopover } from '../components/SettingsPopover';
 import { classicScores } from '../../logging/repo';
 import { getSyncStatus } from '../../sync/scheduler';
@@ -43,7 +44,12 @@ export function PlayPage({ prefs, setPrefs, onRunningChange, onRunSaved }: Props
   // A "focus →" link on the dashboard leaves a preset here.
   const [preset, setPreset] = useState<FocusSpec | null>(takeFocusPreset);
   const [presetRev, setPresetRev] = useState(0);
-  const [tab, setTab] = useState<Tab>(preset ? 'focus' : 'classic');
+  const [tab, setTab] = useState<Tab>(() => {
+    if (preset) return 'focus';
+    const m = readParam('mode');
+    return m === 'custom' || m === 'drill' || m === 'focus' ? m : 'classic';
+  });
+  useEffect(() => writeParam('mode', tab, 'classic'), [tab]);
   const [phase, setPhase] = useState<Phase>({ kind: 'menu' });
   const [config, setConfig] = useState<RunConfig | null>(null);
   /** Rebuilds a fresh config (fresh problem source) for "restart". */
@@ -177,9 +183,10 @@ function Menu(props: {
 
   return (
     <div className={`start ${first ? 'is-first' : ''}`}>
+      {!first && <h1 className="sr-only">Zetamac trainer</h1>}
       {first && (
         <section className="intro-hero" aria-labelledby="intro-title">
-          <h1 id="intro-title" className="intro-title">
+          <h1 id="intro-title" className="intro-title" translate="no">
             <b>zetamac</b> trainer
           </h1>
           <p className="intro-line lead">The two-minute Zetamac arithmetic sprint, with the data to get faster: every problem timed, every weak spot named.</p>

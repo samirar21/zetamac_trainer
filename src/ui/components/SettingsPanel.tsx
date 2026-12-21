@@ -9,9 +9,9 @@ interface Props {
 function RangeInput({ label, value, onChange }: { label: string; value: Range; onChange: (r: Range) => void }) {
   return (
     <span className="range" role="group" aria-label={label}>
-      <input className="field field-num" type="number" inputMode="numeric" aria-label={`${label} from`} value={value.min} onChange={(e) => onChange({ ...value, min: +e.target.value })} />
+      <input className="field field-num" type="number" name="n1" autoComplete="off" inputMode="numeric" aria-label={`${label} from`} value={value.min} onChange={(e) => onChange({ ...value, min: +e.target.value })} />
       <span className="t3">to</span>
-      <input className="field field-num" type="number" inputMode="numeric" aria-label={`${label} to`} value={value.max} onChange={(e) => onChange({ ...value, max: +e.target.value })} />
+      <input className="field field-num" type="number" name="n2" autoComplete="off" inputMode="numeric" aria-label={`${label} to`} value={value.max} onChange={(e) => onChange({ ...value, max: +e.target.value })} />
     </span>
   );
 }
@@ -77,7 +77,7 @@ export function SettingsPanel({ value, onChange }: Props) {
           </select>
           {preset === 'custom' && (
             <span className="range">
-              <input className="field field-num" type="number" inputMode="numeric" aria-label="Seconds" value={value.durationSec} onChange={(e) => set({ durationSec: +e.target.value })} />
+              <input className="field field-num" type="number" name="n3" autoComplete="off" inputMode="numeric" aria-label="Seconds" value={value.durationSec} onChange={(e) => set({ durationSec: +e.target.value })} />
               <span className="t3">seconds</span>
             </span>
           )}

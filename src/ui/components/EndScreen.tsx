@@ -12,7 +12,7 @@ import { saveCarryOver } from '../../drill/reviewStore';
 import { focusPresetFor } from '../../drill/preset';
 import type { FocusSpec } from '../../drill/focus';
 import { RhythmDial } from '../charts/RhythmDial';
-import { navigate } from '../router';
+import { hrefOf, navigate } from '../router';
 import type { RunResult } from './GameScreen';
 import type { DrillLaunch } from './DrillSetup';
 
@@ -51,7 +51,7 @@ export function EndScreen({ result, aborted, drill, onRestart, onMenu, onClassic
 
   useEffect(() => {
     // The key event that ended the run (e.g. Esc) can still be propagating when this mounts: ignore it,
-    // and ignore auto-repeat so a held key can't restart a run. Keys on focused controls act on the control.
+    // and ignore auto-repeat so a held key can’t restart a run. Keys on focused controls act on the control.
     const mountedAt = performance.now();
     const onKey = (e: KeyboardEvent) => {
       if (e.timeStamp < mountedAt || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -72,7 +72,7 @@ export function EndScreen({ result, aborted, drill, onRestart, onMenu, onClassic
     return () => window.removeEventListener('keydown', onKey);
   }, [onRestart, onMenu, onClassic, classic]);
 
-  // Deltas against this device's earlier Classic runs (the current one may not be persisted yet).
+  // Deltas against this device’s earlier Classic runs (the current one may not be persisted yet).
   useEffect(() => {
     if (!classic || aborted) return;
     let live = true;
@@ -148,7 +148,7 @@ export function EndScreen({ result, aborted, drill, onRestart, onMenu, onClassic
             {aborted ? (
               <p className="d-note">Not counted. You stopped at {Math.floor(summary.elapsedSec / 60)}:{String(Math.floor(summary.elapsedSec % 60)).padStart(2, '0')}, so this run stays out of your averages.</p>
             ) : !classic ? (
-              <p className="d-note">{plural(summary.correctTimes.length, 'problem')} solved. Drills don't count toward your Classic score.</p>
+              <p className="d-note">{plural(summary.correctTimes.length, 'problem')} solved. Drills don’t count toward your Classic score.</p>
             ) : history === 'none' ? (
               <p className="d-note">Your first Classic run on this device. Deltas start with the next one.</p>
             ) : h ? (
@@ -189,9 +189,17 @@ export function EndScreen({ result, aborted, drill, onRestart, onMenu, onClassic
               Classic <span className="kbd">C</span>
             </button>
           )}
-          <button className="btn" onClick={() => navigate('dashboard')}>
+          <a
+            className="btn"
+            href={hrefOf('dashboard')}
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+              e.preventDefault();
+              navigate('dashboard');
+            }}
+          >
             Progress
-          </button>
+          </a>
           <button className="btn" onClick={onMenu}>
             Menu <span className="kbd">Esc</span>
           </button>

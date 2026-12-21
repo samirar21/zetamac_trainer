@@ -2,7 +2,8 @@
 .app { min-height: 100%; display: flex; flex-direction: column; }
 .main { flex: 1; display: flex; flex-direction: column; }
 .nav {
-  display: flex; align-items: center; gap: var(--s-6); height: 56px; padding: 0 var(--gutter);
+  display: flex; align-items: center; gap: var(--s-6); height: 56px;
+  padding: 0 max(var(--gutter), env(safe-area-inset-right)) 0 max(var(--gutter), env(safe-area-inset-left));
   border-bottom: 1px solid var(--line);
 }
 .wordmark { display: inline-flex; align-items: baseline; text-decoration: none; color: var(--text); font: 800 17px/1 var(--font-display); letter-spacing: -0.01em; white-space: nowrap; }

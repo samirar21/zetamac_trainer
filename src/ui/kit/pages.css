@@ -80,22 +80,22 @@
 .hm-bar { position: relative; display: inline-block; width: 168px; height: 8px; border-radius: var(--radius); }
 .hm-bar i { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--text); }
 .hm-key { display: inline-flex; align-items: center; gap: var(--s-2); }
-.hm-sw { display: inline-block; width: 16px; height: 16px; border-radius: 2px; }
+.hm-sw { display: inline-block; width: 16px; height: 16px; border-radius: var(--radius); }
 .hm-wrap { position: relative; overflow-x: auto; padding-top: 2px; }
 .hm { border-collapse: separate; border-spacing: 2px; font-variant-numeric: tabular-nums; }
 .hm th { font: 400 var(--t-micro)/16px var(--font-text); color: var(--text-3); padding: 0 var(--s-1); text-align: center; white-space: nowrap; }
 .hm tbody th { text-align: right; padding-right: var(--s-2); font-family: var(--font-display); font-weight: 700; font-size: var(--t-small); color: var(--text-2); }
 .hm .hm-corner { text-align: right; }
-.hm td { border-radius: 2px; text-align: center; font: 700 var(--t-small)/1 var(--font-display); font-variant-numeric: tabular-nums; outline-offset: 1px; }
+.hm td { border-radius: var(--radius); text-align: center; font: 700 var(--t-small)/1 var(--font-display); font-variant-numeric: tabular-nums; outline-offset: 1px; }
 .hm td.dark { color: var(--bg); }
 .hm td.light { color: var(--text); }
-.hm-wide td { width: 76px; height: 32px; }
+.hm-wide td { width: 80px; height: 36px; font-size: 19px; }
 .hm-dense td { width: 28px; height: 28px; min-width: 28px; }
 .hm td.nodata, .hm-sw.nodata { background: repeating-linear-gradient(135deg, var(--line) 0 1px, transparent 1px 6px); box-shadow: inset 0 0 0 1px var(--line); }
 .hm td.thin, .hm-sw.thin { background: radial-gradient(circle, var(--text-3) 0 1.5px, transparent 2px), repeating-linear-gradient(135deg, var(--line) 0 1px, transparent 1px 6px); box-shadow: inset 0 0 0 1px var(--line); }
 .hm td.is-on { box-shadow: inset 0 0 0 2px var(--text); }
 .hm-tip { transform: translate(-50%, calc(-100% - 6px)); pointer-events: none; max-width: 280px; white-space: normal; }
-@media (max-width: 640px) { .hm-wide td { width: 60px; height: 30px; } }
+@media (max-width: 640px) { .hm-wide td { width: 64px; height: 34px; } }
 
 /* Data page */
 .data-lead { margin-top: var(--s-4); max-width: 64ch; }
