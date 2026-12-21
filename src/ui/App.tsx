@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { PlayPage } from './pages/PlayPage';
 import { hrefOf, navigate, useRoute, type Route } from './router';
 import { loadPrefs, savePrefs, type Prefs } from './prefs';
-import { SyncBadge } from './components/SyncBadge';
+import { AccountLink } from './components/AccountLink';
 import { requestSync } from '../sync/scheduler';
 import { applyUpdate, onUpdateAvailable, updateAvailable } from '../pwa';
 
@@ -31,29 +31,41 @@ export function App() {
     requestSync('load');
   }, []);
 
-  const onRunSaved = useCallback(() => requestSync('run'), []);
+  const onRunSaved = useCallback(() => {
+    localStorage.setItem('zt.returning', '1');
+    requestSync('run');
+  }, []);
+
+  useEffect(() => {
+    document.title = TITLES[route];
+  }, [route]);
 
   return (
     <div className={`app ${running ? 'running' : ''} route-${route}`}>
       {!running && (
-        <nav className="nav">
-          <a className="brand" href="/" onClick={link('play')}>
-            zetamac<span>trainer</span>
+        <nav className="nav" aria-label="Main">
+          <a className="wordmark" href="/" onClick={link('play')} aria-label="Zetamac trainer, play">
+            <b>zetamac</b>
+            <span> trainer</span>
           </a>
-          <NavLink r="play" cur={route}>Play</NavLink>
-          <NavLink r="dashboard" cur={route}>Dashboard</NavLink>
-          <NavLink r="data" cur={route}>Data &amp; sync</NavLink>
-          {hasUpdate && (
-            <button className="link small" onClick={applyUpdate} title="A new version is ready">
-              update ↻
-            </button>
-          )}
-          <SyncBadge />
+          <div className="nav-links">
+            <NavLink r="play" cur={route}>Play</NavLink>
+            <NavLink r="dashboard" cur={route}>Progress</NavLink>
+            <NavLink r="data" cur={route}>Data</NavLink>
+          </div>
+          <div className="nav-end">
+            {hasUpdate && (
+              <button className="nav-update" onClick={applyUpdate} title="A new version is ready">
+                Update
+              </button>
+            )}
+            <AccountLink />
+          </div>
         </nav>
       )}
-      <main className="main">
+      <main className="main" id="main">
         {route === 'play' && <PlayPage prefs={prefs} setPrefs={setPrefs} onRunningChange={setRunning} onRunSaved={onRunSaved} />}
-        <Suspense fallback={<div className="muted pad">Loading…</div>}>
+        <Suspense fallback={null}>
           {route === 'dashboard' && <DashboardPage />}
           {route === 'data' && <DataPage />}
         </Suspense>
@@ -61,6 +73,12 @@ export function App() {
     </div>
   );
 }
+
+const TITLES: Record<Route, string> = {
+  play: 'Zetamac trainer: arithmetic sprints with analytics',
+  dashboard: 'Progress – Zetamac trainer',
+  data: 'Data – Zetamac trainer',
+};
 
 function link(r: Route) {
   return (e: React.MouseEvent) => {
@@ -72,7 +90,7 @@ function link(r: Route) {
 
 function NavLink({ r, cur, children }: { r: Route; cur: Route; children: React.ReactNode }) {
   return (
-    <a href={hrefOf(r)} onClick={link(r)} className={`navlink ${r === cur ? 'active' : ''}`} aria-current={r === cur ? 'page' : undefined}>
+    <a href={hrefOf(r)} onClick={link(r)} className="navlink" aria-current={r === cur ? 'page' : undefined}>
       {children}
     </a>
   );

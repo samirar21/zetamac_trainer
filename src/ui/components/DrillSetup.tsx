@@ -9,6 +9,8 @@ import { reviewCount } from '../../drill/reviewStore';
 import { slowestFacts } from '../../analytics/dashboard';
 import type { Prefs } from '../prefs';
 import { fmtMs } from '../format';
+import { InfoTip } from './InfoTip';
+import { plainLabel } from '../../analytics/verdict';
 
 export interface DrillLaunch {
   kind: 'drill' | 'focus';
@@ -66,80 +68,96 @@ export function DrillSetup({ kind, prefs, setPrefs, device, onStart, initialFocu
   const median = weak?.w.globalMedianMs;
 
   const common = (
-    <div className="settings-row">
-      <span>Duration</span>
-      <select value={d.durationSec} onChange={(e) => setDrill({ durationSec: +e.target.value })}>
-        {DURATIONS.map((s) => (
-          <option key={s} value={s}>
-            {s >= 120 ? `${s / 60} min` : `${s} s`}
-          </option>
-        ))}
-      </select>
-      <span>Graduation target</span>
-      <select
-        value={d.targetMs !== null ? 'abs' : String(d.targetFactor)}
-        onChange={(e) => {
-          const v = e.target.value;
-          if (v === 'abs') setDrill({ targetMs: Math.round((median && Number.isFinite(median) ? median : 3000) * 0.9) });
-          else setDrill({ targetMs: null, targetFactor: +v });
-        }}
-      >
-        <option value="1">my overall median</option>
-        <option value="0.9">90% of median</option>
-        <option value="0.8">80% of median</option>
-        <option value="0.7">70% of median</option>
-        <option value="abs">fixed (ms)…</option>
-      </select>
-      {d.targetMs !== null && (
-        <label className="range-input">
-          <input type="number" inputMode="numeric" step={50} value={d.targetMs} onChange={(e) => setDrill({ targetMs: Math.max(200, +e.target.value) })} />
-          <span>ms</span>
-        </label>
-      )}
-      {weak && <span className="muted">= {fmtMs(weak.targetMs)}</span>}
-    </div>
+    <>
+      <div className="form-row">
+        <span className="form-label">Duration</span>
+        <div className="form-ctl">
+          <div className="seg" role="group" aria-label="Duration">
+            {DURATIONS.map((sec) => (
+              <button key={sec} type="button" aria-pressed={d.durationSec === sec} onClick={() => setDrill({ durationSec: sec })}>
+                {sec >= 120 ? `${sec / 60} min` : `${sec} s`}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="form-row">
+        <span className="form-label">
+          Graduate at
+          <InfoTip label="About graduation">A category graduates once its recent median beats this target; graduated categories are drawn far less often.</InfoTip>
+        </span>
+        <div className="form-ctl">
+          <select
+            className="select"
+            aria-label="Graduation target"
+            value={d.targetMs !== null ? 'abs' : String(d.targetFactor)}
+            onChange={(e) => {
+              const v = e.target.value;
+              if (v === 'abs') setDrill({ targetMs: Math.round((median && Number.isFinite(median) ? median : 3000) * 0.9) });
+              else setDrill({ targetMs: null, targetFactor: +v });
+            }}
+          >
+            <option value="1">My overall median</option>
+            <option value="0.9">90% of my median</option>
+            <option value="0.8">80% of my median</option>
+            <option value="0.7">70% of my median</option>
+            <option value="abs">A fixed time</option>
+          </select>
+          {d.targetMs !== null && (
+            <span className="range">
+              <input className="field field-num" type="number" inputMode="numeric" step={50} aria-label="Target in milliseconds" value={d.targetMs} onChange={(e) => setDrill({ targetMs: Math.max(200, +e.target.value) })} />
+              <span className="t3">ms</span>
+            </span>
+          )}
+          {weak && <span className="t2 tnum">{fmtMs(weak.targetMs)} per problem</span>}
+        </div>
+      </div>
+    </>
   );
 
   if (kind === 'drill') {
-    const top = weak ? weak.w.categories.filter((c) => isLeafCategory(c.key) && c.n >= 2).slice(0, 8) : [];
+    const top = weak ? weak.w.categories.filter((c) => isLeafCategory(c.key) && c.n >= 2).slice(0, 6) : [];
     return (
-      <section className="panel">
-        <h2>Adaptive drill</h2>
-        <p className="muted">
-          70% of problems target your weakest categories and slowest facts (weighted by recent median time and error rate, recent attempts count more);
-          30% are normal Classic problems. Missed or slow facts come back after 3, 10 and 30 problems, then next session.
+      <div className="drill">
+        <p className="start-rule">
+          Seven in ten problems aim at your weakest categories and slowest facts; the rest are Classic.
+          <InfoTip label="How the drill picks problems">
+            Weakness combines each category's recent median time and error rate, with recent problems counting more. Missed or slow facts come back after 3, 10 and 30 problems, then in your next session.
+          </InfoTip>
         </p>
-        {common}
-        {reviews && (
-          <p className="muted small">
-            Spaced repetition: {reviews.due} fact{reviews.due === 1 ? '' : 's'} due now, {reviews.total} tracked.
-          </p>
-        )}
-        {weak && weak.n < 100 && <p className="warn">Only {weak.n} logged problems so far — play a few Classic runs first for better targeting.</p>}
+        <div className="form">{common}</div>
+        {weak && weak.n < 100 && <p className="t2">Only {weak.n} problems logged so far. A few Classic runs first will sharpen the targeting.</p>}
         {top.length > 0 && (
-          <table className="table compact">
+          <table className="tbl drill-top">
             <thead>
               <tr>
-                <th>Current weakest</th>
-                <th className="num">median</th>
-                <th className="num">weakness</th>
+                <th>This drill will target</th>
+                <th className="r">Median</th>
+                <th className="r">vs typical</th>
               </tr>
             </thead>
             <tbody>
               {top.map((c) => (
                 <tr key={c.key}>
-                  <td>{categoryLabel(c.key)}</td>
-                  <td className="num">{fmtMs(c.medianMs)}</td>
-                  <td className="num">{c.weakness.toFixed(2)}×</td>
+                  <td>{plainLabel(c.key, categoryLabel)}</td>
+                  <td className="r">{fmtMs(c.medianMs)}</td>
+                  <td className="r num down">{c.weakness.toFixed(1)}×</td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
-        <button className="primary big" onClick={() => onStart(makeLaunch('drill', device, prefs, null))}>
-          Start drill
-        </button>
-      </section>
+        {reviews && reviews.total > 0 && (
+          <p className="small t2">
+            {reviews.due} of {reviews.total} spaced-repetition {reviews.total === 1 ? 'fact is' : 'facts are'} due now.
+          </p>
+        )}
+        <div className="start-go">
+          <button className="btn btn-primary btn-go" onClick={() => onStart(makeLaunch('drill', device, prefs, null))}>
+            Start drill
+          </button>
+        </div>
+      </div>
     );
   }
 
@@ -172,81 +190,87 @@ function FocusBuilder({
   const feats = op === 'add' ? ADD_FEATURES : SUB_FEATURES;
 
   return (
-    <section className="panel">
-      <h2>Focus</h2>
-      <p className="muted">Drill one area only. Missed or slow facts still come back via spaced repetition.</p>
-      <div className="settings-row">
-        {(
-          [
-            ['mul', '×'],
-            ['div', '÷'],
-            ['add', '+'],
-            ['sub', '−'],
-            ['facts', 'my 25 slowest facts'],
-          ] as const
-        ).map(([k, l]) => (
-          <button key={k} className={`chip ${op === k ? 'active' : ''}`} onClick={() => setOp(k)}>
-            {l}
-          </button>
-        ))}
-      </div>
-      {(op === 'mul' || op === 'div') && (
-        <>
-          <div className="settings-row">
-            <span>{op === 'mul' ? 'Small factor' : 'Divisor'}</span>
-            {Array.from({ length: 11 }, (_, i) => i + 2).map((f) => (
-              <button
-                key={f}
-                className={`chip ${factors.includes(f) ? 'active' : ''}`}
-                onClick={() => setFactors(factors.includes(f) ? factors.filter((x) => x !== f) : [...factors, f])}
-              >
-                {f}
-              </button>
-            ))}
+    <div className="focus">
+      <p className="start-rule">Drill one area only. Missed or slow facts still come back through spaced repetition.</p>
+      <div className="form">
+        <div className="form-row">
+          <span className="form-label">Practice</span>
+          <div className="form-ctl">
+            <div className="seg" role="group" aria-label="Operation">
+              {(
+                [
+                  ['mul', '×'],
+                  ['div', '÷'],
+                  ['add', '+'],
+                  ['sub', '−'],
+                  ['facts', 'My 25 slowest facts'],
+                ] as const
+              ).map(([k, l]) => (
+                <button key={k} type="button" className={k === 'facts' ? '' : 'seg-sym'} aria-pressed={op === k} aria-label={k === 'facts' ? undefined : { mul: 'Multiplication', div: 'Division', add: 'Addition', sub: 'Subtraction' }[k]} onClick={() => setOp(k)}>
+                  {l}
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="settings-row">
-            <span>{op === 'mul' ? 'Other factor' : 'Quotient'}</span>
-            <label className="range-input">
-              <input type="number" inputMode="numeric" value={bMin} onChange={(e) => setBMin(+e.target.value)} />
-              <span>to</span>
-              <input type="number" inputMode="numeric" value={bMax} onChange={(e) => setBMax(+e.target.value)} />
-            </label>
-            {[
-              [2, 12],
-              [13, 20],
-              [21, 50],
-              [51, 100],
-              [2, 100],
-            ].map(([lo, hi]) => (
-              <button key={`${lo}-${hi}`} className="chip" onClick={() => (setBMin(lo), setBMax(hi))}>
-                {lo}–{hi}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
-      {(op === 'add' || op === 'sub') && (
-        <div className="settings-row">
-          <span>Must have</span>
-          {feats.map((f) => (
-            <label key={f.key} className="check">
-              <input
-                type="checkbox"
-                checked={features.includes(f.key)}
-                onChange={() => setFeatures(features.includes(f.key) ? features.filter((x) => x !== f.key) : [...features, f.key])}
-              />{' '}
-              {f.label}
-            </label>
-          ))}
         </div>
-      )}
-      {common}
-      <p className="muted small">
-        {describeFocus(spec)} — {poolSize} distinct problems.
+        {(op === 'mul' || op === 'div') && (
+          <>
+            <div className="form-row">
+              <span className="form-label">{op === 'mul' ? 'Small factor' : 'Divisor'}</span>
+              <div className="form-ctl toggles" role="group" aria-label={op === 'mul' ? 'Small factors' : 'Divisors'}>
+                {Array.from({ length: 11 }, (_, i) => i + 2).map((f) => (
+                  <button key={f} type="button" className="toggle" aria-pressed={factors.includes(f)} onClick={() => setFactors(factors.includes(f) ? factors.filter((x) => x !== f) : [...factors, f])}>
+                    {f}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="form-row">
+              <span className="form-label">{op === 'mul' ? 'Other factor' : 'Answer'}</span>
+              <div className="form-ctl">
+                <span className="range">
+                  <input className="field field-num" type="number" inputMode="numeric" aria-label="From" value={bMin} onChange={(e) => setBMin(+e.target.value)} />
+                  <span className="t3">to</span>
+                  <input className="field field-num" type="number" inputMode="numeric" aria-label="To" value={bMax} onChange={(e) => setBMax(+e.target.value)} />
+                </span>
+                <span className="quick" role="group" aria-label="Quick ranges">
+                  {[
+                    [2, 12],
+                    [13, 20],
+                    [21, 50],
+                    [51, 100],
+                  ].map(([lo, hi]) => (
+                    <button key={`${lo}-${hi}`} type="button" className="link link-quiet" onClick={() => (setBMin(lo), setBMax(hi))}>
+                      {lo}–{hi}
+                    </button>
+                  ))}
+                </span>
+              </div>
+            </div>
+          </>
+        )}
+        {(op === 'add' || op === 'sub') && (
+          <div className="form-row">
+            <span className="form-label">Must have</span>
+            <div className="form-ctl toggles">
+              {feats.map((f) => (
+                <label key={f.key} className="check">
+                  <input type="checkbox" checked={features.includes(f.key)} onChange={() => setFeatures(features.includes(f.key) ? features.filter((x) => x !== f.key) : [...features, f.key])} /> {f.label}
+                </label>
+              ))}
+            </div>
+          </div>
+        )}
+        {common}
+      </div>
+      <p className="small t2 tnum">
+        {describeFocus(spec).replace(/(\d)-(\d)/g, '$1–$2')}: {poolSize} distinct problems.
       </p>
-      <button className="primary big" disabled={poolSize === 0} onClick={() => onStart(spec)}>
-        Start focus
-      </button>
-    </section>
+      <div className="start-go">
+        <button className="btn btn-primary btn-go" disabled={poolSize === 0} onClick={() => onStart(spec)}>
+          Start focus
+        </button>
+      </div>
+    </div>
   );
 }

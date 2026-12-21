@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { CLASSIC_SETTINGS, cloneSettings, sanitizeSettings } from '../../core/settings';
 import { generateProblem } from '../../core/generator';
 import { defaultRng } from '../../core/rng';
@@ -12,6 +12,12 @@ import type { FocusSpec } from '../../drill/focus';
 import { resolveDevice } from '../prefs';
 import { takeFocusPreset } from '../../drill/preset';
 import { takeIntent } from '../intent';
+import { SettingsPopover } from '../components/SettingsPopover';
+import { classicScores } from '../../logging/repo';
+import { getSyncStatus } from '../../sync/scheduler';
+import type { Session } from '../../core/types';
+
+const Intro = lazy(() => import('../components/Intro'));
 
 type Tab = 'classic' | 'custom' | 'drill' | 'focus';
 type Phase = { kind: 'menu' } | { kind: 'run'; key: number } | { kind: 'end'; result: RunResult; aborted: boolean };
@@ -122,66 +128,148 @@ export function PlayPage({ prefs, setPrefs, onRunningChange, onRunSaved }: Props
     );
   }
 
+  return <Menu tab={tab} setTab={setTab} prefs={prefs} setPrefs={setPrefs} device={device} startClassic={startClassic} start={start} presetRev={presetRev} preset={preset} />;
+}
+
+const TABS: [Tab, string][] = [
+  ['classic', 'Classic'],
+  ['custom', 'Custom'],
+  ['drill', 'Drill'],
+  ['focus', 'Focus'],
+];
+
+function Menu(props: {
+  tab: Tab;
+  setTab: (t: Tab) => void;
+  prefs: Prefs;
+  setPrefs: (p: Prefs) => void;
+  device: 'desktop' | 'mobile';
+  startClassic: () => void;
+  start: (make: () => Promise<RunConfig> | RunConfig, launch?: DrillLaunch | null) => Promise<void>;
+  presetRev: number;
+  preset: FocusSpec | null;
+}) {
+  const { tab, setTab, prefs, setPrefs, device, startClassic, start } = props;
+  // First impression: nothing played on this browser and not signed in. Decided synchronously from a flag
+  // (no flash for returning players), then confirmed against the local database.
+  const [first, setFirst] = useState(() => !localStorage.getItem('zt.returning') && getSyncStatus().state !== 'idle');
+  const [runs, setRuns] = useState<Session[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    void classicScores(device).then((list) => {
+      if (!live) return;
+      setRuns(list);
+      if (list.length) {
+        localStorage.setItem('zt.returning', '1');
+        setFirst(false);
+      }
+    });
+    return () => {
+      live = false;
+    };
+  }, [device]);
+  const last = runs?.[runs.length - 1];
+  const best = runs?.length ? Math.max(...runs.map((r) => r.score)) : null;
+  const last10 = runs?.slice(-10) ?? [];
+  const avg = last10.length >= 3 ? last10.reduce((t, r) => t + r.score, 0) / last10.length : null;
+  const touch = device === 'mobile';
+
   return (
-    <div className="menu">
-      <div className="tabs" role="tablist">
-        {(['classic', 'custom', 'drill', 'focus'] as Tab[]).map((t) => (
-          <button key={t} role="tab" aria-selected={tab === t} className={`tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
-            {t[0].toUpperCase() + t.slice(1)}
-          </button>
-        ))}
+    <div className={`start ${first ? 'is-first' : ''}`}>
+      {first && (
+        <section className="intro-hero" aria-labelledby="intro-title">
+          <h1 id="intro-title" className="intro-title">
+            <b>zetamac</b> trainer
+          </h1>
+          <p className="intro-line lead">The two-minute Zetamac arithmetic sprint, with the data to get faster: every problem timed, every weak spot named.</p>
+          <div className="intro-sample" aria-hidden="true">
+            <span className="intro-problem">47 × 8</span>
+            <span className="intro-eq">=</span>
+            <span className="intro-answer" />
+          </div>
+          <p className="intro-press t2">{touch ? 'Tap Start. Answers go in on a keypad and advance on their own.' : 'Press Enter to start. Type each answer; the next problem appears on its own.'}</p>
+        </section>
+      )}
+
+      <div className="start-bar">
+        <div className="seg seg-modes" role="tablist" aria-label="Mode">
+          {TABS.map(([t, l]) => (
+            <button key={t} role="tab" id={`tab-${t}`} aria-controls="mode-panel" aria-selected={tab === t} tabIndex={tab === t ? 0 : -1} onClick={() => setTab(t)}
+              onKeyDown={(e) => {
+                const i = TABS.findIndex(([x]) => x === tab);
+                const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+                if (!d) return;
+                e.preventDefault();
+                const next = TABS[(i + d + TABS.length) % TABS.length][0];
+                setTab(next);
+                document.getElementById(`tab-${next}`)?.focus();
+              }}>
+              {l}
+            </button>
+          ))}
+        </div>
+        <SettingsPopover prefs={prefs} setPrefs={setPrefs} />
       </div>
 
-      {tab === 'classic' && (
-        <section className="panel">
-          <h2>Classic</h2>
-          <p className="muted">
-            Exact Zetamac defaults: + and − with 2–100, × and ÷ with 2–12 × 2–100, 120 seconds. Scores are comparable to zetamac.com.
-          </p>
-          <button className="primary big" onClick={() => void startClassic()}>
-            Start Classic <kbd>Enter</kbd>
-          </button>
-        </section>
-      )}
+      <div className="start-panel" id="mode-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
+        {tab === 'classic' && (
+          <div className="classic">
+            <p className="start-rule">Two minutes of + − × ÷ at Zetamac defaults.</p>
+            <div className="start-go">
+              <button className="btn btn-primary btn-go" onClick={() => void startClassic()}>
+                Start <span className="kbd">Enter</span>
+              </button>
+            </div>
+            {runs && runs.length > 0 && (
+              <dl className="start-stats">
+                <div>
+                  <dt>Best</dt>
+                  <dd className="num">{best}</dd>
+                </div>
+                {avg !== null && (
+                  <div>
+                    <dt>{last10.length === 10 ? '10-run average' : `Average of ${last10.length}`}</dt>
+                    <dd className="num">{avg.toFixed(1)}</dd>
+                  </div>
+                )}
+                <div>
+                  <dt>Last run</dt>
+                  <dd className="num">{last!.score}</dd>
+                </div>
+              </dl>
+            )}
+          </div>
+        )}
 
-      {tab === 'custom' && (
-        <section className="panel">
-          <h2>Custom</h2>
-          <SettingsPanel
-            value={prefs.custom}
-            onChange={(custom) => setPrefs({ ...prefs, custom })}
+        {tab === 'custom' && (
+          <div className="custom">
+            <SettingsPanel value={prefs.custom} onChange={(custom) => setPrefs({ ...prefs, custom })} />
+            <div className="start-go">
+              <button className="btn btn-primary btn-go" onClick={() => void start(() => customConfig(prefs.custom))}>
+                Start custom
+              </button>
+            </div>
+          </div>
+        )}
+
+        {(tab === 'drill' || tab === 'focus') && (
+          <DrillSetup
+            key={`${tab}-${props.presetRev}`}
+            kind={tab}
+            prefs={prefs}
+            setPrefs={setPrefs}
+            device={device}
+            initialFocus={tab === 'focus' ? props.preset : null}
+            onStart={(launch) => void start(launch.make, launch)}
           />
-          <button className="primary big" onClick={() => void start(() => customConfig(prefs.custom))}>
-            Start custom
-          </button>
-        </section>
-      )}
+        )}
+      </div>
 
-      {(tab === 'drill' || tab === 'focus') && (
-        <DrillSetup
-          key={`${tab}-${presetRev}`}
-          kind={tab}
-          prefs={prefs}
-          setPrefs={setPrefs}
-          device={device}
-          initialFocus={tab === 'focus' ? preset : null}
-          onStart={(launch) => void start(launch.make, launch)}
-        />
+      {first && (
+        <Suspense fallback={null}>
+          <Intro />
+        </Suspense>
       )}
-
-      <p className="muted small device-note">
-        Device: <b>{device}</b>
-        {prefs.device === 'auto' ? ' (auto-detected)' : ''} ·{' '}
-        <select
-          value={prefs.device}
-          onChange={(e) => setPrefs({ ...prefs, device: e.target.value as Prefs['device'] })}
-          aria-label="Device type"
-        >
-          <option value="auto">auto</option>
-          <option value="desktop">desktop (keyboard)</option>
-          <option value="mobile">mobile (on-screen pad)</option>
-        </select>
-      </p>
     </div>
   );
 }

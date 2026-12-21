@@ -12,9 +12,9 @@ export default defineConfig({
       manifest: {
         name: 'Zetamac Trainer',
         short_name: 'Zetamac',
-        description: 'Zetamac-style arithmetic trainer with analytics and adaptive drills.',
-        theme_color: '#0e0f11',
-        background_color: '#0e0f11',
+        description: 'The two-minute Zetamac arithmetic sprint, with every problem timed and drills aimed at your weak spots.',
+        theme_color: '#0a1120',
+        background_color: '#0a1120',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',
@@ -27,6 +27,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest,woff2}'],
+        globIgnores: ['og.png'],
         navigateFallback: '/index.html',
         // Never cache Supabase API traffic.
         navigateFallbackDenylist: [/^\/auth/, /^\/rest/],

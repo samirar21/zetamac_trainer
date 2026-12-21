@@ -44,7 +44,6 @@ export default function DashboardPage() {
   const [copied, setCopied] = useState('');
 
   useEffect(() => {
-    document.title = 'Progress – Zetamac trainer';
     void Promise.all([recentAttempts(), allSessions()]).then(([attempts, sessions]) => setRaw({ attempts, sessions }));
   }, []);
 
