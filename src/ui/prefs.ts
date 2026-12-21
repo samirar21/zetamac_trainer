@@ -45,6 +45,21 @@ export function savePrefs(p: Prefs): void {
   localStorage.setItem(KEY, JSON.stringify(p));
 }
 
+const KBD = 'zt.keyboardSeen';
+
+/** A physical keyboard was used while the on-screen keypad was showing: prefer the keyboard layout from now on. */
+export function rememberKeyboard(): void {
+  try {
+    localStorage.setItem(KBD, '1');
+  } catch {
+    /* private mode */
+  }
+}
+export function forgetKeyboard(): void {
+  localStorage.removeItem(KBD);
+}
+
 export function resolveDevice(pref: DevicePref): DeviceType {
-  return pref === 'auto' ? detectDevice() : pref;
+  if (pref !== 'auto') return pref;
+  return localStorage.getItem(KBD) ? 'desktop' : detectDevice();
 }

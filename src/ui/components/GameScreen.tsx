@@ -5,6 +5,7 @@ import { uuid } from '../../core/rng';
 import type { Attempt, DeviceType, GameSettings, Mode, Session } from '../../core/types';
 import { AttemptLogger } from '../../logging/logger';
 import { NumPad } from './NumPad';
+import { rememberKeyboard } from '../prefs';
 
 export interface RunConfig {
   mode: Mode;
@@ -49,6 +50,8 @@ export function GameScreen({ config, device, onFinish, onAbort }: Props) {
     const endAt = t0 + settings.durationSec * 1000;
     let over = false;
     let lastSec = -1;
+    // A physical digit key on the on-screen-keypad layout: remember it for future runs (never switch mid-run).
+    let physicalDigit = false;
 
     const timerEl = timerRef.current!;
     const scoreEl = scoreRef.current!;
@@ -56,15 +59,15 @@ export function GameScreen({ config, device, onFinish, onAbort }: Props) {
     const inputEl = inputRef.current!;
 
     const renderProblem = () => {
-      problemEl.textContent = problemText(engine.problem);
+      problemEl.textContent = problemText(engine.problem).replace('–', '−');
       inputEl.textContent = engine.typed;
-      scoreEl.textContent = `Score: ${engine.score}`;
+      scoreEl.textContent = String(engine.score);
     };
     const renderTimer = (now: number) => {
       const sec = Math.max(0, Math.ceil((endAt - now) / 1000));
       if (sec !== lastSec) {
         lastSec = sec;
-        timerEl.textContent = `Seconds left: ${sec}`;
+        timerEl.textContent = String(sec);
       }
     };
 
@@ -77,6 +80,7 @@ export function GameScreen({ config, device, onFinish, onAbort }: Props) {
       clearTimeout(timeout);
       window.removeEventListener('keydown', onKey, true);
       handlers.current = null;
+      if (physicalDigit && device === 'mobile') rememberKeyboard();
       const session: Session = {
         id: sessionId,
         mode,
@@ -134,6 +138,7 @@ export function GameScreen({ config, device, onFinish, onAbort }: Props) {
       }
       if (d !== null) {
         e.preventDefault();
+        physicalDigit = true;
         digit(d);
       } else if (e.key === 'Backspace' || e.key === 'Delete') {
         e.preventDefault();
@@ -170,26 +175,31 @@ export function GameScreen({ config, device, onFinish, onAbort }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const keypad = device === 'mobile';
   return (
-    <div className={`game ${device === 'mobile' ? 'game-mobile' : ''}`}>
+    <div className={`game ${keypad ? 'game-mobile' : ''}`}>
       <div className="game-bar">
-        <span ref={timerRef} className="game-timer" />
-        <span className="game-mode">{config.label ?? config.mode}</span>
-        <span ref={scoreRef} className="game-score" />
+        <span className="game-stat">
+          <span className="game-label">Seconds left</span> <span ref={timerRef} className="game-timer" />
+        </span>
+        {config.mode !== 'classic' && <span className="game-mode">{config.label ?? config.mode}</span>}
+        <span className="game-stat game-stat-end">
+          <span className="game-label">Score</span> <span ref={scoreRef} className="game-score" />
+        </span>
       </div>
       <div className="game-problem" aria-live="off">
         <span ref={problemRef} className="problem-text" />
         <span className="problem-eq">=</span>
         <span ref={inputRef} className="answer-box" />
       </div>
-      {device === 'mobile' ? (
+      {keypad ? (
         <NumPad
           onDigit={(d) => handlers.current?.digit(d)}
           onBack={() => handlers.current?.back()}
           onClear={() => handlers.current?.clear()}
         />
       ) : (
-        <div className="game-hint">Type the answer — it advances automatically. Esc to quit.</div>
+        <div className="game-hint">Esc to stop. Stopped runs aren't counted.</div>
       )}
     </div>
   );

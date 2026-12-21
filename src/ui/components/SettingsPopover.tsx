@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Prefs } from '../prefs';
-import { detectDevice } from '../../core/device';
+import { forgetKeyboard, resolveDevice } from '../prefs';
 
 /** Small settings popover on the start screen (input method). Closes on Esc and outside click. */
 export function SettingsPopover({ prefs, setPrefs }: { prefs: Prefs; setPrefs: (p: Prefs) => void }) {
@@ -26,7 +26,7 @@ export function SettingsPopover({ prefs, setPrefs }: { prefs: Prefs; setPrefs: (
       window.removeEventListener('pointerdown', onDown);
     };
   }, [open]);
-  const auto = detectDevice() === 'mobile' ? 'the on-screen keypad' : 'your keyboard';
+  const auto = resolveDevice('auto') === 'mobile' ? 'the on-screen keypad' : 'your keyboard';
   const options: [Prefs['device'], string][] = [
     ['auto', 'Automatic'],
     ['desktop', 'Keyboard'],
@@ -47,7 +47,10 @@ export function SettingsPopover({ prefs, setPrefs }: { prefs: Prefs; setPrefs: (
           <p className="h2">Answer with</p>
           <div className="seg seg-col" role="radiogroup" aria-label="Answer with">
             {options.map(([v, l]) => (
-              <button key={v} type="button" role="radio" aria-checked={prefs.device === v} aria-pressed={prefs.device === v} onClick={() => setPrefs({ ...prefs, device: v })}>
+              <button key={v} type="button" role="radio" aria-checked={prefs.device === v} aria-pressed={prefs.device === v} onClick={() => {
+                if (v === 'auto') forgetKeyboard();
+                setPrefs({ ...prefs, device: v });
+              }}>
                 {l}
               </button>
             ))}

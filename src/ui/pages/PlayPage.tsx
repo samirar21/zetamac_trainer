@@ -49,7 +49,8 @@ export function PlayPage({ prefs, setPrefs, onRunningChange, onRunSaved }: Props
   /** Rebuilds a fresh config (fresh problem source) for "restart". */
   const [factory, setFactory] = useState<(() => Promise<RunConfig> | RunConfig) | null>(null);
   const [drillLaunch, setDrillLaunch] = useState<DrillLaunch | null>(null);
-  const device = useMemo(() => resolveDevice(prefs.device), [prefs.device]);
+  // Re-resolved on every phase change, so a remembered keyboard applies from the next run (never mid-run).
+  const device = useMemo(() => resolveDevice(prefs.device), [prefs.device, phase]);
 
   const start = useCallback(async (make: () => Promise<RunConfig> | RunConfig, launch: DrillLaunch | null = null) => {
     const cfg = await make();
