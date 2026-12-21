@@ -96,3 +96,31 @@
 .hm td.is-on { box-shadow: inset 0 0 0 2px var(--text); }
 .hm-tip { transform: translate(-50%, calc(-100% - 6px)); pointer-events: none; max-width: 280px; white-space: normal; }
 @media (max-width: 640px) { .hm-wide td { width: 60px; height: 30px; } }
+
+/* Data page */
+.data-lead { margin-top: var(--s-4); max-width: 64ch; }
+.kv { margin: 0; display: grid; }
+.kv > div { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--s-4); padding: var(--s-3) 0; border-bottom: 1px solid var(--line); }
+.kv > div:first-child { padding-top: 0; }
+.kv dt { color: var(--text-2); }
+.kv dd { margin: 0; overflow-wrap: anywhere; }
+.kv dd.num { font-weight: 700; font-size: 17px; }
+.rows { list-style: none; margin: 0; padding: 0; }
+.rows li { display: flex; align-items: center; justify-content: space-between; gap: var(--s-6); padding: var(--s-4) 0; border-bottom: 1px solid var(--line); }
+.rows li:first-child { padding-top: 0; }
+.row-title { font-weight: 700; }
+.drop { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-4); padding: var(--s-6); border: 1px dashed var(--line-strong); border-radius: var(--radius); }
+@media (hover: none) { .drop-hint { display: none; } .drop { border: 0; padding: 0; } }
+.drop.is-over { border-color: var(--text); background: var(--bg-raised); }
+.data-msg { margin-top: var(--s-3); min-height: 20px; }
+.data-clear-text { margin-bottom: var(--s-4); max-width: 60ch; }
+.data-actions { display: flex; align-items: center; gap: var(--s-6); margin-top: var(--s-5); }
+.signin { display: grid; gap: var(--s-3); justify-items: start; }
+.signin-form { display: flex; flex-wrap: wrap; gap: var(--s-2); width: 100%; }
+.signin-field { flex: 1 1 260px; max-width: 360px; min-height: 44px; }
+@media (max-width: 640px) {
+  .kv > div { grid-template-columns: minmax(0, 1fr); gap: var(--s-1); }
+  .rows li { flex-direction: column; align-items: flex-start; gap: var(--s-3); }
+  .signin-field { max-width: none; }
+  .signin-form .btn, .signin > .btn { width: 100%; }
+}

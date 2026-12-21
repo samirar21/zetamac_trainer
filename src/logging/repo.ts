@@ -18,14 +18,14 @@ export async function classicScores(device?: DeviceType): Promise<Session[]> {
   return s.filter((x) => x.mode === 'classic' && !x.aborted && (!device || x.device === device));
 }
 
-export async function counts(): Promise<{ attempts: number; sessions: number; unsynced: number }> {
+export async function counts(): Promise<{ attempts: number; sessions: number; unsynced: number; unsyncedAttempts: number; unsyncedSessions: number }> {
   const [attempts, sessions, ua, us] = await Promise.all([
     db.attempts.count(),
     db.sessions.count(),
     db.attempts.where('synced').equals(0).count(),
     db.sessions.where('synced').equals(0).count(),
   ]);
-  return { attempts, sessions, unsynced: ua + us };
+  return { attempts, sessions, unsynced: ua + us, unsyncedAttempts: ua, unsyncedSessions: us };
 }
 
 function stripSynced<T extends { synced?: 0 | 1 }>(row: T): Omit<T, 'synced'> {
