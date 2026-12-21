@@ -7,51 +7,25 @@ import './console.css';
 export const reducedMotion = (): boolean =>
   typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-const easeOutExpo = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
 
 /**
  * Count a number up (or from its previous value to the new one) by writing textContent through a ref —
  * no React re-render per frame. Interruptible: a new value starts from whatever is currently displayed.
  */
-export function useCountUp<T extends Element>(value: number, format: (n: number) => string, opts: { duration?: number; delay?: number } = {}) {
+/** Writes the formatted value straight away. Numbers never count up (DESIGN.md: final on first paint). */
+export function useCountUp<T extends Element>(value: number, format: (n: number) => string, _opts: { duration?: number; delay?: number } = {}) {
   const ref = useRef<T>(null);
-  const shown = useRef<number | null>(null);
   const fmt = useRef(format);
   fmt.current = format;
-  const { duration = 900, delay = 0 } = opts;
-
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (!Number.isFinite(value) || reducedMotion()) {
-      el.textContent = fmt.current(value);
-      shown.current = Number.isFinite(value) ? value : null;
-      return;
-    }
-    const from = shown.current ?? 0;
-    const first = shown.current === null;
-    let raf = 0;
-    let start = 0;
-    const tick = (now: number) => {
-      if (!start) start = now;
-      const t = Math.min(1, (now - start - (first ? delay : 0)) / duration);
-      const v = t <= 0 ? from : from + (value - from) * easeOutExpo(t);
-      shown.current = v;
-      el.textContent = fmt.current(v);
-      if (t < 1) raf = requestAnimationFrame(tick);
-      else shown.current = value;
-    };
-    el.textContent = fmt.current(from);
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [value, duration, delay]);
-
+    if (ref.current) ref.current.textContent = fmt.current(value);
+  }, [value]);
   return ref;
 }
 
 export function CountUp({ value, format, delay, className }: { value: number; format: (n: number) => string; delay?: number; className?: string }) {
   const ref = useCountUp<HTMLSpanElement>(value, format, { delay });
-  return <span ref={ref} className={className}>{format(Number.isFinite(value) ? 0 : value)}</span>;
+  return <span ref={ref} className={className}>{format(value)}</span>;
 }
 
 /** Stagger helper: inline CSS custom properties for animation delays. */

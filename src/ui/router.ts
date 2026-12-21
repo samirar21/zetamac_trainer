@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 
 export type Route = 'play' | 'dashboard' | 'data';
-const PATHS: Record<Route, string> = { play: '/', dashboard: '/dashboard', data: '/data' };
+const PATHS: Record<Route, string> = { play: '/', dashboard: '/progress', data: '/data' };
 
 function current(): Route {
   const p = location.pathname.replace(/\/+$/, '') || '/';
-  if (p === '/dashboard') return 'dashboard';
+  if (p === '/progress' || p === '/dashboard') return 'dashboard';
   if (p === '/data') return 'data';
   return 'play';
 }
