@@ -11,6 +11,7 @@ import type { Prefs } from '../prefs';
 import type { FocusSpec } from '../../drill/focus';
 import { resolveDevice } from '../prefs';
 import { takeFocusPreset } from '../../drill/preset';
+import { takeIntent } from '../intent';
 
 type Tab = 'classic' | 'custom' | 'drill' | 'focus';
 type Phase = { kind: 'menu' } | { kind: 'run'; key: number } | { kind: 'end'; result: RunResult; aborted: boolean };
@@ -55,6 +56,15 @@ export function PlayPage({ prefs, setPrefs, onRunningChange, onRunSaved }: Props
   const startClassic = useCallback(() => start(classicConfig), [start]);
 
   useEffect(() => onRunningChange(phase.kind === 'run'), [phase.kind, onRunningChange]);
+
+  // Hand-off from other pages ("Start Classic", "Set up an adaptive drill").
+  useEffect(() => {
+    const intent = takeIntent();
+    if (!intent) return;
+    if ('start' in intent) void startClassic();
+    else setTab(intent.tab);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Menu: Enter starts Classic (unless typing in a field).
   useEffect(() => {

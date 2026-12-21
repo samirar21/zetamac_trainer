@@ -1,115 +1,138 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type KeyboardEvent } from 'react';
 import type { TrendPoint } from '../../analytics/dashboard';
 import { fmtDate } from '../format';
+import { useWidth } from '../kit/kit';
 
-const W = 860;
-const H = 300;
-const M = { l: 40, r: 64, t: 16, b: 30 };
-const GOAL = 100;
+interface Props {
+  points: TrendPoint[];
+  /** Projected Classic score from current solve times, drawn as a dotted extension past the last run. */
+  projected?: number;
+  /** Dimmed sample rendering for empty states (no interaction, no labels). */
+  ghost?: boolean;
+}
 
-/** Score per Classic run (dots), rolling 10-run average (glow line + area), personal best (step line), goal line. */
-export function TrendChart({ points }: { points: TrendPoint[] }) {
-  const [hover, setHover] = useState<number | null>(null);
-  const geo = useMemo(() => {
+const M = { l: 36, r: 132, t: 16, b: 28 };
+
+/** Classic runs (dots), the 10-run average (the main line), personal best (dashed lume step), projection (dotted). */
+export function TrendChart({ points, projected, ghost }: Props) {
+  const [wrap, W] = useWidth<HTMLDivElement>(900);
+  const H = W < 600 ? 220 : 300;
+  const narrow = W < 600;
+  const m = narrow ? { ...M, r: 92, l: 30 } : M;
+  const [active, setActive] = useState<number | null>(null);
+
+  const g = useMemo(() => {
     const n = points.length;
-    const scores = points.map((p) => p.score);
-    const maxS = Math.max(...scores);
-    const showGoal = maxS >= 70;
-    const lo = Math.max(0, Math.floor((Math.min(...scores) - 5) / 10) * 10);
-    const hi = Math.ceil((Math.max(maxS + 5, showGoal ? GOAL + 5 : 0)) / 10) * 10;
-    const x = (i: number) => M.l + (n <= 1 ? (W - M.l - M.r) / 2 : (i / (n - 1)) * (W - M.l - M.r));
-    const y = (v: number) => M.t + (1 - (v - lo) / (hi - lo || 1)) * (H - M.t - M.b);
-    const ticks: number[] = [];
+    const vals = points.flatMap((p) => [p.score, p.avg10, p.best]);
+    if (Number.isFinite(projected)) vals.push(projected!);
+    const lo = Math.max(0, Math.floor((Math.min(...vals) - 4) / 10) * 10);
+    const hi = Math.ceil((Math.max(...vals) + 4) / 10) * 10;
+    const projX = W - m.r + (narrow ? 20 : 36);
+    const plotR = Number.isFinite(projected) ? projX - (narrow ? 22 : 40) : W - m.r;
+    const x = (i: number) => m.l + (n <= 1 ? (plotR - m.l) / 2 : (i / (n - 1)) * (plotR - m.l));
+    const y = (v: number) => m.t + (1 - (v - lo) / (hi - lo || 1)) * (H - m.t - m.b);
     const step = hi - lo > 60 ? 20 : 10;
+    const ticks: number[] = [];
     for (let v = lo; v <= hi; v += step) ticks.push(v);
-    const avgPath = points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.avg10).toFixed(1)}`).join('');
-    const areaPath = n > 1 ? `${avgPath}L${x(n - 1).toFixed(1)},${H - M.b}L${x(0).toFixed(1)},${H - M.b}Z` : '';
-    const bestPath = points.map((p, i) => (i === 0 ? `M${x(0)},${y(p.best)}` : `H${x(i).toFixed(1)}V${y(p.best).toFixed(1)}`)).join('');
-    return { x, y, ticks, avgPath, areaPath, bestPath, showGoal };
-  }, [points]);
+    const avg = points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.avg10).toFixed(1)}`).join('');
+    const best = points.map((p, i) => (i ? `H${x(i).toFixed(1)}V${y(p.best).toFixed(1)}` : `M${x(0).toFixed(1)},${y(p.best).toFixed(1)}`)).join('') + (n ? `H${(x(n - 1) + 8).toFixed(1)}` : '');
+    return { n, x, y, ticks, avg, best, projX, lo, hi };
+  }, [points, projected, W, H, m, narrow]);
 
-  if (!points.length) return <p className="card-note">No Classic runs yet for this filter.</p>;
+  if (!points.length) return null;
   const last = points[points.length - 1];
-  const hp = hover !== null ? points[hover] : null;
+
+  // Right-edge labels, nudged apart so they never overlap.
+  const labels = [
+    { key: 'best', y: g.y(last.best), text: `Best ${last.best}`, cls: 'tc-lab up' },
+    { key: 'avg', y: g.y(last.avg10), text: `Avg ${last.avg10.toFixed(1)}`, cls: 'tc-lab' },
+    ...(Number.isFinite(projected) ? [{ key: 'proj', y: g.y(projected!), text: `${Math.round(projected!)} projected`, cls: 'tc-lab' }] : []),
+  ].sort((a, b) => a.y - b.y);
+  for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 16) labels[i].y = labels[i - 1].y + 16;
+  const labelX = (k: string) => (k === 'proj' ? g.projX + 9 : g.x(g.n - 1) + 12);
+
+  const ap = active !== null ? points[active] : null;
+  const onKey = (e: KeyboardEvent) => {
+    const cur = active ?? g.n - 1;
+    const next = e.key === 'ArrowLeft' ? cur - 1 : e.key === 'ArrowRight' ? cur + 1 : e.key === 'Home' ? 0 : e.key === 'End' ? g.n - 1 : null;
+    if (next === null) return;
+    e.preventDefault();
+    setActive(Math.max(0, Math.min(g.n - 1, next)));
+  };
 
   return (
-    <div className="chart-wrap">
-      <div className="legend">
-        <span><i className="sw sw-dot" /> run score</span>
-        <span><i className="sw sw-avg" /> 10-run average</span>
-        <span><i className="sw sw-best" /> personal best</span>
-        {geo.showGoal && <span><i className="sw sw-goal" /> goal {GOAL}</span>}
-      </div>
-      <div style={{ position: 'relative' }}>
+    <div ref={wrap} className={`tc ${ghost ? 'is-ghost' : ''}`}>
       <svg
+        width={W}
+        height={H}
         viewBox={`0 0 ${W} ${H}`}
-        className="chart"
+        className="tc-svg"
         role="img"
-        aria-label={`Classic score trend: ${points.length} runs, best ${last.best}, 10-run average ${last.avg10.toFixed(1)}`}
+        tabIndex={ghost ? -1 : 0}
+        aria-label={
+          ghost
+            ? 'Sample trend'
+            : `Classic scores over ${g.n} runs. Latest ${last.score}, 10-run average ${last.avg10.toFixed(1)}, best ${last.best}` +
+              (Number.isFinite(projected) ? `, projected ${Math.round(projected!)}.` : '.') +
+              ' Use the arrow keys to read each run.'
+        }
+        onKeyDown={ghost ? undefined : onKey}
+        onFocus={() => !ghost && active === null && setActive(g.n - 1)}
+        onBlur={() => setActive(null)}
         onPointerMove={(e) => {
+          if (ghost) return;
           const r = (e.currentTarget as SVGSVGElement).getBoundingClientRect();
-          const px = ((e.clientX - r.left) / r.width) * W;
-          const n = points.length;
-          const i = n <= 1 ? 0 : Math.round(((px - M.l) / (W - M.l - M.r)) * (n - 1));
-          setHover(Math.max(0, Math.min(n - 1, i)));
+          const px = e.clientX - r.left;
+          let best = 0;
+          for (let i = 1; i < g.n; i++) if (Math.abs(g.x(i) - px) < Math.abs(g.x(best) - px)) best = i;
+          setActive(best);
         }}
-        onPointerLeave={() => setHover(null)}
+        onPointerLeave={() => setActive(null)}
       >
-        <defs>
-          <linearGradient id="trend-area" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#5cc8ff" stopOpacity="0.22" />
-            <stop offset="100%" stopColor="#5cc8ff" stopOpacity="0" />
-          </linearGradient>
-          <filter id="glow" x="-10%" y="-30%" width="120%" height="160%">
-            <feGaussianBlur stdDeviation="3.5" result="b" />
-            <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
-          </filter>
-        </defs>
-        {geo.ticks.map((t) => (
-          <g key={t}>
-            <line x1={M.l} x2={W - M.r} y1={geo.y(t)} y2={geo.y(t)} className="grid-line" />
-            <text x={M.l - 8} y={geo.y(t) + 4} className="axis" textAnchor="end">{t}</text>
+        {g.ticks.map((v) => (
+          <g key={v}>
+            <line x1={m.l} x2={W - 8} y1={g.y(v)} y2={g.y(v)} className="tc-grid" />
+            <text x={m.l - 8} y={g.y(v) + 4} className="tc-axis" textAnchor="end">
+              {v}
+            </text>
           </g>
         ))}
-        {geo.showGoal && (
-          <g>
-            <line x1={M.l} x2={W - M.r} y1={geo.y(GOAL)} y2={geo.y(GOAL)} className="goal" />
-            <text x={W - M.r + 8} y={geo.y(GOAL) + 4} className="label-goal">GOAL</text>
-          </g>
-        )}
-        <g className="plot-reveal">
-        {geo.areaPath && <path d={geo.areaPath} fill="url(#trend-area)" />}
-        <path d={geo.bestPath} className="line-best" />
-        <path d={geo.avgPath} className="line-avg" />
+        {ap && <line x1={g.x(active!)} x2={g.x(active!)} y1={m.t} y2={H - m.b} className="tc-cross" />}
         {points.map((p, i) => (
-          <circle key={i} cx={geo.x(i)} cy={geo.y(p.score)} r={points.length > 150 ? 2.25 : 3.5} className="dot-score" />
+          <circle key={i} cx={g.x(i)} cy={g.y(p.score)} r={active === i ? 4 : 2.5} className={active === i ? 'tc-dot is-on' : 'tc-dot'} />
         ))}
-        </g>
-        <g className="plot-labels">
-          <text x={W - M.r + 8} y={geo.y(last.avg10) + 4} className="label">{last.avg10.toFixed(1)}</text>
-          <text x={W - M.r + 8} y={geo.y(last.best) - 6} className="label">PB {last.best}</text>
-        </g>
-        {hp && hover !== null && (
-          <g>
-            <line x1={geo.x(hover)} x2={geo.x(hover)} y1={M.t} y2={H - M.b} className="crosshair" />
-            <circle cx={geo.x(hover)} cy={geo.y(hp.score)} r={6} className="dot-hover" />
-          </g>
+        <path d={g.best} className="tc-best" />
+        <path d={g.avg} className="tc-avg" />
+        {Number.isFinite(projected) && (
+          <>
+            <path d={`M${g.x(g.n - 1).toFixed(1)},${g.y(last.avg10).toFixed(1)}L${g.projX.toFixed(1)},${g.y(projected!).toFixed(1)}`} className="tc-proj" />
+            <circle cx={g.projX} cy={g.y(projected!)} r={4.5} className="tc-proj-ring" />
+          </>
         )}
-        <text x={M.l} y={H - 8} className="axis">{fmtDate(points[0].t)}</text>
-        <text x={W - M.r} y={H - 8} className="axis" textAnchor="end">{fmtDate(last.t)}</text>
+        {!ghost &&
+          labels.map((l) => (
+            <text key={l.key} x={labelX(l.key)} y={l.y + 4} className={l.cls}>
+              {l.text}
+            </text>
+          ))}
+        {!ghost && (
+          <>
+            <text x={m.l} y={H - 8} className="tc-axis">
+              {fmtDate(points[0].t)}
+            </text>
+            <text x={g.x(g.n - 1)} y={H - 8} className="tc-axis" textAnchor="end">
+              {fmtDate(last.t)}
+            </text>
+          </>
+        )}
       </svg>
-      {hp && hover !== null && (
-        <div
-          className="tooltip-card"
-          style={{ left: `${(geo.x(hover) / W) * 100}%`, top: `${(geo.y(hp.score) / H) * 100}%` }}
-        >
-          <b>{hp.score}</b>
-          RUN #{hp.i + 1} · {fmtDate(hp.t)}
+      {ap && (
+        <div className="tip tc-tip" style={{ left: Math.min(Math.max(g.x(active!), 90), W - 90), top: g.y(ap.score) - 12 }} role="status">
+          <b>{ap.score}</b> on {fmtDate(ap.t)}, run {active! + 1}
           <br />
-          AVG10 {hp.avg10.toFixed(1)} · PB {hp.best}
+          10-run average {ap.avg10.toFixed(1)}, best {ap.best}
         </div>
       )}
-      </div>
     </div>
   );
 }
