@@ -10,6 +10,7 @@ import { DrillSetup, type DrillLaunch } from '../components/DrillSetup';
 import type { Prefs } from '../prefs';
 import type { FocusSpec } from '../../drill/focus';
 import { resolveDevice } from '../prefs';
+import { takeFocusPreset } from '../../drill/preset';
 
 type Tab = 'classic' | 'custom' | 'drill' | 'focus';
 type Phase = { kind: 'menu' } | { kind: 'run'; key: number } | { kind: 'end'; result: RunResult; aborted: boolean };
@@ -33,16 +34,9 @@ interface Props {
 
 export function PlayPage({ prefs, setPrefs, onRunningChange, onRunSaved }: Props) {
   // A "focus →" link on the dashboard leaves a preset here.
-  const [preset] = useState<FocusSpec | null>(() => {
-    const raw = sessionStorage.getItem('zt.focusPreset');
-    try {
-      return raw ? (JSON.parse(raw) as FocusSpec) : null;
-    } catch {
-      return null;
-    }
-  });
+  const [preset, setPreset] = useState<FocusSpec | null>(takeFocusPreset);
+  const [presetRev, setPresetRev] = useState(0);
   const [tab, setTab] = useState<Tab>(preset ? 'focus' : 'classic');
-  useEffect(() => sessionStorage.removeItem('zt.focusPreset'), []);
   const [phase, setPhase] = useState<Phase>({ kind: 'menu' });
   const [config, setConfig] = useState<RunConfig | null>(null);
   /** Rebuilds a fresh config (fresh problem source) for "restart". */
@@ -108,6 +102,12 @@ export function PlayPage({ prefs, setPrefs, onRunningChange, onRunSaved }: Props
         onRestart={restart}
         onMenu={() => setPhase({ kind: 'menu' })}
         onClassic={startClassic}
+        onDrill={(spec) => {
+          setPreset(spec);
+          setPresetRev((r) => r + 1);
+          setTab('focus');
+          setPhase({ kind: 'menu' });
+        }}
       />
     );
   }
@@ -149,7 +149,7 @@ export function PlayPage({ prefs, setPrefs, onRunningChange, onRunSaved }: Props
 
       {(tab === 'drill' || tab === 'focus') && (
         <DrillSetup
-          key={tab}
+          key={`${tab}-${presetRev}`}
           kind={tab}
           prefs={prefs}
           setPrefs={setPrefs}

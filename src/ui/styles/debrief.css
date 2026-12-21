@@ -1,0 +1,66 @@
+/* The result screen: the one orchestrated moment in the app. DESIGN.md → Motion. */
+.debrief { width: 100%; max-width: var(--max); margin: 0 auto; padding: var(--s-14) var(--gutter) var(--s-16); }
+.debrief-grid {
+  display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); column-gap: var(--s-16);
+  grid-template-areas: 'dial head' 'dial actions' 'dial body'; grid-template-rows: auto auto 1fr; align-items: start;
+}
+.d-dial { grid-area: dial; position: sticky; top: var(--s-8); }
+.d-head { grid-area: head; }
+.d-actions { grid-area: actions; display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-8); }
+.d-body { grid-area: body; margin-top: var(--s-10); display: grid; gap: var(--s-10); min-width: 0; }
+
+.d-mode { color: var(--text-2); font-size: var(--t-small); line-height: 20px; margin-bottom: var(--s-3); }
+.d-scorewrap { display: inline-block; }
+.d-score { font: 800 var(--t-hero)/0.82 var(--font-display); font-stretch: 125%; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin-left: -0.04em; }
+.pb-rule { height: 4px; margin-top: var(--s-4); background: var(--up); transform-origin: left center; }
+.d-deltas { display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-10); margin-top: var(--s-6); min-height: 68px; }
+.delta { display: flex; flex-direction: column; }
+.delta b { font: 700 var(--t-d2)/44px var(--font-display); font-stretch: 112%; font-variant-numeric: tabular-nums; }
+.delta span { color: var(--text-2); font-size: var(--t-small); line-height: 20px; }
+.delta s { text-decoration-thickness: 1px; }
+.d-note { color: var(--text-2); font-size: var(--t-lead); line-height: 28px; max-width: 46ch; align-self: center; }
+
+.d-verdict { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2) var(--s-5); padding-top: var(--s-5); border-top: 1px solid var(--line); }
+.d-verdict .lead { max-width: 60ch; }
+.d-verdict .lead b { font-size: 20px; font-weight: 800; }
+.d-tables { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-10); align-items: start; }
+.d-drill { display: grid; gap: var(--s-6); }
+
+/* dial */
+.d-dial-cap { margin-top: var(--s-4); color: var(--text-3); font-size: var(--t-small); line-height: 20px; max-width: 38ch; }
+.dial { display: block; width: 100%; height: auto; overflow: visible; }
+.dial-ring { fill: none; stroke: var(--line-strong); stroke-width: 1; }
+.dial-ring-empty { stroke: var(--line); stroke-dasharray: 2 5; }
+.dial-minor { stroke: var(--line-strong); stroke-width: 1; }
+.dial-major { stroke: var(--text-3); stroke-width: 1.5; }
+.dial-label { fill: var(--text-3); font: 400 13px var(--font-text); font-variant-numeric: tabular-nums; }
+.dial-tick { stroke: var(--text); stroke-width: 1.6; fill: none; }
+.dial-stall { stroke: var(--down); stroke-width: 3; fill: none; }
+.dial-hand { stroke: var(--text-2); stroke-width: 1.5; }
+.dial-count { fill: var(--text); font: 800 34px var(--font-display); font-stretch: 112%; font-variant-numeric: tabular-nums; }
+.dial-sub { fill: var(--text-3); font: 400 14px var(--font-text); font-variant-numeric: tabular-nums; }
+
+/* stopped early: the score steps back */
+.is-stopped .d-score { font-size: var(--t-d1); line-height: 64px; font-stretch: 112%; color: var(--text-3); margin-left: 0; }
+
+@media (max-width: 899px) {
+  .debrief { padding-top: var(--s-8); }
+  .debrief-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'actions' 'dial' 'body'; }
+  .d-dial { position: static; width: 100%; margin-top: var(--s-10); }
+  .d-dial .dial { max-width: 340px; margin: 0 auto; }
+  .d-actions .btn { flex: 1 1 0; }
+  .d-actions .btn-primary { flex-basis: 100%; }
+  .d-tables { grid-template-columns: minmax(0, 1fr); gap: var(--s-8); }
+  .delta b { font-size: 32px; line-height: 36px; }
+  .d-deltas { gap: var(--s-4) var(--s-8); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .land-1 { animation: d-land var(--dur-land) var(--ease-out) both; }
+  .land-2 { animation: d-rise 200ms var(--ease-out) 120ms both; }
+  .land-3 { animation: d-rise var(--dur-land) var(--ease-out) 240ms both; }
+  .is-pb .pb-rule { animation: d-sweep 200ms var(--ease-out) 300ms both; }
+  @keyframes d-land { from { opacity: 0; transform: scale(1.03); } }
+  @keyframes d-rise { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes d-sweep { from { transform: scaleX(0); } }
+}

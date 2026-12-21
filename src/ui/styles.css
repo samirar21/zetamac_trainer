@@ -1,12 +1,12 @@
 @import './styles/fonts.css';
 @import './styles/tokens.css';
+@import './styles/base.css';
+@import './styles/debrief.css';
 
-* { box-sizing: border-box; }
 /* Nothing animates in the app chrome or during a run (the dashboard opts into a one-off entrance). */
 /* The game, menu and end screen never animate. The console pages (dashboard, data) opt in. */
-.game, .game *, .menu, .menu *, .end, .end *, .nav, .nav * { animation: none !important; transition: none !important; }
+.game, .game *, .menu, .menu *, .nav, .nav * { animation: none !important; transition: none !important; }
 
-html, body, #root { height: 100%; }
 body {
   margin: 0;
   background: var(--bg);
