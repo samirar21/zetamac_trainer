@@ -128,6 +128,7 @@ The repo is `samirar21/zetamac_trainer`. Vercel deploys production from `main`, 
 7. **Vercel → your project → Settings → Environment Variables**: add both of these for Production, Preview and Development:
    - `VITE_SUPABASE_URL` = the Project URL
    - `VITE_SUPABASE_ANON_KEY` = the anon public key
+   - `VITE_CONTACT_EMAIL` = the contact address to show on the Privacy and Terms pages (public; optional)
 8. Redeploy: Vercel → Deployments → ⋯ → Redeploy. Vite reads env vars at build time, so a redeploy is required.
 
 The anon key is designed to be public; RLS is what protects your data. Never put the **service_role** key in the app or in any `VITE_` variable.
