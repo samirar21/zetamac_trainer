@@ -115,13 +115,15 @@ The repo is `samirar21/zetamac_trainer`. Vercel deploys production from `main`, 
 1. Create a project at <https://supabase.com/dashboard> (free tier). Pick a region near you and save the database password somewhere safe; the app doesn't need it.
 2. **SQL Editor → New query**: paste all of [`supabase/schema.sql`](supabase/schema.sql) and click **Run**. It creates the `sessions` and `attempts` tables, the indexes, and row-level-security policies so each signed-in user can read and write only their own rows. Signed-out (anonymous) requests get nothing. It's safe to re-run.
 3. **Authentication → URL Configuration**:
-   - **Site URL**: your Vercel URL, e.g. `https://zetamac-trainer.vercel.app`
-   - **Redirect URLs**: add `https://zetamac-trainer.vercel.app/**` and `http://localhost:5173/**`. If you want sign-in to work on preview deployments, also add `https://*-<your-vercel-team>.vercel.app/**`.
+   - **Site URL**: your own production address from Vercel → Overview → Domains, e.g. `https://<your-site>.vercel.app`
+   - **Redirect URLs**: add `https://<your-site>.vercel.app/**` and `http://localhost:5173/**`. If you want sign-in to work on preview deployments, also add `https://*-<your-vercel-team>.vercel.app/**`.
+   - Only list addresses you control: any site on this list can receive your users' sign-ins.
 4. **Email magic link** is enabled by default (Authentication → Providers → Email). The built-in email sender is limited to a few emails per hour **for the whole project**, so on a public site with several users, sign-ins will start failing. Fix: Authentication → Emails → **SMTP Settings** → enable custom SMTP (e.g. a free Resend or Brevo account), and raise the limit under Authentication → Rate Limits.
-5. **Google sign-in** (optional):
-   1. In Google Cloud Console → APIs & Services → Credentials, create an **OAuth client ID** (type: Web application).
-   2. Add `https://<project-ref>.supabase.co/auth/v1/callback` as an authorized redirect URI.
-   3. Paste the client ID and secret into Supabase → Authentication → Providers → Google, and enable it.
+5. **Google sign-in** (optional). The button is already in the app; until this is done it tells people to use the email link.
+   1. [Google Auth Platform](https://console.cloud.google.com/auth/overview): create or pick a project, click **Get started**, enter an app name and support email, and choose **External**.
+   2. [Audience](https://console.cloud.google.com/auth/audience): click **Publish app**. While it is in "Testing", only listed test users can sign in.
+   3. [Clients](https://console.cloud.google.com/auth/clients) → **Create client** → **Web application**. Authorized JavaScript origin: `https://<your-site>.vercel.app`. Authorized redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback`. Copy the client ID and secret before closing the dialog.
+   4. Supabase → Authentication → Sign In / Providers → **Google**: enable it, paste the client ID and secret, save. No redeploy needed.
 6. **Project Settings → API**: copy the **Project URL** and the **anon public** key.
 7. **Vercel → your project → Settings → Environment Variables**: add both of these for Production, Preview and Development:
    - `VITE_SUPABASE_URL` = the Project URL

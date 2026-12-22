@@ -4,6 +4,7 @@ import { getMeta } from '../../logging/db';
 import { clearLocalData } from '../../logging/ownership';
 import { attemptsCsv, buildBackup, download, importFile, sessionsCsv } from '../../io/exportImport';
 import { getSyncStatus, onSyncStatus, requestSync, syncConfigured, type SyncStatus } from '../../sync/scheduler';
+import { authErrorFrom } from '../../sync/authReturn';
 import { Page, PageHead, Section, plural } from '../kit/kit';
 
 type Counts = Awaited<ReturnType<typeof counts>>;
@@ -238,8 +239,12 @@ function SignedIn({ status, lastSync }: { status: SyncStatus; lastSync: number |
 function SignIn() {
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState<string | null>(null);
-  const [err, setErr] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  // A failed or cancelled sign-in returns here with the reason in the URL: show it once, then clean the URL.
+  const [err, setErr] = useState<string | null>(() => authErrorFrom(location.hash, location.search));
+  const [busy, setBusy] = useState<'email' | 'google' | null>(null);
+  useEffect(() => {
+    if (authErrorFrom(location.hash, location.search)) history.replaceState(history.state, '', location.pathname);
+  }, []);
   return (
     <div className="signin">
       <form
@@ -247,7 +252,7 @@ function SignIn() {
         onSubmit={async (e) => {
           e.preventDefault();
           setErr(null);
-          setBusy(true);
+          setBusy('email');
           try {
             const m = await import('../../sync/sync');
             await m.signInWithEmail(email.trim());
@@ -255,7 +260,7 @@ function SignIn() {
           } catch (e2) {
             setErr(e2 instanceof Error ? e2.message : String(e2));
           } finally {
-            setBusy(false);
+            setBusy(null);
           }
         }}
       >
@@ -263,23 +268,27 @@ function SignIn() {
           Email
         </label>
         <input id="signin-email" name="email" className="field signin-field" type="email" required autoComplete="email" spellCheck={false} placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-        <button className="btn btn-primary" type="submit" disabled={busy}>
-          {busy ? 'Sending…' : 'Email me a sign-in link'}
+        <button className="btn btn-primary" type="submit" disabled={busy !== null}>
+          {busy === 'email' ? 'Sending…' : 'Email me a sign-in link'}
         </button>
       </form>
       <button
         className="btn"
+        disabled={busy !== null}
         onClick={async () => {
           setErr(null);
+          setBusy('google');
           try {
             const m = await import('../../sync/sync');
             await m.signInWithGoogle();
           } catch (e2) {
             setErr(e2 instanceof Error ? e2.message : String(e2));
+          } finally {
+            setBusy(null); // also covers coming back with the browser's Back button
           }
         }}
       >
-        Continue with Google
+        {busy === 'google' ? 'Opening Google…' : 'Continue with Google'}
       </button>
       <p className={`small ${err ? '' : 't2'}`} role="status">
         {err ?? (sent ? `Sent. Open the link in the email to ${sent} on any device.` : 'Runs you played before signing in are added to your account.')}

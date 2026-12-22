@@ -1,6 +1,6 @@
 import { db, getMeta, setMeta } from '../logging/db';
 import { claimLocalData, clearLocalData, unsyncedCount } from '../logging/ownership';
-import { supabase } from './client';
+import { googleEnabled, supabase } from './client';
 import { attemptFromDb, attemptToDb, sessionFromDb, sessionToDb, type AttemptDbRow, type SessionDbRow } from './mapping';
 import { getSyncStatus, requestSync, setSyncStatus } from './scheduler';
 
@@ -140,8 +140,14 @@ export async function signInWithEmail(email: string): Promise<void> {
 }
 
 export async function signInWithGoogle(): Promise<void> {
+  // Supabase answers a disabled provider with a raw JSON page, so check before leaving the app.
+  if (!(await googleEnabled())) throw new Error('Google sign-in isn’t available yet. Use the email link instead.');
   wireAuth();
-  const { error } = await supabase().auth.signInWithOAuth({ provider: 'google', options: { redirectTo: redirectTo() } });
+  const { error } = await supabase().auth.signInWithOAuth({
+    provider: 'google',
+    // Always show the account chooser: on a shared browser, Google would otherwise pick the last account silently.
+    options: { redirectTo: redirectTo(), queryParams: { prompt: 'select_account' } },
+  });
   if (error) throw error;
 }
 
