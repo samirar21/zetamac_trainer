@@ -3,12 +3,14 @@ import { PlayPage } from './pages/PlayPage';
 import { hrefOf, navigate, useRoute, type Route } from './router';
 import { loadPrefs, savePrefs, type Prefs } from './prefs';
 import { AccountLink } from './components/AccountLink';
+import { RouteLink } from './components/RouteLink';
 import { requestSync } from '../sync/scheduler';
 import { applyUpdate, onUpdateAvailable, updateAvailable } from '../pwa';
 
 // Heavy pages are split out so the play screen loads (and runs) with the smallest possible bundle.
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const DataPage = lazy(() => import('./pages/DataPage'));
+const LegalPage = lazy(() => import('./pages/LegalPage'));
 
 export function App() {
   const route = useRoute();
@@ -58,7 +60,7 @@ export function App() {
   useLayoutEffect(() => {
     const measure = () => {
       const el = links.current?.querySelector<HTMLElement>('[aria-current="page"]');
-      if (!el) return;
+      if (!el) return setInd(null); // Privacy and Terms aren't in the nav
       const cs = getComputedStyle(el);
       const pl = parseFloat(cs.paddingLeft);
       const w = el.clientWidth - pl - parseFloat(cs.paddingRight);
@@ -103,8 +105,15 @@ export function App() {
         <Suspense fallback={null}>
           {route === 'dashboard' && <DashboardPage />}
           {route === 'data' && <DataPage />}
+          {(route === 'privacy' || route === 'terms') && <LegalPage key={route} doc={route} />}
         </Suspense>
       </main>
+      {!running && (
+        <footer className="foot">
+          <RouteLink to="privacy">Privacy</RouteLink>
+          <RouteLink to="terms">Terms</RouteLink>
+        </footer>
+      )}
     </div>
   );
 }
@@ -113,6 +122,8 @@ const TITLES: Record<Route, string> = {
   play: 'Zetamac trainer: arithmetic sprints with analytics',
   dashboard: 'Progress – Zetamac trainer',
   data: 'Data – Zetamac trainer',
+  privacy: 'Privacy – Zetamac trainer',
+  terms: 'Terms – Zetamac trainer',
 };
 
 function link(r: Route) {

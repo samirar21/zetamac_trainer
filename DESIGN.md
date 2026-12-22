@@ -108,6 +108,8 @@ Never: `ease-in` on UI, bounce or elastic easing, `scale(0)` entrances, `transit
 - **Tables.** Header `--t-micro` `--text-3`, sentence case. Rows are separated by `--line` hairlines. Numbers are right-aligned and tabular. No zebra striping, no hover fills.
 - **Info tooltip.** A small "i" glyph button (SVG) next to a section title holds the methodology text. Open on hover/focus, close on Esc.
 - **Popover** (settings): `--bg-raised`, 1px `--line-strong` border, radius 4, shadow `0 8px 24px rgb(0 0 0 / 0.4)`, which is the only shadow in the system.
+- **Footer.** Two `--t-small` `--text-3` text links (Privacy, Terms), aligned to the page grid, no rule above. Hidden during a run.
+- **Long text** (Privacy, Terms): the 3/9 section grid, body in `--text-2` at 66ch, links in `--text` with a `--line-input` underline.
 - **Empty states.** Show the real layout with dimmed sample marks and say what unlocks it and when ("2 more Classic runs to unlock your projection"), plus a Start Classic action. Never show placeholder dashes.
 
 ## Copy

@@ -124,3 +124,11 @@
   .signin-field { max-width: none; }
   .signin-form .btn, .signin > .btn { width: 100%; }
 }
+
+/* Privacy and terms: same rail + body grid, body set as readable prose */
+.legal-date { margin-top: var(--s-3); }
+.legal .sec-body { color: var(--text-2); max-width: 66ch; display: grid; gap: var(--s-3); }
+.legal .sec-body b { color: var(--text); font-weight: 700; }
+.legal .sec-body ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s-2); }
+.legal .sec-body a, .inline-links a { color: var(--text); text-decoration: underline; text-decoration-color: var(--line-input); text-decoration-thickness: 1px; text-underline-offset: 4px; overflow-wrap: anywhere; }
+@media (hover: hover) and (pointer: fine) { .legal .sec-body a:hover, .inline-links a:hover { text-decoration-color: currentColor; } }

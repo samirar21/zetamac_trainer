@@ -5,6 +5,7 @@ import { clearLocalData } from '../../logging/ownership';
 import { attemptsCsv, buildBackup, download, importFile, sessionsCsv } from '../../io/exportImport';
 import { getSyncStatus, onSyncStatus, requestSync, syncConfigured, type SyncStatus } from '../../sync/scheduler';
 import { authErrorFrom } from '../../sync/authReturn';
+import { RouteLink } from '../components/RouteLink';
 import { Page, PageHead, Section, plural } from '../kit/kit';
 
 type Counts = Awaited<ReturnType<typeof counts>>;
@@ -68,7 +69,7 @@ export default function DataPage() {
               <dd>
                 {c ? (
                   c.unsynced === 0 ? (
-                    <span className="t2">Nothing, everything is in the cloud</span>
+                    <span className="t2">{signedIn ? 'Nothing, everything is in the cloud' : 'Nothing yet'}</span>
                   ) : (
                     <span className={signedIn ? '' : 't2'}>
                       {plural(c.unsyncedSessions, 'session')} and {plural(c.unsyncedAttempts, 'problem')}
@@ -292,6 +293,9 @@ function SignIn() {
       </button>
       <p className={`small ${err ? '' : 't2'}`} role="status">
         {err ?? (sent ? `Sent. Open the link in the email to ${sent} on any device.` : 'Runs you played before signing in are added to your account.')}
+      </p>
+      <p className="small t3 inline-links">
+        By signing in you agree to the <RouteLink to="terms">terms</RouteLink> and <RouteLink to="privacy">privacy policy</RouteLink>.
       </p>
     </div>
   );
