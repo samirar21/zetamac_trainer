@@ -1,4 +1,6 @@
-# Design system: Dial
+# Design system: Dial, Neo Kinpaku finish
+
+> **Preview branch `kinpaku-preview`.** Same layouts, motion and banned list as Dial; the colour and type below replace Dial's navy/lume/amber and Archivo/Atkinson. Brand-bearing gold-leaf texture (from the Impeccable system) is not included: it needs real raster assets.
 
 Every UI change in this repo follows this file. If a change needs something this file doesn't cover, add the rule here in the same commit.
 
@@ -15,23 +17,23 @@ Dark theme only, built on tokens so a light theme can be added by redefining `:r
 
 | Token | Value | Use | Contrast on `--bg` |
 |---|---|---|---|
-| `--bg` | `#0a1120` | page background, dial face | — |
-| `--bg-raised` | `#0f1829` | popovers, tooltips, selected segment, focus wells | — |
-| `--bg-sunken` | `#070c18` | number pad keys, inputs | — |
-| `--line` | `#1d2a42` | hairline rules, table rows, chart grid | — |
-| `--line-strong` | `#2b3b5a` | control borders, axis | — |
-| `--line-input` | `#5a6a87` | text-field edges (must be identifiable) | 3.5:1 |
-| `--text` | `#e9eef6` | primary text and numbers | 16.2:1 |
-| `--text-2` | `#9aa7bd` | secondary text, labels | 7.8:1 |
-| `--text-3` | `#7f8ca3` | tertiary text, axis labels, captions | 5.6:1 |
-| `--up` | `#86c8ff` | **improvement and personal bests only** ("blue lume") | 10.5:1 |
-| `--down` | `#ffb35c` | **losing points, stalls, slower only** ("radium amber") | 10.6:1 |
-| `--focus` | `#e9eef6` | focus ring | — |
+| `--bg` | `oklch(7% 0.006 95)` | lacquer: page ground | — |
+| `--bg-raised` | `oklch(11% 0.006 95)` | popovers, tooltips | — |
+| `--bg-sunken` | `oklch(15% 0.008 95)` | graphite: inputs | — |
+| `--graphite-2` | `oklch(27% 0 0)` | selected segment pill | — |
+| `--line` / `--line-strong` | `oklch(78% 0 0 / 0.14)` / `0.26` | hairlines, control borders | — |
+| `--line-input` | `oklch(55% 0 0)` | text-field edges | 4.3:1 |
+| `--line-gold` | `oklch(74% 0.09 82 / 0.6)` | hover border on secondary buttons | — |
+| `--text` / `--text-2` / `--text-3` | `oklch(91% 0 0)` / `72%` / `62%` | neutral text tiers | 16.0 / 8.4 / 5.7 : 1 |
+| `--gold` | `oklch(84% 0.19 80.46)` | kinpaku: wordmark, primary buttons, active states, **personal bests** (`--best`) | 12.2:1 |
+| `--up` | `oklch(70% 0.12 188)` | verdigris: **improvement, faster** (data only) | 8.3:1 |
+| `--down` | `oklch(64% 0.16 38)` | vermilion: **losing points, slower, stalls** (data only) | 5.8:1 |
+| `--focus` | verdigris, 2px, 4px offset | focus ring | — |
 
 Rules:
-- `--up` and `--down` appear **only on data** (numbers, marks, chart series). Never on buttons, borders, backgrounds or decoration.
-- A signal colour is always paired with a non-colour cue: a sign (`+`/`−`), a label, a dash pattern or a position. Blue/amber is safe for protan, deutan and tritan vision; the second cue covers monochrome.
-- The primary button is `--text` filled with `--bg` text. There is no brand-blue button.
+- `--up` and `--down` appear **only on data** (numbers, marks, chart series). Gold is the brand: wordmark, primary buttons, active states, and personal bests (a gold medal).
+- A signal colour is always paired with a non-colour cue: a sign (`+`/`−`), a label, a dash pattern or a position. Verdigris/vermilion stay apart under red-green colour-vision deficiency (blue-grey vs olive); gold and vermilion can look alike there, so a personal best is always labelled in words.
+- The primary button is gold filled with lacquer text.
 - No gradients, glows, blurs, glass, coloured shadows, grid-paper or radial backgrounds.
 
 ## Typography
@@ -39,33 +41,20 @@ Two families, both self-hosted from `@fontsource` (latin subset), so the PWA wor
 
 | Role | Family | Settings |
 |---|---|---|
-| Display: scores, numbers, headings, problem text | **Archivo** variable (`wght` 100–900, `wdth` 62–125) | `font-variant-numeric: tabular-nums` always |
-| Text: UI, prose, labels | **Atkinson Hyperlegible Next** variable (`wght` 200–800) | designed so 0/O, 1/l/I and 6/8/9 never get confused |
+| Display and every number | **Alumni Sans** variable (`wght` 100–900) | thin at display sizes (100–300); 400–600 for numbers in tables |
+| Text: UI, prose, labels | **Albert Sans** variable (`wght` 100–900) | 400 body, 500 section titles, 600 buttons and bold |
 
-Scale (px; line heights on the 4px grid):
-
-| Token | Size / line | Family, width, weight | Use |
-|---|---|---|---|
-| `--t-hero` | clamp(128, 15vw, 224) / 0.82 | Archivo 125%, 800, −0.03em | result score |
-| `--t-run` | clamp(48, 8.5vw, 104) / 1 | Archivo 100%, 500 | the problem during a run |
-| `--t-d1` | 64 / 64 | Archivo 125%, 800, −0.02em | Progress headline number |
-| `--t-d2` | 40 / 44 | Archivo 112%, 700 | deltas next to the score |
-| `--t-h1` | 32 / 36 | Archivo 100%, 800, −0.02em | page titles |
-| `--t-h2` | 17 / 24 | Archivo 100%, 700 | section titles |
-| `--t-lead` | 17 / 28 | Atkinson 400 | the verdict line, intro sentence |
-| `--t-body` | 15 / 24 | Atkinson 400 | body text, table cells |
-| `--t-small` | 13 / 20 | Atkinson 400 | labels, notes, buttons in toolbars |
-| `--t-micro` | 12 / 16 | Atkinson 400 | axis labels, captions |
+Alumni Sans is condensed and runs small, so numbers in tables use `--t-num` (19px) and heatmap values 24px (large text). Its tabular figures give the decimal point a full figure width ("82 . 3"), so decimals and static numbers use normal figures; tabular figures stay only on whole-number readouts that change in place (the run timer and score). Albert Sans has no tabular figures and never carries numbers that need alignment.
 
 Rules:
-- Every number that changes (timer, score, table cells, heatmap values, axis labels) is tabular.
+- Numbers that change in place (run timer, run score) are tabular; see the note above for decimals.
 - Headline numbers are at least 3× their label; the result score is about 15×.
-- Weights are extremes: 800 for display numbers, 400 for text. 700 only for `--t-h2`, `--t-d2` and buttons.
+- Weights invert: display numbers are thin (100 for the result score, 200 for headline numbers, 300 for deltas); text is 400, with 600 for buttons and bold.
 - Sentence case everywhere. No all-caps, no letter-spaced eyebrows, no monospace.
 
 ## Space, shape, layout
 - **4px grid.** Tokens `--s-1` (4) through `--s-24` (96). No other spacing values.
-- **One radius: `--radius: 4px`** for every corner (buttons, inputs, popovers, keys, heatmap cells). Circles only for data marks (dots). The one derived value: a segment inside a control with 2px padding uses 2px, so the corners stay concentric.
+- **One radius: `--radius: 2px`** for every corner (buttons, inputs, popovers, keys, heatmap cells). Circles only for data marks (dots). The one derived value: a segment inside a control with 2px padding uses 1px, so the corners stay concentric.
 - **One level of container at most.** Sections are separated by hairlines (`--line`) and space, not boxes. A popover is the only floating surface.
 - Data pages use a left-aligned editorial grid. At ≥1100px, a 3/9 split puts the section title and one-line note on the left and the content on the right. Below that, it stacks.
 - Max content width 1200px; gutters 40px (desktop) / 20px (phone).

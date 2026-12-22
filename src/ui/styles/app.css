@@ -6,16 +6,16 @@
   padding: 0 max(var(--gutter), env(safe-area-inset-right)) 0 max(var(--gutter), env(safe-area-inset-left));
   border-bottom: 1px solid var(--line);
 }
-.wordmark { display: inline-flex; align-items: baseline; text-decoration: none; color: var(--text); font: 800 17px/1 var(--font-display); letter-spacing: -0.01em; white-space: nowrap; }
-.wordmark span { font-weight: 400; color: var(--text-2); margin-left: 0.28em; }
+.wordmark { display: inline-flex; align-items: baseline; text-decoration: none; color: var(--gold); font: 400 21px/1 var(--font-display); letter-spacing: 0.15em; text-transform: uppercase; white-space: nowrap; }
+.wordmark span { font-weight: 300; color: var(--text-2); margin-left: 0.35em; }
 .nav-links { display: flex; align-items: center; gap: var(--s-1); }
 .navlink { position: relative; display: inline-flex; align-items: center; height: 56px; padding: 0 var(--s-3); color: var(--text-2); text-decoration: none; font-size: var(--t-body); }
 .navlink[aria-current='page'] { color: var(--text); }
-.navlink[aria-current='page']::after { content: ''; position: absolute; left: var(--s-3); right: var(--s-3); bottom: -1px; height: 2px; background: var(--text); }
+.navlink[aria-current='page']::after { content: ''; position: absolute; left: var(--s-3); right: var(--s-3); bottom: -1px; height: 2px; background: var(--gold); }
 .nav-end { margin-left: auto; display: flex; align-items: center; gap: var(--s-5); }
 .nav-account { color: var(--text-2); text-decoration: none; font-size: var(--t-small); white-space: nowrap; }
-.nav-account.is-cta { color: var(--text); font-weight: 700; font-size: var(--t-body); }
-.nav-update { border: 0; background: none; padding: 0; color: var(--text); font: 700 var(--t-small)/1 var(--font-text); cursor: pointer; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line-strong); }
+.nav-account.is-cta { color: var(--gold); font-weight: 600; font-size: var(--t-body); }
+.nav-update { border: 0; background: none; padding: 0; color: var(--text); font: 600 var(--t-small)/1 var(--font-text); cursor: pointer; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--gold-deep); }
 @media (hover: hover) and (pointer: fine) {
   .navlink:hover, .nav-account:hover { color: var(--text); }
 }

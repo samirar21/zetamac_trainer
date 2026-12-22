@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { heatColor, lchAt, oklchToRgb, position } from './heatScale';
+import { HUES, heatColor, lchAt, position } from './heatScale';
 
 describe('heat scale', () => {
   it('is centred on the median and log-symmetric', () => {
@@ -13,10 +13,10 @@ describe('heat scale', () => {
     expect(lchAt(-0.5)[0]).toBeGreaterThan(lchAt(0)[0]);
     expect(Math.abs(lchAt(0.5)[0] - lchAt(-0.5)[0])).toBeLessThan(0.03);
   });
-  it('ends match the --up and --down tokens closely', () => {
-    const near = (a: number[], hex: string) => a.every((v, i) => Math.abs(v - parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16)) < 24);
-    expect(near(oklchToRgb(...lchAt(-1)), '#86c8ff')).toBe(true);
-    expect(near(oklchToRgb(...lchAt(1)), '#ffb35c')).toBe(true);
+  it('ends use the --up (verdigris 188) and --down (vermilion 38) hues', () => {
+    expect(lchAt(-1)[2]).toBe(188);
+    expect(lchAt(1)[2]).toBe(38);
+    expect(HUES).toEqual({ fast: 188, slow: 38 });
   });
   it('cell values always reach 3:1 (they are set as large text)', () => {
     for (let r = 0.5; r <= 2; r += 0.01) expect(heatColor(1000 * r, 1000)!.contrast).toBeGreaterThanOrEqual(3);

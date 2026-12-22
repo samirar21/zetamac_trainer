@@ -1,35 +1,54 @@
-/* Design tokens. Source of truth: DESIGN.md. A light theme = a second set of these values. */
+/* Design tokens: Dial layout in the Neo Kinpaku finish (lacquer, kinpaku gold, verdigris). Source of truth: DESIGN.md. */
 :root {
   color-scheme: dark;
 
-  /* colour */
-  --bg: #0a1120;
-  --bg-raised: #0f1829;
-  --bg-sunken: #070c18;
-  --line: #1d2a42;
-  --line-strong: #2b3b5a;
-  --line-input: #5a6a87; /* text-field edges: 3:1 against the page (WCAG 1.4.11) */
-  --text: #e9eef6;
-  --text-2: #9aa7bd;
-  --text-3: #7f8ca3;
-  --up: #86c8ff;    /* improvement, personal bests: data only */
-  --down: #ffb35c;  /* losing points, stalls, slower: data only */
-  --focus: #e9eef6;
-  --press: rgb(233 238 246 / 0.08);
+  /* ground and surface (warm mineral lacquer) */
+  --bg: oklch(7% 0.006 95);
+  --bg-raised: oklch(11% 0.006 95);
+  --bg-sunken: oklch(15% 0.008 95);   /* graphite: inputs, keypad keys */
+  --graphite-2: oklch(27% 0 0);       /* selected segment pill */
+  --line: oklch(78% 0 0 / 0.14);
+  --line-strong: oklch(78% 0 0 / 0.26);
+  --line-input: oklch(55% 0 0);       /* text-field edges, 3:1+ against the ground */
+  --line-gold: oklch(74% 0.09 82 / 0.6);
 
-  /* type */
-  --font-display: 'Archivo', 'Helvetica Neue', Helvetica, sans-serif;
-  --font-text: 'Atkinson Hyperlegible Next', 'Helvetica Neue', Helvetica, sans-serif;
-  --t-hero: clamp(128px, 15vw, 224px);
-  --t-run: clamp(48px, 8.5vw, 104px);
-  --t-d1: 64px;
-  --t-d2: 40px;
-  --t-h1: 32px;
-  --t-h2: 17px;
+  /* text: neutral, the gold and surfaces carry the warmth */
+  --text: oklch(91% 0 0);
+  --text-2: oklch(72% 0 0);
+  --text-3: oklch(62% 0 0);
+
+  /* brand and signal */
+  --gold: oklch(84% 0.19 80.46);      /* kinpaku: brand, primary action, active state, personal bests */
+  --gold-deep: oklch(61% 0.085 78);
+  --best: var(--gold);                /* personal best: a gold medal */
+  --up: oklch(70% 0.12 188);          /* verdigris patina: improvement, faster (data only) */
+  --down: oklch(64% 0.16 38);         /* vermilion: losing points, slower, stalls (data only) */
+  --focus: oklch(70% 0.12 188);
+  --press: oklch(91% 0 0 / 0.07);
+
+  /* type: Alumni Sans for display and every number (tabular), Albert Sans for text */
+  --font-display: 'Alumni Sans', 'Arial Narrow', sans-serif;
+  --font-text: 'Albert Sans', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif;
+  --font-num: var(--font-display);
+  --t-hero: clamp(168px, 19vw, 288px);
+  --t-run: clamp(64px, 11vw, 136px);
+  --t-d1: 88px;
+  --t-d2: 52px;
+  --t-h1: 64px;
+  --t-h2: 19px;
   --t-lead: 17px;
   --t-body: 15px;
   --t-small: 13px;
   --t-micro: 12px;
+  --t-num: 19px;                      /* numbers in tables and readouts (condensed face runs small) */
+  --w-hero: 100;
+  --w-d1: 200;
+  --w-d2: 300;
+  --w-h1: 100;
+  --w-num: 400;
+  --w-num-strong: 600;
+  --w-run: 300;
+  --w-strong: 600;                    /* bold in Albert Sans text */
 
   /* space: 4px grid */
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px;
@@ -38,8 +57,8 @@
   --max: 1200px;
 
   /* shape */
-  --radius: 4px;
-  --shadow-pop: 0 8px 24px rgb(0 0 0 / 0.4);
+  --radius: 2px;
+  --shadow-pop: 0 16px 36px -12px oklch(0% 0 0 / 0.6);
 
   /* motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -50,5 +69,5 @@
   --dur-land: 180ms;    /* result screen: seen tens of times a day, so short */
 }
 @media (max-width: 640px) {
-  :root { --gutter: 20px; }
+  :root { --gutter: 20px; --t-h1: 52px; --t-d1: 72px; }
 }

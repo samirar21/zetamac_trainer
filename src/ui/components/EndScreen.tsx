@@ -127,7 +127,7 @@ export function EndScreen({ result, aborted, drill, onRestart, onMenu, onClassic
             Each tick is a correct answer.{' '}
             {summary.stalls.length ? (
               <>
-                <span className="down">Amber arcs</span> are gaps over {summary.stallThreshold.toFixed(1)}s; the longest was{' '}
+                <span className="down">Red arcs</span> are gaps over {summary.stallThreshold.toFixed(1)}s; the longest was{' '}
                 {longestStall(summary).toFixed(1)}s, ending on {summary.stalls.slice().sort((a, b) => b.end - b.start - (a.end - a.start))[0].problem}.
               </>
             ) : (
@@ -155,7 +155,7 @@ export function EndScreen({ result, aborted, drill, onRestart, onMenu, onClassic
               <>
                 {h.isPB ? (
                   <div className="delta">
-                    <b className="num up">New personal best</b>
+                    <b className="num best">New personal best</b>
                     <span>
                       previous best <s className="tnum">{h.best}</s>
                     </span>

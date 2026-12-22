@@ -53,7 +53,7 @@ export default function Intro() {
           </div>
           <figcaption>
             <p className="h2">Every fact, timed</p>
-            <p className="t2">Each problem is logged to the millisecond, so the maps show exactly which tables are slow. Amber is slower than your median, blue is faster.</p>
+            <p className="t2">Each problem is logged to the millisecond, so the maps show exactly which tables are slow. Red is slower than your median, teal is faster.</p>
             <p className="micro t3">Sample data</p>
           </figcaption>
         </figure>

@@ -11,18 +11,18 @@
 
 .d-mode { color: var(--text-2); font-size: var(--t-small); line-height: 20px; margin-bottom: var(--s-3); }
 .d-scorewrap { display: inline-block; }
-.d-score { font: 800 var(--t-hero)/0.82 var(--font-display); font-stretch: 125%; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin-left: -0.04em; }
-.pb-rule { height: 4px; margin-top: var(--s-4); background: var(--up); transform-origin: left center; }
+.d-score { font: var(--w-hero) var(--t-hero)/0.8 var(--font-display); letter-spacing: -0.01em; margin-left: -0.03em; }
+.pb-rule { height: 2px; margin-top: var(--s-4); background: var(--best); transform-origin: left center; }
 .d-deltas { display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-10); margin-top: var(--s-6); min-height: 68px; }
 .delta { display: flex; flex-direction: column; }
-.delta b { font: 700 var(--t-d2)/44px var(--font-display); font-stretch: 112%; font-variant-numeric: tabular-nums; }
+.delta b { font: var(--w-d2) var(--t-d2)/52px var(--font-display); }
 .delta span { color: var(--text-2); font-size: var(--t-small); line-height: 20px; }
 .delta s { text-decoration-thickness: 1px; }
 .d-note { color: var(--text-2); font-size: var(--t-lead); line-height: 28px; max-width: 46ch; align-self: center; }
 
 .d-verdict { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2) var(--s-5); padding-top: var(--s-5); border-top: 1px solid var(--line); }
 .d-verdict .lead { max-width: 60ch; }
-.d-verdict .lead b { font-size: 20px; font-weight: 800; }
+.d-verdict .lead b { font-size: 26px; font-weight: var(--w-num-strong); }
 .d-tables { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-10); align-items: start; }
 .d-drill { display: grid; gap: var(--s-6); }
 
@@ -33,15 +33,15 @@
 .dial-ring-empty { stroke: var(--line); stroke-dasharray: 2 5; }
 .dial-minor { stroke: var(--line-strong); stroke-width: 1; }
 .dial-major { stroke: var(--text-3); stroke-width: 1.5; }
-.dial-label { fill: var(--text-3); font: 400 13px var(--font-text); font-variant-numeric: tabular-nums; }
-.dial-tick { stroke: var(--text); stroke-width: 1.6; fill: none; }
+.dial-label { fill: var(--text-3); font: 400 13px var(--font-text); }
+.dial-tick { stroke: var(--text); stroke-width: 1.4; fill: none; }
 .dial-stall { stroke: var(--down); stroke-width: 3; fill: none; }
 .dial-hand { stroke: var(--text-2); stroke-width: 1.5; }
-.dial-count { fill: var(--text); font: 800 34px var(--font-display); font-stretch: 112%; font-variant-numeric: tabular-nums; }
-.dial-sub { fill: var(--text-3); font: 400 14px var(--font-text); font-variant-numeric: tabular-nums; }
+.dial-count { fill: var(--text); font: 200 52px var(--font-display); }
+.dial-sub { fill: var(--text-3); font: 400 14px var(--font-text); }
 
 /* stopped early: the score steps back */
-.is-stopped .d-score { font-size: var(--t-d1); line-height: 64px; font-stretch: 112%; color: var(--text-3); margin-left: 0; }
+.is-stopped .d-score { font-size: var(--t-d1); line-height: 1; font-weight: var(--w-d1); color: var(--text-3); margin-left: 0; }
 
 @media (max-width: 899px) {
   .debrief { padding-top: var(--s-8); }
@@ -51,7 +51,7 @@
   .d-actions .btn { flex: 1 1 0; }
   .d-actions .btn-primary { flex-basis: 100%; }
   .d-tables { grid-template-columns: minmax(0, 1fr); gap: var(--s-8); }
-  .delta b { font-size: 32px; line-height: 36px; }
+  .delta b { font-size: 40px; line-height: 44px; }
   .d-deltas { gap: var(--s-4) var(--s-8); }
 }
 

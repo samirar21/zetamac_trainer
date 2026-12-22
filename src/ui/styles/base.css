@@ -21,20 +21,21 @@ button, a, input, select, label, [role='tab'] { touch-action: manipulation; }
 .main:focus { outline: none; }
 a { color: inherit; }
 button, input, select { font: inherit; color: inherit; }
-:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-::selection { background: rgb(134 200 255 / 0.3); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+::selection { background: oklch(84% 0.19 80.46 / 0.3); }
 
 /* ---------- type helpers ---------- */
-.num { font-family: var(--font-display); font-variant-numeric: tabular-nums; }
-.tnum { font-variant-numeric: tabular-nums; }
+.num { font-family: var(--font-num); }
+.best { color: var(--best); }
+.tnum { }
 .t2 { color: var(--text-2); }
 .t3 { color: var(--text-3); }
 .up { color: var(--up); }
 .down { color: var(--down); }
 .small { font-size: var(--t-small); line-height: 20px; }
 .micro { font-size: var(--t-micro); line-height: 16px; }
-.h1 { font: 800 var(--t-h1)/36px var(--font-display); letter-spacing: -0.02em; }
-.h2 { font: 700 var(--t-h2)/24px var(--font-display); }
+.h1 { font: var(--w-h1) var(--t-h1)/1 var(--font-display); letter-spacing: -0.01em; }
+.h2 { font: 500 var(--t-h2)/28px var(--font-text); }
 .lead { font-size: var(--t-lead); line-height: 28px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -42,28 +43,29 @@ button, input, select { font: inherit; color: inherit; }
 .btn {
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--s-3);
   min-height: 44px; padding: 0 var(--s-5); border-radius: var(--radius);
-  font: 700 var(--t-body)/1 var(--font-text); white-space: nowrap; cursor: pointer;
+  font: 600 var(--t-body)/1 var(--font-text); white-space: nowrap; cursor: pointer;
   border: 1px solid var(--line-strong); background: transparent; color: var(--text);
   text-decoration: none; user-select: none; -webkit-user-select: none;
 }
 .btn::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--press); opacity: 0; pointer-events: none; }
-.btn-primary { background: var(--text); border-color: var(--text); color: var(--bg); }
+.btn-primary { background: var(--gold); border-color: var(--gold); color: var(--bg); }
 .btn-primary::after { background: rgb(10 17 32 / 0.08); }
-.btn-small { min-height: 32px; padding: 0 var(--s-3); font-size: var(--t-small); font-weight: 700; }
+.btn-small { min-height: 32px; padding: 0 var(--s-3); font-size: var(--t-small); font-weight: 600; }
 .btn:disabled { opacity: 0.5; cursor: default; }
 .kbd { font: 400 var(--t-small)/1 var(--font-text); opacity: 0.6; }
 @media (hover: none) { .kbd { display: none; } }
 
 .link {
-  font: 700 var(--t-small)/20px var(--font-text); color: var(--text); background: none; border: 0; padding: 0; cursor: pointer;
-  text-decoration: underline; text-decoration-color: var(--line-strong); text-decoration-thickness: 1px; text-underline-offset: 4px;
+  font: 600 var(--t-small)/20px var(--font-text); color: var(--text); background: none; border: 0; padding: 0; cursor: pointer;
+  text-decoration: underline; text-decoration-color: var(--gold-deep); text-decoration-thickness: 1px; text-underline-offset: 4px;
 }
 .link-quiet { font-weight: 400; color: var(--text-2); text-decoration: none; }
 
 /* Hover raises prominence (never fades). Pointer devices only. */
 @media (hover: hover) and (pointer: fine) {
   .btn:hover::after { opacity: 1; }
-  .link:hover { text-decoration-color: currentColor; }
+  .link:hover { text-decoration-color: var(--gold); }
+  .btn:not(.btn-primary):hover { border-color: var(--line-gold); }
   .link-quiet:hover { color: var(--text); }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -78,10 +80,10 @@ button, input, select { font: inherit; color: inherit; }
 /* ---------- segmented control ---------- */
 .seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 2px; gap: 2px; }
 .seg button {
-  min-height: 32px; padding: 0 var(--s-3); border: 0; border-radius: 2px; background: transparent;
+  min-height: 32px; padding: 0 var(--s-3); border: 0; border-radius: 1px; background: transparent;
   color: var(--text-2); font: 400 var(--t-small)/1 var(--font-text); cursor: pointer; white-space: nowrap;
 }
-.seg button[aria-pressed='true'], .seg button[aria-selected='true'] { background: var(--bg-raised); color: var(--text); font-weight: 700; }
+.seg button[aria-pressed='true'], .seg button[aria-selected='true'] { background: var(--graphite-2); color: var(--gold); font-weight: 600; }
 @media (hover: hover) and (pointer: fine) { .seg button:hover { color: var(--text); } }
 
 /* ---------- form controls ---------- */
@@ -94,13 +96,14 @@ button, input, select { font: inherit; color: inherit; }
 .select { appearance: none; -webkit-appearance: none; padding-right: var(--s-8); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%239aa7bd' fill='none' stroke-width='1.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
 
 /* ---------- tables ---------- */
-.tbl { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.tbl { width: 100%; border-collapse: collapse; }
 .tbl th { text-align: left; font: 400 var(--t-micro)/16px var(--font-text); color: var(--text-3); padding: 0 0 var(--s-2); border-bottom: 1px solid var(--line); white-space: nowrap; }
 .tbl td { padding: var(--s-2) 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
 .tbl th + th, .tbl td + td { padding-left: var(--s-4); }
 .tbl .r { text-align: right; white-space: nowrap; }
-.tbl .op { font: 700 var(--t-body)/24px var(--font-display); width: 20px; color: var(--text-2); }
-.tbl .problem { font: 700 var(--t-body)/24px var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tbl .op { font: var(--w-num) var(--t-num)/24px var(--font-num); width: 20px; color: var(--text-2); }
+.tbl td.r { font-family: var(--font-num); font-size: var(--t-num); }
+.tbl .problem { font: var(--w-num-strong) var(--t-num)/24px var(--font-num); white-space: nowrap; }
 
 /* ---------- info tooltip, popover ---------- */
 .info { position: relative; display: inline-flex; vertical-align: middle; }
@@ -109,7 +112,7 @@ button, input, select { font: inherit; color: inherit; }
 .info-pop, .tip {
   position: absolute; z-index: 20; width: max-content; max-width: 320px;
   background: var(--bg-raised); border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: var(--shadow-pop);
-  padding: var(--s-2) var(--s-3); font: 400 var(--t-small)/20px var(--font-text); color: var(--text-2); font-variant-numeric: tabular-nums;
+  padding: var(--s-2) var(--s-3); font: 400 var(--t-small)/20px var(--font-text); color: var(--text-2);
 }
 .info-pop { left: 0; top: calc(100% + 6px); transform-origin: 10px 0; }
 /* Popovers grow from their trigger; they leave instantly. Reduced motion keeps a short fade. */
@@ -121,5 +124,13 @@ button, input, select { font: inherit; color: inherit; }
   .info-pop, .popover { animation: pop-fade 100ms var(--ease-out); }
   @keyframes pop-fade { from { opacity: 0; } }
 }
-.tip b, .info-pop b { color: var(--text); font-weight: 700; }
+.tip b, .info-pop b { color: var(--text); font-weight: var(--w-strong); }
 .popover { position: absolute; z-index: 30; background: var(--bg-raised); border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: var(--shadow-pop); padding: var(--s-4); }
+
+/* Alumni Sans sets the decimal point at full figure width when tabular figures are on ("82 . 3"), so
+   decimals and static numbers use its normal figures. Tabular figures stay only on whole-number readouts
+   that change in place (run timer and score), where they stop jitter. See DESIGN.md → Typography. */
+.num, .tbl td.r, .tbl .problem, .tbl .op, .hm td, .hm th, .d-score, .delta b, .dial-count, .dial-label, .dial-sub,
+.headline-num, .start-stats dd, .tc-axis, .tc-lab, .split-num, .kv dd, .intro-sample, .game-problem, .numpad-key,
+.field-num, .toggle, .tip, .info-pop, .seg .seg-sym, .tnum { font-variant-numeric: normal; }
+

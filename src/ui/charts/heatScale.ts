@@ -1,14 +1,16 @@
 /**
  * Diverging heatmap scale centred on the player's median, computed in OKLCH so steps are perceptually even.
- * Faster → the --up hue (blue lume), slower → the --down hue (amber). Lightness rises with distance from
- * the median, so the scale also reads in greyscale; blue/amber is safe for protan, deutan and tritan vision.
+ * Faster → the --up hue (verdigris), slower → the --down hue (vermilion), through a warm graphite neutral.
+ * Lightness rises with distance from the median, so the scale also reads in greyscale; after red-green
+ * colour-vision simulation verdigris reads blue-grey and vermilion reads olive, so the two ends stay apart.
  */
 export const CLAMP = 1.67;
 
 type LCH = [number, number, number];
-const MID: LCH = [0.4, 0.02, 255];
-const FAST: LCH = [0.8, 0.1, 245];
-const SLOW: LCH = [0.83, 0.13, 70];
+const MID: LCH = [0.36, 0.008, 95];
+const FAST: LCH = [0.78, 0.11, 188];
+const SLOW: LCH = [0.74, 0.15, 38];
+export const HUES = { fast: FAST[2], slow: SLOW[2] };
 
 export function oklchToRgb(L: number, C: number, hDeg: number): [number, number, number] {
   const h = (hDeg * Math.PI) / 180;
@@ -44,8 +46,8 @@ const lum = (c: readonly number[]) => {
   const v = c.map((x) => x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
   return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
 };
-const DARK_INK = lum([0x0a, 0x11, 0x20]);
-const LIGHT_INK = lum([0xe9, 0xee, 0xf6]);
+const DARK_INK = lum(oklchToRgb(0.07, 0.006, 95));
+const LIGHT_INK = lum(oklchToRgb(0.91, 0, 0));
 
 /** Cell fill plus whichever ink (--bg or --text) contrasts more with it. */
 export function heatColor(ms: number, centre: number): { bg: string; ink: 'dark' | 'light'; contrast: number } | null {

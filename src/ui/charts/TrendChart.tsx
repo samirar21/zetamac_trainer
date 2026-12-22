@@ -44,7 +44,7 @@ export function TrendChart({ points, projected, ghost }: Props) {
 
   // Right-edge labels, nudged apart so they never overlap.
   const labels = [
-    { key: 'best', y: g.y(last.best), text: `Best ${last.best}`, cls: 'tc-lab up' },
+    { key: 'best', y: g.y(last.best), text: `Best ${last.best}`, cls: 'tc-lab best' },
     { key: 'avg', y: g.y(last.avg10), text: `Avg ${last.avg10.toFixed(1)}`, cls: 'tc-lab' },
     ...(Number.isFinite(projected) ? [{ key: 'proj', y: g.y(projected!), text: `${Math.round(projected!)} projected`, cls: 'tc-lab' }] : []),
   ].sort((a, b) => a.y - b.y);

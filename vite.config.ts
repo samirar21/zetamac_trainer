@@ -10,7 +10,7 @@ function preloadFonts(): Plugin {
     transformIndexHtml: {
       order: 'post',
       handler(_html, ctx) {
-        const files = Object.keys(ctx.bundle ?? {}).filter((f) => /(archivo-latin-standard|atkinson-hyperlegible-next-latin-wght)-normal.*\.woff2$/.test(f));
+        const files = Object.keys(ctx.bundle ?? {}).filter((f) => /(alumni-sans|albert-sans)-latin-wght-normal.*\.woff2$/.test(f));
         return files.map((f) => ({ tag: 'link', attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href: `/${f}`, crossorigin: '' }, injectTo: 'head' as const }));
       },
     },
@@ -29,8 +29,8 @@ export default defineConfig({
         name: 'Zetamac Trainer',
         short_name: 'Zetamac',
         description: 'The two-minute Zetamac arithmetic sprint, with every problem timed and drills aimed at your weak spots.',
-        theme_color: '#0a1120',
-        background_color: '#0a1120',
+        theme_color: '#010101',
+        background_color: '#010101',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',

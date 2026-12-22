@@ -10,31 +10,31 @@
 }
 .game-stat { white-space: nowrap; }
 .game-label { color: var(--text-3); }
-.game-timer, .game-score { font: 700 17px/24px var(--font-display); font-variant-numeric: tabular-nums; color: var(--text-2); }
+.game-timer, .game-score { font: 400 24px/24px var(--font-num); font-variant-numeric: tabular-nums; color: var(--text-2); }
 .game-mode { color: var(--text-3); font-size: var(--t-small); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 
 /* Fixed columns: "=" sits on the centre line and never moves; the answer field has a fixed width. */
 .game-problem {
   flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: baseline; column-gap: 0.32em;
   align-content: center; padding: 0 var(--gutter);
-  font: 500 var(--t-run)/1 var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--text);
+  font: var(--w-run) var(--t-run)/1 var(--font-display); white-space: nowrap; color: var(--text);
 }
 .problem-text { justify-self: end; }
 .problem-eq { color: var(--text-3); }
-.answer-box { justify-self: start; width: 2.6em; min-height: 1.15em; border-bottom: 3px solid var(--text); padding-left: 0.04em; }
+.answer-box { justify-self: start; width: 2.2em; min-height: 1.05em; border-bottom: 2px solid var(--gold); padding-left: 0.04em; }
 .game-hint { text-align: center; color: var(--text-3); font-size: var(--t-small); line-height: 20px; padding: var(--s-6) var(--gutter) calc(var(--s-6) + env(safe-area-inset-bottom)); }
 
 /* Phone: problem high, keypad below with large instant-press keys. */
-.game-mobile .game-problem { flex: 0 0 auto; padding: 7vh var(--s-4) 5vh; font-size: clamp(38px, 11.5vw, 64px); column-gap: 0.28em; }
+.game-mobile .game-problem { flex: 0 0 auto; padding: 7vh var(--s-4) 5vh; font-size: clamp(52px, 16vw, 84px); column-gap: 0.28em; }
 .numpad {
   flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(56px, 1fr); gap: var(--s-2);
   padding: var(--s-2) var(--s-2) calc(var(--s-2) + env(safe-area-inset-bottom));
 }
 .numpad-key {
-  border: 0; border-radius: var(--radius); background: var(--bg-raised); color: var(--text);
-  font: 500 32px/1 var(--font-display); font-variant-numeric: tabular-nums;
+  border: 0; border-radius: var(--radius); background: oklch(19% 0.008 95); color: var(--text);
+  font: 300 44px/1 var(--font-display);
   touch-action: manipulation; user-select: none; -webkit-user-select: none; cursor: pointer;
 }
-.numpad-key:active { background: var(--line-strong); }
-.numpad-fn { color: var(--text-2); font-size: 24px; background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+.numpad-key:active { background: var(--graphite-2); }
+.numpad-fn { color: var(--text-2); font-size: 36px; background: transparent; box-shadow: inset 0 0 0 1px var(--line-strong); }
 .numpad-fn:active { background: var(--bg-raised); }
