@@ -76,12 +76,13 @@ Decided by how often a surface is seen.
 | Surface | Motion |
 |---|---|
 | The run | **None.** No transitions, no animations, no :hover effects. Problem, input, timer and score change instantly. Number pad keys use an instant `:active` state. Enforced with `animation: none !important; transition: none !important` on `.run`. |
-| Start screen, Progress, Data | Content is final on first paint. **No entrances.** Hover/press feedback ≤150ms, ease-out, `transform` and `opacity` only. |
-| The result screen | The one orchestrated moment: the score lands (0–220ms), then the deltas (120–320ms), then the breakdown (240–460ms). A personal best adds a lume rule under the score (300–500ms). Enter restarts at any point. |
+| Start screen, Progress, Data | Content is final on first paint. **No entrances.** Hover raises prominence (fill or underline), never fades text; gated behind `(hover: hover) and (pointer: fine)`. Buttons press to `scale(0.97)` in `--dur-press` and release in `--dur-release` (asymmetric, interruptible transitions). |
+| Popovers and info tooltips | Occasional, so they may move: `opacity` + `scale(0.97 → 1)` in `--dur-pop`, with `transform-origin` at the trigger (top-right for Settings, top-left for info icons). They leave instantly. Info tooltips open after 150ms of hover (intent); focus and click open at once. Chart and heatmap readouts follow the pointer with no animation. |
+| The result screen | Seen after every run (tens a day), so the sequence ends by 300ms: the score lands from `scale(1.03)` (0–180ms), the deltas rise 4px (60–220ms), the breakdown rises 4px (120–300ms). A personal best is rare and earns more: the lume rule sweeps left to right like a chronograph hand (180–420ms). Enter restarts at any point. |
 
-Tokens: `--ease-out: cubic-bezier(0.16, 1, 0.3, 1)`, `--dur-press: 90ms`, `--dur-hover: 140ms`, `--dur-land: 220ms`.
-Never: bounce or elastic easing, `transition: all`, blur, count-up numbers, scroll-triggered reveals, looping or ambient animation.
-Everything in this section is wrapped in `@media (prefers-reduced-motion: no-preference)`.
+Tokens: `--ease-out: cubic-bezier(0.16, 1, 0.3, 1)`, `--dur-press: 80ms`, `--dur-release: 160ms`, `--dur-hover: 140ms`, `--dur-pop: 150ms`, `--dur-land: 180ms`.
+Never: `ease-in` on UI, bounce or elastic easing, `scale(0)` entrances, `transition: all`, animating layout properties, blur, count-up numbers, scroll-triggered reveals, looping or ambient animation.
+**Reduced motion is gentler, not zero:** movement is dropped and a short opacity fade remains (150ms on the result screen, 100ms on popovers); the personal-best sweep is removed. Press and hover feedback have no transition.
 
 ## Charts
 - Gridlines and axes: `--line`, 1px. Axis labels `--t-micro`, `--text-3`, tabular.

@@ -58,7 +58,7 @@
 
 /* settings popover */
 .settings-pop { position: relative; }
-.settings-panel { right: 0; top: calc(100% + 8px); width: 300px; display: grid; gap: var(--s-3); }
+.settings-panel { right: 0; top: calc(100% + 8px); width: 300px; display: grid; gap: var(--s-3); transform-origin: calc(100% - 20px) 0; }
 .seg-col { display: grid; }
 .seg-col button { justify-content: flex-start; text-align: left; min-height: 36px; }
 

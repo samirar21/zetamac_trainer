@@ -43,9 +43,11 @@
 
   /* motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-press: 90ms;
+  --dur-press: 80ms;    /* press in: responds immediately */
+  --dur-release: 160ms; /* release: settles back a little slower (asymmetric) */
   --dur-hover: 140ms;
-  --dur-land: 220ms;
+  --dur-pop: 150ms;     /* popovers and info tooltips, from their trigger */
+  --dur-land: 180ms;    /* result screen: seen tens of times a day, so short */
 }
 @media (max-width: 640px) {
   :root { --gutter: 20px; }

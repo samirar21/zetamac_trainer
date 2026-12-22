@@ -200,7 +200,7 @@ I could only reproduce "desktop shows the numpad" when the browser reports **no 
 | Content fully visible on Progress | ~1.0 s after data loads | on first paint after data loads |
 | Animations during a run / network requests during a run | 0 / 0 | 0 / 0 |
 | Keypress → screen latency during a run (median, p95) | 1.5 ms, 3.5 ms (live site) | 1.6 ms, 3.7 ms |
-| Result screen orchestration | none | 460 ms total; 0 with reduced motion; Enter restarts mid-reveal |
+| Result screen orchestration | none | 300 ms total (420 ms on a personal best); 150 ms opacity-only fade with reduced motion; Enter restarts mid-reveal |
 | Distinct radii | 12 | 1 (4px), plus 2px for nested segments |
 | Elements with `backdrop-filter` | 14 | 0 |
 | Lowest text contrast in use | 3.17:1 | 5.2:1 (heatmap values: large text, ≥3:1, tested) |

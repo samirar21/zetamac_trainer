@@ -55,12 +55,19 @@
   .d-deltas { gap: var(--s-4) var(--s-8); }
 }
 
+/* Seen after every run (tens a day), so the whole sequence ends by 300ms. A personal best is rare and
+   earns a longer moment: the lume rule sweeps like a chronograph hand. Enter restarts at any point. */
 @media (prefers-reduced-motion: no-preference) {
   .land-1 { animation: d-land var(--dur-land) var(--ease-out) both; }
-  .land-2 { animation: d-rise 200ms var(--ease-out) 120ms both; }
-  .land-3 { animation: d-rise var(--dur-land) var(--ease-out) 240ms both; }
-  .is-pb .pb-rule { animation: d-sweep 200ms var(--ease-out) 300ms both; }
+  .land-2 { animation: d-rise 160ms var(--ease-out) 60ms both; }
+  .land-3 { animation: d-rise var(--dur-land) var(--ease-out) 120ms both; }
+  .is-pb .pb-rule { animation: d-sweep 240ms var(--ease-out) 180ms both; }
   @keyframes d-land { from { opacity: 0; transform: scale(1.03); } }
-  @keyframes d-rise { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes d-rise { from { opacity: 0; transform: translateY(4px); } }
   @keyframes d-sweep { from { transform: scaleX(0); } }
+}
+/* Reduced motion: gentler, not zero. A short opacity fade, no movement, no sweep. */
+@media (prefers-reduced-motion: reduce) {
+  .land-1, .land-2, .land-3 { animation: d-fade 150ms var(--ease-out) both; }
+  @keyframes d-fade { from { opacity: 0; } }
 }

@@ -60,18 +60,19 @@ button, input, select { font: inherit; color: inherit; }
 }
 .link-quiet { font-weight: 400; color: var(--text-2); text-decoration: none; }
 
+/* Hover raises prominence (never fades). Pointer devices only. */
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover::after { opacity: 1; }
+  .link:hover { text-decoration-color: currentColor; }
+  .link-quiet:hover { color: var(--text); }
+}
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .btn::after { transition: opacity var(--dur-hover) var(--ease-out); }
-  .btn:hover::after { opacity: 1; }
-  .link { transition: opacity var(--dur-hover) var(--ease-out); }
-  .link:hover { opacity: 0.8; }
 }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
-  .btn:hover::after { opacity: 1; }
-}
+/* Press: in fast, out slower. Interruptible transitions, transform only. */
 @media (prefers-reduced-motion: no-preference) {
-  .btn { transition: transform var(--dur-press) var(--ease-out); }
-  .btn:active:not(:disabled) { transform: scale(0.98); }
+  .btn { transition: transform var(--dur-release) var(--ease-out); }
+  .btn:active:not(:disabled) { transform: scale(0.97); transition-duration: var(--dur-press); }
 }
 
 /* ---------- segmented control ---------- */
@@ -110,6 +111,15 @@ button, input, select { font: inherit; color: inherit; }
   background: var(--bg-raised); border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: var(--shadow-pop);
   padding: var(--s-2) var(--s-3); font: 400 var(--t-small)/20px var(--font-text); color: var(--text-2); font-variant-numeric: tabular-nums;
 }
-.info-pop { left: 0; top: calc(100% + 6px); }
+.info-pop { left: 0; top: calc(100% + 6px); transform-origin: 10px 0; }
+/* Popovers grow from their trigger; they leave instantly. Reduced motion keeps a short fade. */
+@media (prefers-reduced-motion: no-preference) {
+  .info-pop, .popover { animation: pop-in var(--dur-pop) var(--ease-out); }
+  @keyframes pop-in { from { opacity: 0; transform: scale(0.97); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .info-pop, .popover { animation: pop-fade 100ms var(--ease-out); }
+  @keyframes pop-fade { from { opacity: 0; } }
+}
 .tip b, .info-pop b { color: var(--text); font-weight: 700; }
 .popover { position: absolute; z-index: 30; background: var(--bg-raised); border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: var(--shadow-pop); padding: var(--s-4); }
