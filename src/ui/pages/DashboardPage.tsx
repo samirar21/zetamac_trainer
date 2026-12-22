@@ -114,7 +114,7 @@ export default function DashboardPage() {
           </button>
         </>
       )}
-      <span className="page-tools-status small t2" role="status">
+      <span className="page-tools-status small t2" role="status" key={copied}>
         {copied}
       </span>
     </>
@@ -171,7 +171,7 @@ export default function DashboardPage() {
       </PageHead>
 
       {needRuns === 0 ? (
-        <TrendChart points={trend} projected={projected} />
+        <TrendChart key={device} points={trend} projected={projected} />
       ) : (
         <div className="ghost-block">
           <TrendChart points={SAMPLE_TREND} ghost />

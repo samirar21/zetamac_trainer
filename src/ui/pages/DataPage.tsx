@@ -121,7 +121,7 @@ export default function DataPage() {
             if (m.ok) requestSync('manual');
           }}
         />
-        <p className={`small data-msg ${msg?.ok === false ? '' : 't2'}`} role="status">
+        <p className={`small data-msg ${msg?.ok === false ? '' : 't2'}`} role="status" key={msg?.text ?? ''}>
           {msg?.text}
         </p>
       </Section>

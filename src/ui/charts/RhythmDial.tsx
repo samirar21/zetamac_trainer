@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { RunSummary } from '../../analytics/runSummary';
 
 interface Props {
@@ -51,8 +52,9 @@ export function RhythmDial({ summary, durationSec, stopped, className }: Props) 
   });
 
   const played = stopped ? Math.min(summary.elapsedSec, D) : D;
-  const ticks = summary.correctTimes.filter((t) => t <= D).map((t) => line(t, R + 6, R + 22)).join('');
-  const stalls = summary.stalls.filter((s) => s.end - s.start < D).map((s) => arc(s.start, Math.min(s.end, D), R + 30));
+  const ticks = summary.correctTimes.filter((t) => t <= D);
+  const at = (t: number) => ({ '--t': (Math.min(t, D) / D).toFixed(3) }) as CSSProperties;
+  const stalls = summary.stalls.filter((s) => s.end - s.start < D).map((s) => ({ d: arc(s.start, Math.min(s.end, D), R + 30), end: s.end }));
   const n = summary.correctTimes.length;
   const longest = [...summary.stalls].sort((a, b) => b.end - b.start - (a.end - a.start))[0];
   const label =
@@ -78,10 +80,14 @@ export function RhythmDial({ summary, durationSec, stopped, className }: Props) 
           {l.text}
         </text>
       ))}
-      <path d={ticks} className="dial-tick" />
-      {stalls.map((d, i) => (
-        <path key={i} d={d} className="dial-stall" />
-      ))}
+      <g className="dial-ticks">
+        {ticks.map((t, i) => (
+          <path key={i} d={line(t, R + 6, R + 22)} className="dial-tick" style={at(t)} />
+        ))}
+        {stalls.map((s, i) => (
+          <path key={`s${i}`} d={s.d} className="dial-stall" style={at(s.end)} />
+        ))}
+      </g>
       {stopped && played < D && <path d={line(played, 0, R + 22)} className="dial-hand" />}
       <text x={C} y={C + 6} textAnchor="middle" className="dial-count">
         {n ? `${(played / n).toFixed(2)}s` : '–'}

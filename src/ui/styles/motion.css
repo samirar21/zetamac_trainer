@@ -1,0 +1,42 @@
+/* Motion layer for everything outside the run. Rules: DESIGN.md → Motion.
+   The run (.game) keeps its own kill switch in run.css: problems and digits always change instantly.
+   Transform and opacity only (clip-path for the chart reveal); every entrance runs once, on mount. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Pages and modes: a short rise when they appear (route change, tab change, back from a run). */
+  .start { animation: m-rise 220ms var(--ease-out) both; }
+  .start-panel > * { animation: m-rise 180ms var(--ease-out) 40ms both; }
+  .page { animation: m-fade 160ms var(--ease-out) both; }
+  .page-head { animation: m-rise 220ms var(--ease-out) both; }
+
+  /* Progress and Data: sections stagger in once, as the data arrives (50ms steps, capped). */
+  .page .sec { animation: m-rise 260ms var(--ease-out) both; animation-delay: 280ms; }
+  .page .sec:nth-of-type(1) { animation-delay: 80ms; }
+  .page .sec:nth-of-type(2) { animation-delay: 130ms; }
+  .page .sec:nth-of-type(3) { animation-delay: 180ms; }
+  .page .sec:nth-of-type(4) { animation-delay: 230ms; }
+
+  /* Trend chart: the runs draw in left to right (time order); projection and labels follow.
+     Keyed by device, so switching device redraws it. */
+  .tc-plot { animation: m-scan 520ms var(--ease-out) 60ms both; }
+  .tc-after { animation: m-fade 200ms var(--ease-out) 460ms both; }
+  .is-ghost .tc-plot, .is-ghost .tc-after { animation: none; }
+
+  /* Result dial: each tick appears at its angle, a chronograph hand sweeping the run in fast-forward. */
+  .dial-ticks > * { animation: m-fade 90ms var(--ease-out) both; animation-delay: calc(140ms + var(--t, 0) * 340ms); }
+
+  /* Nav: one indicator slides to the current page. */
+  .nav-ind.is-ready { transition: transform 260ms var(--ease-out); }
+
+  /* Status messages (import result, report copied). */
+  .data-msg:not(:empty), .page-tools-status:not(:empty) { animation: m-rise 160ms var(--ease-out) both; }
+
+  @keyframes m-rise { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes m-fade { from { opacity: 0; } }
+  @keyframes m-scan { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+}
+
+/* Reduced motion: no movement, no sweeps or draws; a short fade where something appears. */
+@media (prefers-reduced-motion: reduce) {
+  .start, .start-panel > *, .page-head, .page .sec, .data-msg:not(:empty), .page-tools-status:not(:empty) { animation: m-fade-r 120ms var(--ease-out) both; }
+  @keyframes m-fade-r { from { opacity: 0; } }
+}

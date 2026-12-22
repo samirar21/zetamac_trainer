@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { PlayPage } from './pages/PlayPage';
 import { hrefOf, navigate, useRoute, type Route } from './router';
 import { loadPrefs, savePrefs, type Prefs } from './prefs';
@@ -52,6 +52,23 @@ export function App() {
     document.title = TITLES[route];
   }, [route]);
 
+  // Active-page indicator: one bar that slides to the current link (transform only).
+  const links = useRef<HTMLDivElement>(null);
+  const [ind, setInd] = useState<{ x: number; w: number; ready: boolean } | null>(null);
+  useLayoutEffect(() => {
+    const measure = () => {
+      const el = links.current?.querySelector<HTMLElement>('[aria-current="page"]');
+      if (!el) return;
+      const cs = getComputedStyle(el);
+      const pl = parseFloat(cs.paddingLeft);
+      const w = el.clientWidth - pl - parseFloat(cs.paddingRight);
+      setInd((p) => ({ x: el.offsetLeft + pl, w, ready: p !== null }));
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [route, running]);
+
   return (
     <div className={`app ${running ? 'running' : ''} route-${route}`}>
       {!running && (
@@ -65,10 +82,11 @@ export function App() {
             <b>zetamac</b>
             <span> trainer</span>
           </a>
-          <div className="nav-links">
+          <div className="nav-links" ref={links}>
             <NavLink r="play" cur={route}>Play</NavLink>
             <NavLink r="dashboard" cur={route}>Progress</NavLink>
             <NavLink r="data" cur={route}>Data</NavLink>
+            {ind && <span className={`nav-ind ${ind.ready ? 'is-ready' : ''}`} style={{ transform: `translateX(${ind.x}px) scaleX(${ind.w / 100})` }} aria-hidden="true" />}
           </div>
           <div className="nav-end">
             {hasUpdate && (

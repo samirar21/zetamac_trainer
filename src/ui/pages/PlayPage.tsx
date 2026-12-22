@@ -180,6 +180,14 @@ function Menu(props: {
   const last10 = runs?.slice(-10) ?? [];
   const avg = last10.length >= 3 ? last10.reduce((t, r) => t + r.score, 0) / last10.length : null;
   const touch = device === 'mobile';
+  // First visit only: the sample answer types itself once, to show how a run works. No loop.
+  const [sample, setSample] = useState('');
+  useEffect(() => {
+    if (!first) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return setSample('376');
+    const ids = ['3', '37', '376'].map((v, i) => window.setTimeout(() => setSample(v), 700 + i * 140));
+    return () => ids.forEach((id) => window.clearTimeout(id));
+  }, [first]);
 
   return (
     <div className={`start ${first ? 'is-first' : ''}`}>
@@ -193,7 +201,7 @@ function Menu(props: {
           <div className="intro-sample" aria-hidden="true">
             <span className="intro-problem">47 × 8</span>
             <span className="intro-eq">=</span>
-            <span className="intro-answer" />
+            <span className="intro-answer">{sample}</span>
           </div>
           <p className="intro-press t2">{touch ? 'Tap Start. Answers go in on a keypad and advance on their own.' : 'Press Enter to start. Type each answer; the next problem appears on its own.'}</p>
         </section>

@@ -10,7 +10,8 @@
 .intro-line { margin-top: var(--s-5); max-width: 52ch; color: var(--text-2); font-size: 20px; line-height: 32px; }
 .intro-sample { display: flex; align-items: baseline; gap: 0.3em; margin-top: var(--s-10); font: 500 var(--t-run)/1 var(--font-display); font-variant-numeric: tabular-nums; }
 .intro-eq { color: var(--text-3); }
-.intro-answer { display: inline-block; width: 2.2em; height: 0.9em; border-bottom: 3px solid var(--text); }
+.intro-answer { display: inline-block; width: 2.2em; border-bottom: 3px solid var(--text); }
+.intro-answer::before { content: '\200b'; }
 .intro-press { margin-top: var(--s-6); }
 
 .start-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); flex-wrap: wrap; }

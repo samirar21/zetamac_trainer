@@ -196,7 +196,7 @@ I could only reproduce "desktop shows the numpad" when the browser reports **no 
 |---|---|---|
 | Play bundle (`index-*.js`) | 363 kB / 115 kB gzip | 384 kB / 121 kB gzip (result screen, dial, settings) |
 | Progress chunk JS + CSS | 29.4 kB + 19.1 kB | 24.3 kB + 7.1 kB |
-| Animations on Progress at first paint | 633 | 0 |
+| Animations on Progress at first paint | 633 | 0 at launch; 10 after the requested motion layer (opacity, transform, clip-path; all done by 660 ms) |
 | Content fully visible on Progress | ~1.0 s after data loads | on first paint after data loads |
 | Animations during a run / network requests during a run | 0 / 0 | 0 / 0 |
 | Keypress → screen latency during a run (median, p95) | 1.5 ms, 3.5 ms (live site) | 1.6 ms, 3.7 ms |

@@ -98,11 +98,14 @@ export function TrendChart({ points, projected, ghost }: Props) {
           </g>
         ))}
         {ap && <line x1={g.x(active!)} x2={g.x(active!)} y1={m.t} y2={H - m.b} className="tc-cross" />}
-        {points.map((p, i) => (
-          <circle key={i} cx={g.x(i)} cy={g.y(p.score)} r={active === i ? 4 : 2.5} className={active === i ? 'tc-dot is-on' : 'tc-dot'} />
-        ))}
-        <path d={g.best} className="tc-best" />
-        <path d={g.avg} className="tc-avg" />
+        <g className="tc-plot">
+          {points.map((p, i) => (
+            <circle key={i} cx={g.x(i)} cy={g.y(p.score)} r={active === i ? 4 : 2.5} className={active === i ? 'tc-dot is-on' : 'tc-dot'} />
+          ))}
+          <path d={g.best} className="tc-best" />
+          <path d={g.avg} className="tc-avg" />
+        </g>
+        <g className="tc-after">
         {Number.isFinite(projected) && (
           <>
             <path d={`M${g.x(g.n - 1).toFixed(1)},${g.y(last.avg10).toFixed(1)}L${g.projX.toFixed(1)},${g.y(projected!).toFixed(1)}`} className="tc-proj" />
@@ -115,6 +118,7 @@ export function TrendChart({ points, projected, ghost }: Props) {
               {l.text}
             </text>
           ))}
+        </g>
         {!ghost && (
           <>
             <text x={m.l} y={H - 8} className="tc-axis">

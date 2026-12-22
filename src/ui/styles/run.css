@@ -22,6 +22,9 @@
 .problem-text { justify-self: end; }
 .problem-eq { color: var(--text-3); }
 .answer-box { justify-self: start; width: 2.6em; min-height: 1.15em; border-bottom: 3px solid var(--text); padding-left: 0.04em; }
+/* An empty box has no text baseline, so the browser would take its bottom edge as the baseline and the
+   whole row would jump when the first digit appears. A zero-width space keeps a text baseline at all times. */
+.answer-box::before { content: '\200b'; }
 .game-hint { text-align: center; color: var(--text-3); font-size: var(--t-small); line-height: 20px; padding: var(--s-6) var(--gutter) calc(var(--s-6) + env(safe-area-inset-bottom)); }
 
 /* Phone: problem high, keypad below with large instant-press keys. */
