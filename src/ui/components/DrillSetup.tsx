@@ -1,3 +1,6 @@
+import { Button } from '../kit/Button';
+import { Menu } from '../kit/Menu';
+import { Tabs } from '../kit/Tabs';
 import { useEffect, useMemo, useState } from 'react';
 import { categoryLabel, isLeafCategory } from '../../core/categories';
 import type { DeviceType } from '../../core/types';
@@ -19,7 +22,14 @@ export interface DrillLaunch {
 
 /** One shared empty list: a new one on every render would restart the effect that reports the choice. */
 const NO_KEYS: string[] = [];
-const LENGTHS = [60, 120, 300, 600];
+const LENGTHS = [60, 120, 300, 600].map((id) => ({ id, label: `${id / 60} min` }));
+const TARGETS = [
+  ['1', 'My median'],
+  ['0.9', '90% of my median'],
+  ['0.8', '80% of my median'],
+  ['0.7', '70% of my median'],
+  ['abs', 'A fixed time'],
+] as const;
 
 export function makeLaunch(device: DeviceType, drill: DrillPrefs, focus: FocusSpec | null): DrillLaunch {
   const shape = focus ? shapeOfPool(focusPool(focus)) : CLASSIC_SHAPE;
@@ -71,33 +81,21 @@ export function DrillSetup({ kind, prefs, setPrefs, device, onFocus }: Props) {
         {kind === 'focus' && <FocusBuilder slowKeys={weak?.slowKeys ?? NO_KEYS} onChange={onFocus} />}
         <div className="form-row">
           <span id="len">Length</span>
-          <div className="pick" role="group" aria-labelledby="len">
-            {LENGTHS.map((sec) => (
-              <button key={sec} type="button" aria-pressed={d.durationSec === sec} onClick={() => setDrill({ durationSec: sec })}>
-                {sec / 60} min
-              </button>
-            ))}
-          </div>
+          <Tabs labelledBy="len" items={LENGTHS} value={d.durationSec} onSelect={(durationSec) => setDrill({ durationSec })} />
         </div>
         <div className="form-row">
-          <label htmlFor="target">Target time</label>
+          <span aria-hidden="true">Target time</span>
           <div className="form-ctl">
-            <select
-              id="target"
-              className="select"
+            <Menu
+              label="Target time"
+              hideLabel
               value={d.targetMs !== null ? 'abs' : String(d.targetFactor)}
-              onChange={(e) => {
-                const v = e.target.value;
+              options={TARGETS}
+              onChange={(v) => {
                 if (v === 'abs') setDrill({ targetMs: Math.round((median && Number.isFinite(median) ? median : 3000) * 0.9) });
                 else setDrill({ targetMs: null, targetFactor: +v });
               }}
-            >
-              <option value="1">My median</option>
-              <option value="0.9">90% of my median</option>
-              <option value="0.8">80% of my median</option>
-              <option value="0.7">70% of my median</option>
-              <option value="abs">A fixed time</option>
-            </select>
+            />
             {d.targetMs !== null ? (
               <span className="range">
                 <input className="field field-num" type="number" autoComplete="off" inputMode="numeric" step={50} aria-label="Target in milliseconds" value={d.targetMs} onChange={(e) => setDrill({ targetMs: Math.max(200, +e.target.value) })} />
@@ -123,7 +121,13 @@ export function DrillSetup({ kind, prefs, setPrefs, device, onFocus }: Props) {
   );
 }
 
-const NAMES = { mul: 'Multiplication', div: 'Division', add: 'Addition', sub: 'Subtraction' } as const;
+const PRACTICE = [
+  { id: 'mul', label: 'Multiplication' },
+  { id: 'div', label: 'Division' },
+  { id: 'add', label: 'Addition' },
+  { id: 'sub', label: 'Subtraction' },
+  { id: 'facts', label: 'My 25 slowest' },
+] as const;
 const FEATURE_NAMES: Record<string, string> = {
   carry: 'Carrying', doubleCarry: 'Carrying twice', bothOver50: 'Both over 50', cross100: 'Crossing 100', onesMake10: 'Ones make 10', oneDigit: 'One-digit number', borrow: 'Borrowing', fromRound: 'From a round number',
 };
@@ -149,16 +153,7 @@ function FocusBuilder({ slowKeys, onChange }: { slowKeys: string[]; onChange: (s
     <>
       <div className="form-row">
         <span id="practice">Practice</span>
-        <div className="pick" role="group" aria-labelledby="practice">
-          {(['mul', 'div', 'add', 'sub'] as const).map((k) => (
-            <button key={k} type="button" aria-pressed={op === k} onClick={() => setOp(k)}>
-              {NAMES[k]}
-            </button>
-          ))}
-          <button type="button" aria-pressed={op === 'facts'} onClick={() => setOp('facts')}>
-            My 25 slowest
-          </button>
-        </div>
+        <Tabs labelledBy="practice" items={PRACTICE} value={op} onSelect={setOp} />
       </div>
       {(op === 'mul' || op === 'div') && (
         <>
@@ -166,9 +161,9 @@ function FocusBuilder({ slowKeys, onChange }: { slowKeys: string[]; onChange: (s
             <span id="factors">{op === 'mul' ? 'Small factor' : 'Divide by'}</span>
             <div className="form-ctl toggles" role="group" aria-labelledby="factors">
               {Array.from({ length: 11 }, (_, i) => i + 2).map((f) => (
-                <button key={f} type="button" className="toggle" aria-pressed={factors.includes(f)} onClick={() => setFactors(flip(factors, f))}>
+                <Button key={f} variant="choice" aria-pressed={factors.includes(f)} onClick={() => setFactors(flip(factors, f))}>
                   {f}
-                </button>
+                </Button>
               ))}
             </div>
           </div>

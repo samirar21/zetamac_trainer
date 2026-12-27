@@ -8,7 +8,7 @@
 .hook h2 > span { display: block; text-wrap: balance; }
 .hook h2 > span + span { margin-top: 0.32em; }
 @media (prefers-reduced-motion: no-preference) and (min-height: 481px) {
-  .hook { height: 210svh; }
+  .hook { height: 200svh; } /* pinned for one extra screen */
   .hook-pin { position: sticky; top: 0; height: 100svh; }
 }
 .about > .how-section { padding-top: var(--s6); }
@@ -74,11 +74,11 @@
   .rise.is-play .rise-clip > span { animation: rise 900ms var(--ease) calc(var(--i) * 55ms) both; }
   .is-play .key-5 { animation: ink 60ms linear 1350ms both; }
   .is-play .key-6 { animation: ink 60ms linear 1700ms both; }
-  .is-play.how-print .tt button { animation: ink 380ms ease-out calc(var(--i) * 70ms) both; }
+  .is-play.how-print .tt button { animation: ink 380ms var(--ease) calc(var(--i) * 45ms) backwards; }
   .is-play.how-drill span { animation: flap 620ms var(--ease) calc(var(--i) * 170ms) both; }
   .is-play .scale-line { animation: draw 1000ms var(--ease) both; }
   .is-play .scale-band { animation: settle 520ms var(--ease) calc(120ms + var(--p) * 780ms) both; }
-  .is-play .scale-trail, .is-play .scale-first, .is-play .scale-runner .scale-mark { animation: ink 240ms ease-out 520ms both; }
+  .is-play .scale-trail, .is-play .scale-first, .is-play .scale-runner .scale-mark { animation: ink 240ms var(--ease) 520ms both; }
   @keyframes rise { from { transform: translateY(115%); } }
   @keyframes ink { from { opacity: 0; } }
   @keyframes flap { from { opacity: 0; transform: rotateX(-88deg); } }

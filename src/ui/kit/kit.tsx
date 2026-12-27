@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 export function Section({ title, note, children, id, size = 'h3' }: { title: string; note?: ReactNode; children: ReactNode; id: string; size?: 'h2' | 'h3' }) {
   return (
-    <section id={id} aria-labelledby={`${id}-h`}>
+    <section id={id} aria-labelledby={`${id}-h`} data-flow={`s:${id}`}>
       <h2 className={size} id={`${id}-h`}>
         {title}
       </h2>

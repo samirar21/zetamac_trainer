@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Button } from '../kit/Button';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { calm } from '../motion';
 import { categoryLabel } from '../../core/categories';
 import { classicScores } from '../../logging/repo';
 import { computeWeakness } from '../../analytics/weakness';
@@ -79,11 +81,13 @@ export function EndScreen({ result, aborted, drill, onRestart, onReady, onDrill 
     setDrillSummary(summarizeDrill(attempts, cur.before, after));
   }, [drill, attempts]);
 
+  const newBest = classic && !aborted && typeof prior === 'number' && session.score > prior;
   const played = attempts.reduce((t, a) => t + a.elapsedMs, 0) / 1000;
   return (
     <section className="result" aria-label="Result">
       <h1 className="result-score" aria-label={`Score ${session.score}`}>
-        {session.score}
+        <RollingScore value={session.score} />
+        {newBest && <span className="best-line" aria-hidden="true" />}
       </h1>
       <p className="lead result-change" role="status">
         {aborted ? (
@@ -129,19 +133,42 @@ export function EndScreen({ result, aborted, drill, onRestart, onReady, onDrill 
         )}
         <div className="result-actions">
           {drillThese && (
-            <button className="btn btn-main" onClick={drillThese}>
-              Drill these <kbd>Enter</kbd>
-            </button>
+            <Button variant="primary" shortcut="Enter" onClick={drillThese}>
+              Drill these
+            </Button>
           )}
-          <button className={`btn ${drillThese ? '' : 'btn-main'}`} onClick={onRestart}>
-            Play again <kbd>R</kbd>
-          </button>
-          <button className="link" onClick={onReady}>
-            Back to start
-          </button>
+          <Button variant={drillThese ? 'secondary' : 'primary'} shortcut="R" onClick={onRestart}>
+            Play again
+          </Button>
+          <Button onClick={onReady}>Back to start</Button>
         </div>
       </div>
     </section>
+  );
+}
+
+/** The digits roll up to the score, then become plain text. Keys work from the first frame. */
+function RollingScore({ value }: { value: number }) {
+  const [rolling, setRolling] = useState(() => !calm());
+  const digits = String(value).split('');
+  useEffect(() => {
+    if (!rolling) return;
+    const t = window.setTimeout(() => setRolling(false), 520);
+    return () => window.clearTimeout(t);
+  }, [rolling]);
+  if (!rolling) return <>{value}</>;
+  return (
+    <span className="roll" aria-hidden="true">
+      {digits.map((d, i) => (
+        <span key={i} className="roll-col">
+          <span className="roll-strip" style={{ '--d': d, '--i': digits.length - 1 - i } as CSSProperties}>
+            {'0123456789'.split('').map((n) => (
+              <span key={n}>{n}</span>
+            ))}
+          </span>
+        </span>
+      ))}
+    </span>
   );
 }
 

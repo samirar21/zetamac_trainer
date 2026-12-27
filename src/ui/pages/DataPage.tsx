@@ -7,6 +7,7 @@ import { getSyncStatus, onSyncStatus, requestSync, syncConfigured, type SyncStat
 import { authErrorFrom } from '../../sync/authReturn';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { RouteLink } from '../components/RouteLink';
+import { Button, ReportingButton } from '../kit/Button';
 import { Section, plural } from '../kit/kit';
 
 type Counts = Awaited<ReturnType<typeof counts>>;
@@ -46,8 +47,9 @@ export default function DataPage() {
     setExportError('');
     try {
       download(name, await make(), type);
-    } catch {
+    } catch (e) {
       setExportError('That file couldn’t be made. Reload the page and try again.');
+      throw e; // the button says so too
     }
   };
   const exports: [string, string, string, () => Promise<void>][] = [
@@ -83,12 +85,10 @@ export default function DataPage() {
           {exports.map(([name, what, action, run]) => (
             <li key={name}>
               <div>
-                <b>{name}</b>
+                <b id={`exp-${name.split(' ')[0]}`}>{name}</b>
                 <span className="quiet">{what}</span>
               </div>
-              <button className="btn" disabled={empty || blocked} onClick={() => void run()} aria-label={`${action}, ${name.toLowerCase()}`}>
-                {action}
-              </button>
+              <ReportingButton label={action} done="Downloaded" failed="Download failed" disabled={empty || blocked} run={run} aria-describedby={`exp-${name.split(' ')[0]}`} />
             </li>
           ))}
         </ul>
@@ -113,9 +113,9 @@ export default function DataPage() {
       </Section>
 
       <Section id="clear" title="Clear history" note={signedIn ? 'Removes rounds from this browser. Synced rounds stay online and download again at the next sync.' : 'Deletes every round in this browser for good. Download a backup first if you might want them.'}>
-        <button className="btn" disabled={empty || blocked} onClick={() => setAsking(true)}>
+        <Button variant="danger" disabled={empty || blocked} onClick={() => setAsking(true)}>
           Clear history
-        </button>
+        </Button>
         <p className={`status ${cleared?.ok === false ? 'is-error' : ''}`} role="status">
           {cleared?.text}
         </p>
@@ -124,6 +124,7 @@ export default function DataPage() {
             title="Clear your history?"
             cancel="Keep it"
             confirm="Clear history"
+            danger
             onClose={() => setAsking(false)}
             onConfirm={() => {
               clearLocalData()
@@ -167,9 +168,7 @@ function Importer({ onDone }: { onDone: (m: Message) => void }) {
         void run(e.dataTransfer.files[0]);
       }}
     >
-      <button className="btn" onClick={() => file.current?.click()}>
-        Choose a backup file
-      </button>
+      <Button onClick={() => file.current?.click()}>Choose a backup file</Button>
       <p className="drop-hint quiet">or drop one here</p>
       <input
         ref={file}
@@ -200,11 +199,10 @@ function SignedIn({ status, lastSync }: { status: SyncStatus; lastSync: number |
         {status.state === 'syncing' ? 'Syncing now.' : status.state === 'error' ? `Sync is paused: ${status.message}` : lastSync ? `Last synced ${when(lastSync)}.` : 'Not synced yet.'}
       </p>
       <div className="actions">
-        <button className="btn" disabled={status.state === 'syncing'} onClick={() => requestSync('manual')}>
+        <Button disabled={status.state === 'syncing'} onClick={() => requestSync('manual')}>
           {status.state === 'syncing' ? 'Syncing…' : 'Sync now'}
-        </button>
-        <button
-          className="link"
+        </Button>
+        <Button
           disabled={leaving}
           onClick={async () => {
             setLeaving(true);
@@ -214,7 +212,7 @@ function SignedIn({ status, lastSync }: { status: SyncStatus; lastSync: number |
           }}
         >
           {leaving ? 'Checking for unsaved rounds…' : 'Sign out'}
-        </button>
+        </Button>
       </div>
       {pending !== null && (
         <ConfirmDialog title="Sign out?" cancel="Stay signed in" confirm="Sign out" onClose={() => setPending(null)} onConfirm={() => void import('../../sync/sync').then((m) => m.signOut())}>
@@ -257,12 +255,11 @@ function SignIn() {
           Email
           <input name="email" className="field" type="email" required autoComplete="email" spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
-        <button className="btn btn-primary" type="submit" disabled={busy !== null}>
+        <Button variant="primary" type="submit" disabled={busy !== null}>
           {busy === 'email' ? 'Sending…' : 'Email me a sign-in link'}
-        </button>
+        </Button>
       </form>
-      <button
-        className="btn"
+      <Button
         disabled={busy !== null}
         onClick={async () => {
           setErr(null);
@@ -278,7 +275,7 @@ function SignIn() {
         }}
       >
         {busy === 'google' ? 'Opening Google…' : 'Continue with Google'}
-      </button>
+      </Button>
       <p className={`status ${err ? 'is-error' : ''}`} role="status">
         {err ?? (sent ? `Sent. Open the link in the email to ${sent} on any device.` : 'Rounds you played before signing in are added to your account.')}
       </p>

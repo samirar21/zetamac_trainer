@@ -18,9 +18,9 @@ Light only. Every neutral is the same blue-grey hue. Tokens live in `src/ui/styl
 | `--ink-2` | `#435868` | Second ink | secondary text, field borders | 5.9:1 |
 | `--ink` | `#13293A` | Ink | text, headings, secondary buttons, focus ring | 11.9:1 |
 | `--accent` | `#BE2A1B` | Signal red | see below | 4.7:1 |
-| `--accent-deep` | `#98200F` | | hover and press of the main button | |
+| `--accent-deep` | `#98200F` | | hover of the main button; anything that deletes | 6.6:1 |
 
-**Red marks two things only: the main action on the screen, and the player's own data** (their score, best, times, average line). Not links, icons, borders, errors or decoration. Errors are bold ink with words that say what to do.
+**Red marks two things only: the main action on the screen, and the player's own data** (their score, best, times, average line). Also, by the owner's rule: the hover fill of buttons, the hover colour of links, and the underline of the selected tab. Not icons, borders, errors or decoration at rest. Errors are bold ink with words that say what to do.
 
 Text is always at least 4.5:1. `heatScale.test.ts` checks the tokens.
 
@@ -74,8 +74,16 @@ In order: score, change from best, the three slowest problems, **Drill these**, 
 - Computed from stored attempts (`src/analytics/timesTable.ts`). It never writes anything.
 
 ## Components
-- **Main button:** red, one per view. **Button:** 1.5px ink outline. **Link:** underlined ink. Labels say what happens and stay on one line.
-- **Pick (one of many):** plain words, the chosen one bold and underlined. Used for modes, drill options and heatmap tabs. No pill or box.
+- **Buttons:** always `kit/Button.tsx`. Labels say what happens and stay on one line.
+  - `primary`: solid red, one per view. Hover goes to `--accent-deep`.
+  - `secondary`: ink outline. Hover fills the whole button red with `--panel` text and icon.
+  - `danger`: deep red outline and text, only for deleting. Hover fills `--accent-deep`.
+  - `choice`: a number that can be on or off, for picking several.
+  - `ReportingButton`: for copy and download. Says "Copied" or "Downloaded" with a check for 2 seconds, or that it failed. All labels share one cell, so the width never changes.
+  - The keypad and the heatmap cells are not buttons in this sense: the keypad belongs to the game, and the cells are data.
+- **Tabs:** always `kit/Tabs.tsx`: main navigation, round types, tables, drill length, practice, input. One soft `--panel` highlight rests behind the selected tab, glides to the tab under the pointer or focus, and glides home. A 2px red underline marks the selection and slides on click. A hidden bold copy of each label keeps widths fixed.
+- **Menus:** always `kit/Menu.tsx`, never a native select. The button is as wide as its longest option.
+- **Links** in text are underlined and turn red on hover.
 - **Tables:** ink rule under the head, hairlines between rows, numbers right-aligned. No stripes.
 - **Score chart:** the player's average is the red line, best is dashed ink, rounds are dots. Labels sit at the line ends; the readout is a line of text below.
 - **Dialog:** only to confirm something that deletes or signs out. The safe answer has focus.
@@ -87,26 +95,43 @@ Every control has hover (pointer devices only), focus (3px ink ring), active and
 - **Error:** what happened, whether saved rounds are safe, and the next step.
 
 ## Motion
-Changed by the owner in December 2026: the homepage may be dramatic. **The game stays still.** Nothing in `.game` moves, ever, and no intro may delay the first Enter.
+The owner's rules, December 2026. They win over anything older.
 
-**Homepage scenes** (`src/ui/motion.ts`, `Words.tsx`). Each one shows what the product does; none is decoration. A scene plays once per visit, when it is reached.
+**Nothing animates during a round**, and no intro may delay the first Enter or R.
+
+One easing: `--ease`, `cubic-bezier(0.23, 1, 0.32, 1)`. Durations are tokens, with twins in `src/ui/motion.ts` for the parts JavaScript drives:
+
+| Token | ms | Use |
+|---|---|---|
+| `--d-press` | 100 | button press, scale 0.97 |
+| `--d-menu-out` | 100 | menus closing |
+| `--d-panel` | 140 | settings panels fading in |
+| `--d-color` | 150 | colour on buttons, tabs and links |
+| `--d-fade` | 150 | numbers and lists crossfading |
+| `--d-menu` | 160 | menus opening, scale 0.97 to 1 and fade |
+| `--d-tab` | 180 | tab highlight and underline |
+| `--d-data` | 300 | charts, bars, heatmap tints and rows moving to new values |
+
+- Animate `transform` and `opacity`, plus colour on buttons, tabs, links and heatmap cells. The score chart is redrawn frame by frame between data sets. Never `transition: all`.
+- Hover effects only under `(hover: hover) and (pointer: fine)`. Touch gets the press. Keyboard focus shows the same change as hover, plus the ring.
+- Reduced motion keeps colour changes and fades and drops all movement. The hook is fully lit and doesn't pin.
+- No glow, bounce, shine sweep, lift, gradient borders, blur, parallax or loops.
+
+**The hook** is the only text tied to the scroll. It pins for one extra screen; words go from 20% to full opacity one after another with a slight overlap, backwards too, and all are lit before it unpins. Native scrolling, fixed line breaks.
+
+**Scenes** play once per visit, when reached (`useScene`). Each shows what the product does; if a section has nothing to show, it gets no scene.
 
 | Where | What happens |
 |---|---|
-| Pitch and section headings | words rise from behind their own baseline, 900ms, 55ms apart |
-| The hook | pins to the screen while its words ink in, tied to the scroll position in both directions |
+| Pitch, "What a score means" | words rise from behind their baseline |
 | Timed answer | the clock runs to 3.4s and the digits land |
-| Example times table | cells print from the top left corner |
+| Example times table, and the player's own on Progress | cells print from the top left corner |
 | Drill row | problems flap over like a departure board |
-| What a score means | the line draws, then the marker runs from my first score to the player's best, counting. Across on wide screens, down on phones |
-| About text | words ink in as they are read, always complete by the end of the page |
+| Score scale | the line draws, then the marker runs from my first score to the player's best, counting |
+| Score chart on Progress | the lines draw from the left |
+| Result | digits roll up to the score in under half a second; a new best also gets a red line swept under it |
 
-**Controls:** settings panels fade in and drop 4px, 140ms. Buttons move 1px when pressed, 80ms.
-
-- `transform` and `opacity` only. One easing, `--ease`: fast start, long landing. No bounce, blur, parallax or loops.
-- Not a plain fade-up on everything. If a new section has nothing to show, it gets no scene.
-- With reduced motion, everything appears finished and the hook doesn't pin.
-- Text is always in the page and readable by screen readers, whatever the scene is doing.
+**Data changes** (Progress filters). The control shows the new choice at once. The page then follows in the background, straight to the latest choice (`useDeferredValue`). What stays slides, what is new fades in, what left fades out where it stood (`useFlow`). The page never empties, jumps or loses the scroll position (`holdHeight`).
 
 ## Copy
 - Plain, specific, sentence case. "Start round", not "Get started".

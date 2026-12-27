@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { CLASSIC_SETTINGS, cloneSettings, sanitizeSettings } from '../../core/settings';
 import { generateProblem } from '../../core/generator';
 import { defaultRng } from '../../core/rng';
@@ -96,7 +96,8 @@ export function PlayPage({ prefs, setPrefs, onRunningChange, onRunSaved }: Props
   );
   const drillNow = useCallback((focus: FocusSpec) => startDrill(focus, SHORT_DRILL_SEC), [startDrill]);
 
-  useEffect(() => onRunningChange(running), [running, onRunningChange]);
+  // Before paint, so the navigation comes and goes in the same frame as the round.
+  useLayoutEffect(() => onRunningChange(running), [running, onRunningChange]);
 
   // Hand-off from the Progress page.
   useEffect(() => {

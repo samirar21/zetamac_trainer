@@ -3,6 +3,7 @@ import { FACTORS, RANGES, type TimesCell, type TimesTable as Table } from '../..
 import { drillFor } from '../../drill/around';
 import type { FocusSpec } from '../../drill/focus';
 import { heatStep, printed } from './heatScale';
+import { Swap } from '../kit/Swap';
 
 interface Props {
   table: Table;
@@ -86,8 +87,8 @@ export function TimesTable({ table, op, limits, onDrill, label, rows = FACTORS, 
         onPointerEnter={() => setRead(say(it))}
         onPointerLeave={() => setRead(null)}
       >
-        <span>{it.short}</span>
-        {it.cell.n ? printed(it.cell.avgMs) : '\u2013'}
+        <span className="tt-short">{it.short}</span>
+        <Swap id={it.cell.n ? printed(it.cell.avgMs) : '\u2013'}>{it.cell.n ? printed(it.cell.avgMs) : '\u2013'}</Swap>
       </button>
     </td>
   );
@@ -120,8 +121,10 @@ export function TimesTable({ table, op, limits, onDrill, label, rows = FACTORS, 
             <tr key={r}>
               <th scope="row" className="tt-row">
                 <span className="tt-row-short">
-                  {op === 'div' && '÷'}
-                  {r}
+                  <Swap id={op}>
+                    {op === 'div' && '÷'}
+                    {r}
+                  </Swap>
                 </span>
                 <span className="tt-row-long">{op === 'mul' ? `${r} times table` : `Dividing by ${r}`}</span>
               </th>
@@ -148,11 +151,11 @@ export function TimesTable({ table, op, limits, onDrill, label, rows = FACTORS, 
 export function TimesKey({ limits }: { limits: readonly number[] }) {
   return (
     <p className="tt-key">
-      Under {limits[0].toFixed(1)}s
+      Under <Swap id={limits[0]}>{limits[0].toFixed(1)}s</Swap>
       {[1, 2, 3, 4, 5].map((k) => (
         <i key={k} className={`k${k}`} />
       ))}
-      {limits[3].toFixed(1)}s or more
+      <Swap id={limits[3]}>{limits[3].toFixed(1)}s</Swap> or more
     </p>
   );
 }

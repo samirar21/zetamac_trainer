@@ -1,3 +1,4 @@
+import { Button } from '../kit/Button';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { GameEngine, type ProblemSource } from '../../core/engine';
 import { problemText } from '../../core/generator';
@@ -272,9 +273,9 @@ export function GameScreen({ config, device, phoneKeyboard, onFinish, onAbort, o
           }
         />
         {native && (
-          <button type="button" className="link stop-native" onClick={() => handlers.current?.stop()}>
+          <Button className="stop-native" onClick={() => handlers.current?.stop()}>
             Stop
-          </button>
+          </Button>
         )}
       </div>
       {keypad && <NumPad onDigit={(d) => handlers.current?.digit(d)} onBack={() => handlers.current?.back()} onStop={() => handlers.current?.stop()} />}

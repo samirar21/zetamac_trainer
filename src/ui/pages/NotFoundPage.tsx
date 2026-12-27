@@ -1,13 +1,13 @@
-import { RouteLink } from '../components/RouteLink';
+import { ButtonLink } from '../kit/Button';
 
 export function NotFoundPage() {
   return (
     <div className="message">
       <h1 className="h1">There’s no page at this address</h1>
       <p className="lead">The link may be old or mistyped.</p>
-      <RouteLink to="play" className="btn btn-main">
+      <ButtonLink to="play" variant="primary">
         Go to the game
-      </RouteLink>
+      </ButtonLink>
     </div>
   );
 }

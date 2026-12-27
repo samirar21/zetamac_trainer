@@ -1,5 +1,9 @@
+import { Button } from '../kit/Button';
+import { Menu } from '../kit/Menu';
 import { CLASSIC_SETTINGS, cloneSettings, DURATION_PRESETS } from '../../core/settings';
 import type { GameSettings, Op, Range } from '../../core/types';
+
+const LENGTHS = [...DURATION_PRESETS.map((d) => [String(d), `${d} seconds`] as const), ['custom', 'Other'] as const];
 
 interface Props {
   value: GameSettings;
@@ -55,23 +59,14 @@ export function SettingsPanel({ value, onChange }: Props) {
       <div className="form-row">
         <span>Length</span>
         <div className="form-ctl">
-          <select className="select" aria-label="Length" value={preset} onChange={(e) => set({ durationSec: e.target.value === 'custom' ? 90 : +e.target.value })}>
-            {DURATION_PRESETS.map((d) => (
-              <option key={d} value={d}>
-                {d} seconds
-              </option>
-            ))}
-            <option value="custom">Other</option>
-          </select>
+          <Menu label="Length" hideLabel value={preset} options={LENGTHS} onChange={(v) => set({ durationSec: v === 'custom' ? 90 : +v })} />
           {preset === 'custom' && (
             <span className="range">
               <input className="field field-num" type="number" autoComplete="off" inputMode="numeric" aria-label="Seconds" value={value.durationSec} onChange={(e) => set({ durationSec: +e.target.value })} />
               <span className="quiet">seconds</span>
             </span>
           )}
-          <button type="button" className="link" onClick={() => onChange(cloneSettings(CLASSIC_SETTINGS))}>
-            Reset to Classic
-          </button>
+          <Button onClick={() => onChange(cloneSettings(CLASSIC_SETTINGS))}>Reset to Classic</Button>
         </div>
       </div>
     </div>

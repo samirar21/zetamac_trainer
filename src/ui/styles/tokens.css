@@ -9,7 +9,7 @@
   --ink-2: #435868;
   --ink: #13293A;
   --accent: #BE2A1B;       /* the main action, and the player's own data */
-  --accent-deep: #98200F;  /* the main action, hovered or pressed */
+  --accent-deep: #98200F;  /* the main action hovered; anything that deletes */
 
   /* times-table tints of the accent, fast to slow */
   --heat-1: #EDF3F5;
@@ -44,8 +44,16 @@
   --r-control: 4px;
   --r-panel: 12px;
 
-  /* motion: homepage scenes only, plus the settings fade */
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  /* motion. Twins in motion.ts for the parts JavaScript drives. */
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --d-press: 100ms;       /* button press */
+  --d-menu-out: 100ms;    /* menus close faster than they open */
+  --d-panel: 140ms;       /* settings panels */
+  --d-color: 150ms;       /* colour on buttons and tabs */
+  --d-fade: 150ms;        /* numbers and lists crossfade */
+  --d-menu: 160ms;        /* menus open */
+  --d-tab: 180ms;         /* tab highlight and underline */
+  --d-data: 300ms;        /* charts and rows move to new values */
   --t-hook: min(8.4vw, 12svh, 116px);
 
   --tap: 44px;

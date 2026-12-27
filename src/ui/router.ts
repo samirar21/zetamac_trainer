@@ -37,3 +37,15 @@ export function useRoute(): Route {
 export function hrefOf(r: Route): string {
   return PATHS[r];
 }
+
+/** Page code that isn't in the first download. Fetched when idle, or as soon as someone looks like opening it. */
+export const PAGES = {
+  dashboard: () => import('./pages/DashboardPage'),
+  data: () => import('./pages/DataPage'),
+  legal: () => import('./pages/LegalPage'),
+};
+export function preload(r: Route): void {
+  if (document.documentElement.classList.contains('is-playing')) return;
+  const load = r === 'dashboard' ? PAGES.dashboard : r === 'data' ? PAGES.data : r === 'privacy' || r === 'terms' ? PAGES.legal : null;
+  void load?.().catch(() => undefined); // offline: the click reports it
+}

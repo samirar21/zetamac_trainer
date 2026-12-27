@@ -1,16 +1,19 @@
+import { Button } from '../kit/Button';
 import { useEffect, useRef, type ReactNode } from 'react';
 
 interface Props {
   title: string;
   children: ReactNode;
   confirm: string;
+  /** The action deletes something. */
+  danger?: boolean;
   cancel: string;
   onConfirm: () => void;
   onClose: () => void;
 }
 
 /** Asks before anything is deleted. The safe answer has focus, and Esc means no. */
-export function ConfirmDialog({ title, children, confirm, cancel, onConfirm, onClose }: Props) {
+export function ConfirmDialog({ title, children, confirm, danger, cancel, onConfirm, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const safe = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -25,18 +28,18 @@ export function ConfirmDialog({ title, children, confirm, cancel, onConfirm, onC
       </h2>
       <p>{children}</p>
       <div className="dialog-actions">
-        <button ref={safe} className="btn" onClick={() => ref.current?.close()}>
+        <Button ref={safe} onClick={() => ref.current?.close()}>
           {cancel}
-        </button>
-        <button
-          className="btn btn-main"
+        </Button>
+        <Button
+          variant={danger ? 'danger' : 'primary'}
           onClick={() => {
             onConfirm();
             ref.current?.close();
           }}
         >
           {confirm}
-        </button>
+        </Button>
       </div>
     </dialog>
   );

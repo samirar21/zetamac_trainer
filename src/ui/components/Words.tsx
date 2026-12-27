@@ -1,9 +1,9 @@
-import { Fragment, useRef, type CSSProperties, type ReactNode } from 'react';
-import { useInk, useScene } from '../motion';
+import { Fragment, type CSSProperties, type ReactNode } from 'react';
+import { useScene } from '../motion';
 
-/** Splits text into words without changing a character of it. A multiplication such as 56 × 12 stays together. */
+/** Splits text into words without changing a character of it. */
 function split(text: string): string[] {
-  return text.match(/\d+ × \d+\S*|\S+/g) ?? [];
+  return text.match(/\S+/g) ?? [];
 }
 
 /** Words that useInk can light one by one. */
@@ -11,22 +11,9 @@ export function Words({ text }: { text: string }) {
   return split(text).map((w, i) => (
     <Fragment key={i}>
       {i > 0 && ' '}
-      <span data-w className={w.includes(' ') ? 'nowrap' : undefined}>
-        {w}
-      </span>
+      <span data-w>{w}</span>
     </Fragment>
   ));
-}
-
-/** A paragraph that inks in as it is read. */
-export function InkText({ text }: { text: string }) {
-  const ref = useRef<HTMLParagraphElement>(null);
-  useInk(ref, false);
-  return (
-    <p ref={ref}>
-      <Words text={text} />
-    </p>
-  );
 }
 
 /** Large text whose words rise into place from behind their own baseline, once. */

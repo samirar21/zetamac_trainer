@@ -1,3 +1,5 @@
+import { Button } from '../kit/Button';
+import { Tabs } from '../kit/Tabs';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CLASSIC_SETTINGS, sanitizeSettings } from '../../core/settings';
 import { OPS, OP_SYMBOL, type DeviceType, type Op } from '../../core/types';
@@ -13,12 +15,13 @@ import type { Prefs } from '../prefs';
 import type { Standing } from '../standing';
 
 export type Tab = 'classic' | 'custom' | 'drill' | 'focus';
-const TABS: [Tab, string][] = [
-  ['classic', 'Classic'],
-  ['custom', 'Custom'],
-  ['drill', 'Drill'],
-  ['focus', 'Focus'],
-];
+const TABS = [
+  { id: 'classic', label: 'Classic' },
+  { id: 'custom', label: 'Custom' },
+  { id: 'drill', label: 'Drill' },
+  { id: 'focus', label: 'Focus' },
+  { id: 'input', label: 'Input' },
+] as const;
 
 interface Props {
   tab: Tab;
@@ -36,7 +39,6 @@ interface Props {
 export function Ready({ tab, setTab, prefs, setPrefs, device, standing, first, onStart }: Props) {
   const [focus, setFocus] = useState<FocusSpec | null>(null);
   const [input, setInput] = useState(false);
-  const startBtn = useRef<HTMLButtonElement>(null);
   const custom = useMemo(() => sanitizeSettings(prefs.custom), [prefs.custom]);
   const pool = useMemo(() => (focus ? focusPool(focus) : []), [focus]);
   const blocked = tab === 'focus' && pool.length === 0;
@@ -76,27 +78,19 @@ export function Ready({ tab, setTab, prefs, setPrefs, device, standing, first, o
           }
         />
         <div className="ready-go">
-          <button ref={startBtn} id="start-round" className="btn btn-main" onClick={go} disabled={blocked}>
-            Start round <kbd>Enter</kbd>
-          </button>
+          <Button id="start-round" variant="primary" shortcut="Enter" onClick={go} disabled={blocked}>
+            Start round
+          </Button>
         </div>
-        <div className="pick ready-modes" role="group" aria-label="Round type">
-          {TABS.map(([t, l]) => (
-            <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)}>
-              {l}
-            </button>
-          ))}
-          <button type="button" className="is-apart" aria-expanded={input} onClick={() => setInput((o) => !o)}>
-            Input
-          </button>
-        </div>
+        <Tabs className="ready-modes" label="Round type" items={TABS} value={input ? 'input' : tab} onSelect={(t) => (t === 'input' ? setInput(true) : (setInput(false), setTab(t)))} />
         {input && (
-          <div className="ready-panel">
+          <div className="ready-panel" key="input">
             <InputChoice prefs={prefs} setPrefs={setPrefs} />
           </div>
         )}
+        {/* Kept while Input is open: it holds what the round will ask. */}
         {tab !== 'classic' && (
-          <div className="ready-panel" key={tab}>
+          <div className="ready-panel" key={tab} hidden={input}>
             {tab === 'custom' ? (
               <SettingsPanel value={prefs.custom} onChange={(c) => setPrefs({ ...prefs, custom: c })} />
             ) : (

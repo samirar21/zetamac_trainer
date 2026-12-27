@@ -1,7 +1,9 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { PlayPage } from './pages/PlayPage';
 import { NotFoundPage } from './pages/NotFoundPage';
-import { useRoute, type Route } from './router';
+import { PAGES, hrefOf, navigate, preload, useRoute, type Route } from './router';
+import { Button } from './kit/Button';
+import { Tabs } from './kit/Tabs';
 import { loadPrefs, savePrefs, type Prefs } from './prefs';
 import { AccountLink } from './components/AccountLink';
 import { RouteLink } from './components/RouteLink';
@@ -10,9 +12,11 @@ import { requestSync } from '../sync/scheduler';
 import { applyUpdate, onUpdateAvailable, updateAvailable } from '../pwa';
 
 // Heavy pages are split out so the play screen loads (and runs) with the smallest possible bundle.
-const DashboardPage = lazy(() => import('./pages/DashboardPage'));
-const DataPage = lazy(() => import('./pages/DataPage'));
-const LegalPage = lazy(() => import('./pages/LegalPage'));
+const DashboardPage = lazy(PAGES.dashboard);
+const DataPage = lazy(PAGES.data);
+const LegalPage = lazy(PAGES.legal);
+
+const NAV = (['play', 'dashboard', 'data'] as const).map((id) => ({ id, label: { play: 'Play', dashboard: 'Progress', data: 'Data' }[id], href: hrefOf(id) }));
 
 export function App() {
   const route = useRoute();
@@ -39,8 +43,8 @@ export function App() {
   useEffect(() => {
     const warm = () => {
       if (document.documentElement.classList.contains('is-playing')) return;
-      void import('./pages/DashboardPage');
-      void import('./pages/DataPage');
+      preload('dashboard');
+      preload('data');
     };
     const hasIdle = 'requestIdleCallback' in window;
     const id = hasIdle ? window.requestIdleCallback(warm, { timeout: 3000 }) : window.setTimeout(warm, 1500);
@@ -71,22 +75,20 @@ export function App() {
           <a className="skip" href="#main">
             Skip to content
           </a>
-          <nav className="nav" aria-label="Main">
+          <header className="nav">
             <RouteLink to="play" className="wordmark">
               <span translate="no">
                 Zetamac<span className="wordmark-end"> trainer</span>
               </span>
             </RouteLink>
             {hasUpdate && (
-              <button className="link" onClick={applyUpdate}>
+              <Button size="row" onClick={applyUpdate}>
                 Update app
-              </button>
+              </Button>
             )}
-            <NavLink r="play" cur={route}>Play</NavLink>
-            <NavLink r="dashboard" cur={route}>Progress</NavLink>
-            <NavLink r="data" cur={route}>Data</NavLink>
+            <Tabs kind="nav" label="Pages" items={NAV} value={NAV.some((n) => n.id === route) ? (route as (typeof NAV)[number]['id']) : null} onSelect={navigate} onIntent={preload} />
             <AccountLink />
-          </nav>
+          </header>
         </>
       )}
       <main className="main" id="main" tabIndex={-1}>
@@ -118,11 +120,3 @@ const TITLES: Record<Route, string> = {
   terms: 'Terms | Zetamac trainer',
   missing: 'Page not found | Zetamac trainer',
 };
-
-function NavLink({ r, cur, children }: { r: Route; cur: Route; children: string }) {
-  return (
-    <RouteLink to={r} current={r === cur}>
-      {children}
-    </RouteLink>
-  );
-}

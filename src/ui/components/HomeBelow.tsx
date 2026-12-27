@@ -1,3 +1,4 @@
+import { Button } from '../kit/Button';
 import { useMemo, useRef, type CSSProperties } from 'react';
 import type { TimesCell, TimesTable as Table } from '../../analytics/timesTable';
 import { FACTORS, RANGES } from '../../analytics/timesTable';
@@ -6,7 +7,7 @@ import type { FocusSpec } from '../../drill/focus';
 import { heatLimits } from '../charts/heatScale';
 import { TimesTable } from '../charts/TimesTable';
 import { ScoreScale } from './ScoreScale';
-import { InkText, Rise, Scene, Words } from './Words';
+import { Rise, Scene, Words } from './Words';
 import { useInk, useTween } from '../motion';
 
 /** Example times for the 6, 7 and 8 rows. Labelled as an example on the page. */
@@ -76,15 +77,15 @@ export function HomeBelow({ best, onDrill, onPlay }: { best: number | null; onDr
 
       <section className="story" aria-labelledby="about-h">
         <h2 id="about-h" className="h2">
-          <Rise id="about" text="About" />
+          About
         </h2>
         {/* The owner's words. Do not edit. */}
-        <InkText text="I kept seeing quant finance and computer research demons flex their 120+ Zetamac scores, and I had no idea what a Zetamac score even was." />
-        <InkText text="So I opened it, scored a 23 on my first go, and had to pull out a calculator for 56 × 12. Turns out there are genuinely levels to this." />
-        <InkText text="Now I do 15 minutes as a brain warmup before I start homework, play the Krillion, or check my inbox. I built this version to find the problems I'm slow on and drill them until I'm not." />
-        <button className="btn btn-main" onClick={onPlay}>
+        <p>I kept seeing quant finance and computer research demons flex their 120+ Zetamac scores, and I had no idea what a Zetamac score even was.</p>
+        <p>So I opened it, scored a 23 on my first go, and had to pull out a calculator for <span className="nowrap">56 × 12</span>. Turns out there are genuinely levels to this.</p>
+        <p>Now I do 15 minutes as a brain warmup before I start homework, play the Krillion, or check my inbox. I built this version to find the problems I'm slow on and drill them until I'm not.</p>
+        <Button variant="primary" onClick={onPlay}>
           Play
-        </button>
+        </Button>
       </section>
     </div>
   );
@@ -93,7 +94,7 @@ export function HomeBelow({ best, onDrill, onPlay }: { best: number | null; onDr
 /** The hook holds the screen while its words ink in with the scroll. */
 function Hook() {
   const ref = useRef<HTMLElement>(null);
-  useInk(ref, true);
+  useInk(ref);
   return (
     <section ref={ref} className="hook" aria-labelledby="hook-h">
       <div className="hook-pin">

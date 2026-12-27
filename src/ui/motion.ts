@@ -1,9 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
 /** Homepage motion. Rules: DESIGN.md → Motion. With reduced motion, everything here shows its final state at once. */
-const calm = () => typeof matchMedia !== 'function' || matchMedia('(prefers-reduced-motion: reduce)').matches || typeof IntersectionObserver !== 'function';
+export const calm = () => typeof matchMedia !== 'function' || matchMedia('(prefers-reduced-motion: reduce)').matches || typeof IntersectionObserver !== 'function';
 
-/** Fast start, long soft landing. The CSS twin is --ease. */
+/** Twins of the tokens in tokens.css. */
+export const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
+export const D = { fade: 150, tab: 180, data: 300 } as const;
+/** The same curve for values stepped by hand. */
 export const ease = (t: number) => 1 - (1 - t) ** 4;
 
 const played = new Set<string>();
@@ -55,13 +58,13 @@ export function useTween(on: boolean, ms: number, delay: number, draw: (t: numbe
   }, [on, ms, delay]);
 }
 
-const FAINT = 0.13;
+const FAINT = 0.2;
 
 /**
- * Inks the words of `ref` ([data-w]) from faint to full as the reader scrolls. Tied to the scroll position,
- * so it runs backwards too. `pinned`: progress follows a section taller than the screen.
+ * Lights the words of `ref` ([data-w]) from faint to full as the reader scrolls through a pinned section.
+ * Tied to the scroll position, so it runs backwards too. Every word is lit before the section unpins.
  */
-export function useInk(ref: RefObject<HTMLElement | null>, pinned: boolean) {
+export function useInk(ref: RefObject<HTMLElement | null>) {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || calm()) return;
@@ -72,17 +75,10 @@ export function useInk(ref: RefObject<HTMLElement | null>, pinned: boolean) {
       raf = 0;
       const vh = window.innerHeight;
       const r = el.getBoundingClientRect();
-      let from: number;
-      let to: number;
-      if (pinned && r.height > vh * 1.2) {
-        from = vh * 0.7;
-        to = -(r.height - vh) * 0.8;
-      } else {
-        from = vh * 0.9;
-        // Finish at a comfortable reading height, or at the end of the page if that comes first.
-        const atEnd = r.top - (document.documentElement.scrollHeight - vh - window.scrollY);
-        to = Math.max(vh * 0.6 - r.height, atEnd + 24);
-      }
+      // From just before it pins to 85% of the pinned stretch. Too short a screen to pin: light it on the way in.
+      const run = r.height - vh;
+      const from = vh * 0.45;
+      const to = run > vh * 0.2 ? -run * 0.85 : 0;
       const p = Math.min(1, Math.max(0, (from - r.top) / Math.max(1, from - to)));
       const spread = 5;
       const head = p * (words.length + spread);
@@ -102,7 +98,7 @@ export function useInk(ref: RefObject<HTMLElement | null>, pinned: boolean) {
       window.removeEventListener('resize', ask);
       words.forEach((w) => (w.style.opacity = ''));
     };
-  }, [ref, pinned]);
+  }, [ref]);
 }
 
 export const smooth = (): ScrollBehavior => (calm() ? 'auto' : 'smooth');
