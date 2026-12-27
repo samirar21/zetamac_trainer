@@ -1,7 +1,19 @@
 /* Below the game. Every section starts on the same left edge. */
-/* Full-width bands, alternating with the game above and the footer below. */
+/* Full-width bands, alternating with the game above and the footer below. The lighter ones rise out of the dark and
+   sink back into it, with no edge. The stops follow an S-curve: a straight ramp shows a crease where it starts and ends. */
 .about > section { padding: var(--s8) var(--gutter); }
-.about > section:nth-child(odd) { background: var(--panel); box-shadow: inset 0 1px var(--line), inset 0 -1px var(--line); }
+.about > section:nth-child(odd) {
+  --fade: clamp(140px, 26svh, 260px);
+  --mix-1: color-mix(in srgb, var(--panel) 16%, var(--bg));
+  --mix-2: color-mix(in srgb, var(--panel) 50%, var(--bg));
+  --mix-3: color-mix(in srgb, var(--panel) 84%, var(--bg));
+  background: linear-gradient(
+    var(--bg),
+    var(--mix-1) calc(var(--fade) * 0.25), var(--mix-2) calc(var(--fade) * 0.5), var(--mix-3) calc(var(--fade) * 0.75), var(--panel) var(--fade),
+    var(--panel) calc(100% - var(--fade)), var(--mix-3) calc(100% - var(--fade) * 0.75), var(--mix-2) calc(100% - var(--fade) * 0.5), var(--mix-1) calc(100% - var(--fade) * 0.25),
+    var(--bg)
+  );
+}
 /* The hook holds the screen for a while; its words ink in with the scroll (motion.ts). */
 .about > .hook { padding-block: 0; }
 .hook-pin { display: flex; align-items: center; min-height: 100svh; }
