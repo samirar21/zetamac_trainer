@@ -26,7 +26,7 @@ Dark only (`color-scheme: dark`). Tokens live in `src/ui/styles/tokens.css`; nev
 
 **Orange means "act here" or "this is you"**: the main action, buttons and links under the pointer, the selected tab's underline, and the player's own score, best and average. In the heatmap and the slow lists it marks what to work on. Not icons, borders, errors or decoration. Errors are bold `--text` with words that say what to do. Clearing history is `--danger`, never orange.
 
-Text is at least 4.5:1 and control borders at least 3:1 on every surface; `heatScale.test.ts` checks the tokens. No glows. The only gradient is the soft change between the homepage's bands; never on buttons, text, panels or data.
+Text is at least 4.5:1 and control borders at least 3:1 on every surface; `heatScale.test.ts` checks the tokens. No glows. The only gradient is the soft change between bands; never on buttons, text, panels or data.
 
 ## Type
 One typeface, **Encode Sans** (variable, self-hosted). It has a width axis, so headings and problems use `font-stretch: 88%` at weight 700 or 500, and text uses normal width at 400. Tabular figures everywhere.
@@ -53,7 +53,7 @@ One typeface, **Encode Sans** (variable, self-hosted). It has a width axis, so h
 Spacing: `--s1` 4, `--s2` 8, `--s3` 12, `--s4` 20, `--s5` 32, `--s6` 52, `--s7` 84, `--s8` 136 (phone: `--s7` 68, `--s8` 100). Every margin and gap uses one of these. Space between groups is at least two steps larger than space inside them.
 
 - The game sits on the centre axis. Everything else starts on one left edge (`--gutter`), in a 1120px column.
-- Sections are full-width bands, alternating `--bg` and `--panel`. On the homepage the lighter bands fade in and out of the dark over about a quarter of a screen, with no line. On Progress and Data, where bands are short and full of rows, they meet at a 1px `--line`. The first screen, Progress's and Data's page heads are `--bg`. Content inside a band keeps the shared left edge. Privacy and Terms are plain text pages without bands.
+- Sections are full-width bands, alternating `--bg` and `--panel`. The lighter bands fade in and out of the dark, with no line: over about a quarter of a screen on the homepage, and over 150px (at most a third of the band) on Progress and Data. The first screen, Progress's and Data's page heads are `--bg`. Content inside a band keeps the shared left edge. Privacy and Terms are plain text pages without bands.
 - Hairlines separate rows of the same list. A panel (menu, dialog, bordered group) always has a 1px border, because the navy shades are close together. No panel inside a panel.
 - Corners: cells 2px, controls 4px, dialog 12px. Inner is always smaller than outer. No shadows.
 - Works from 320px wide with no sideways scrolling. Touch targets are at least 44 × 44px, except links inside a sentence.

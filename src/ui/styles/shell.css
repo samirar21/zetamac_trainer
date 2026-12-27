@@ -28,3 +28,17 @@
 /* page not found, something failed */
 .message { padding: 17svh var(--gutter) var(--s8); }
 .message .lead { margin: var(--s4) 0 var(--s5); max-width: var(--measure); }
+
+/* The lighter bands of the homepage, Progress and Data rise out of the dark and sink back into it, with no edge.
+   Each place sets --fade, its length. The stops follow an S-curve: a straight ramp shows a crease at both ends. */
+.about > section:nth-child(odd), .bands > :nth-child(even):not(.ghost) {
+  --mix-1: color-mix(in srgb, var(--panel) 16%, var(--bg));
+  --mix-2: color-mix(in srgb, var(--panel) 50%, var(--bg));
+  --mix-3: color-mix(in srgb, var(--panel) 84%, var(--bg));
+  background: linear-gradient(
+    var(--bg),
+    var(--mix-1) calc(var(--fade) * 0.25), var(--mix-2) calc(var(--fade) * 0.5), var(--mix-3) calc(var(--fade) * 0.75), var(--panel) var(--fade),
+    var(--panel) calc(100% - var(--fade)), var(--mix-3) calc(100% - var(--fade) * 0.75), var(--mix-2) calc(100% - var(--fade) * 0.5), var(--mix-1) calc(100% - var(--fade) * 0.25),
+    var(--bg)
+  );
+}
