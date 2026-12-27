@@ -1,0 +1,43 @@
+/* Below the game. Every section starts on the same left edge. */
+.about { padding: 0 var(--gutter) var(--s7); }
+.about > section { padding-top: var(--s8); }
+.about > .hook { padding-top: var(--s7); }
+.hook .h1 { max-width: 24ch; }
+.hook .h1 span { display: block; }
+
+.how { margin-top: var(--s6); }
+.how > li { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: center; gap: var(--s6); padding: var(--s5) 0; }
+.how > li + li { border-top: 1px solid var(--rule); }
+.how .lead { max-width: 26ch; }
+.how-problem { font: 600 var(--t-h1)/1.1 var(--font-display); font-stretch: var(--narrow); white-space: nowrap; }
+.how-problem .own { margin-left: 0.35em; }
+.how-drill { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s2) var(--s5); font: 600 var(--t-h2)/1.2 var(--font-display); font-stretch: var(--narrow); white-space: nowrap; }
+.how-fig .note { margin-top: var(--s3); }
+@media (max-width: 640px) { .hook .h1 { text-wrap: pretty; } }
+@media (max-width: 900px) {
+  .how > li { grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
+  .how .lead { max-width: none; }
+  .how-drill { gap: var(--s2) var(--s4); font-size: var(--t-h3); }
+}
+
+/* score scale: a ruled line when there is room, rows when there isn't */
+.scale { position: relative; height: 176px; margin: var(--s5) 0 var(--s4); }
+.scale-line { position: absolute; left: 0; right: 0; top: 80px; border-top: 2px solid var(--ink); }
+.scale-band { position: absolute; top: 80px; padding-top: var(--s4); border-left: 2px solid var(--ink); white-space: nowrap; }
+.scale-band::after { content: ''; position: absolute; left: -2px; top: 14px; bottom: 0; width: 2px; background: var(--paper); }
+.scale-band b { display: block; font-size: var(--t-lead); line-height: 1.4; }
+.scale-mark { position: absolute; top: 12px; height: 68px; padding-left: var(--s2); border-left: 2px solid var(--ink); line-height: 1.4; white-space: nowrap; }
+.scale-mark b { display: block; }
+.scale-mark.flip { padding: 0 var(--s2) 0 0; border-left: 0; border-right: 2px solid var(--ink); text-align: right; transform: translateX(-100%); }
+.scale-mark.is-own { border-color: var(--accent); border-width: 0 0 0 4px; }
+.scale-mark.is-own.flip { border-width: 0 4px 0 0; }
+.scale-rows { display: none; margin: var(--s5) 0 var(--s4); border-top: 1.5px solid var(--ink); }
+.scale-rows li { display: grid; grid-template-columns: 88px minmax(0, 1fr); align-items: baseline; gap: 0 var(--s3); padding: var(--s3) 0; border-bottom: 1px solid var(--rule); }
+.scale-rows b { font-size: var(--t-lead); white-space: nowrap; }
+.scale-rows .own, .scale-rows .mine { grid-column: 2; }
+@media (max-width: 1000px) { .scale, .scale-text { display: none; } .scale-rows { display: block; } }
+
+.story p { max-width: var(--measure); font-size: 18px; line-height: 1.65; }
+.story .h2 + p { margin-top: var(--s5); }
+.story p + p { margin-top: var(--s4); }
+.story .btn { margin-top: var(--s5); }

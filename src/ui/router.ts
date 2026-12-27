@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
-export type Route = 'play' | 'dashboard' | 'data' | 'privacy' | 'terms';
-const PATHS: Record<Route, string> = { play: '/', dashboard: '/progress', data: '/data', privacy: '/privacy', terms: '/terms' };
+export type Route = 'play' | 'dashboard' | 'data' | 'privacy' | 'terms' | 'missing';
+const PATHS: Record<Route, string> = { play: '/', dashboard: '/progress', data: '/data', privacy: '/privacy', terms: '/terms', missing: '/404' };
 
 function current(): Route {
   const p = location.pathname.replace(/\/+$/, '') || '/';
@@ -9,11 +9,16 @@ function current(): Route {
   if (p === '/data') return 'data';
   if (p === '/privacy') return 'privacy';
   if (p === '/terms') return 'terms';
-  return 'play';
+  return p === '/' || p === '/index.html' ? 'play' : 'missing';
 }
 
 export function navigate(r: Route): void {
-  if (current() === r) return;
+  if (current() === r) {
+    // Already here: the game goes back to its first screen, other pages to the top.
+    window.scrollTo(0, 0);
+    if (r === 'play') window.dispatchEvent(new Event('zt:ready'));
+    return;
+  }
   history.pushState(null, '', PATHS[r]);
   window.scrollTo(0, 0); // links in the footer would otherwise open the next page scrolled down
   window.dispatchEvent(new PopStateEvent('popstate'));

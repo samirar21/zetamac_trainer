@@ -101,29 +101,6 @@ export function bucketHeatmap(attempts: readonly Attempt[], op: 'mul' | 'div'): 
   return grid.map((row) => row.map((ts) => ({ median: median(ts), n: ts.length })));
 }
 
-/**
- * Full 2–12 × 2–20 grid. For multiplication the cell (r, c) collects r×c and c×r (same fact).
- * For division the row is the divisor and the column the quotient.
- */
-export function fullHeatmap(attempts: readonly Attempt[], op: 'mul' | 'div'): Cell[][] {
-  const grid: number[][][] = Array.from({ length: 11 }, () => Array.from({ length: 19 }, () => []));
-  const put = (r: number, c: number, t: number) => {
-    if (r >= 2 && r <= 12 && c >= 2 && c <= 20) grid[r - 2][c - 2].push(t);
-  };
-  for (const a of attempts) {
-    if (a.op !== op) continue;
-    const t = solveTime(a);
-    if (t === null) continue;
-    if (op === 'mul') {
-      put(a.a, a.b, t);
-      if (a.a !== a.b && a.b <= 12 && a.a <= 20) put(a.b, a.a, t);
-    } else {
-      put(a.a, a.b, t);
-    }
-  }
-  return grid.map((row) => row.map((ts) => ({ median: median(ts), n: ts.length })));
-}
-
 // ---------- Categories ----------
 export interface CategoryRow extends TimeStats {
   key: string;

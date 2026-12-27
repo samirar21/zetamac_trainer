@@ -25,17 +25,3 @@ export function focusPresetFor(keys: readonly string[]): FocusSpec | null {
   }
   return null;
 }
-
-const KEY = 'zt.focusPreset';
-export function stashFocusPreset(p: FocusSpec): void {
-  sessionStorage.setItem(KEY, JSON.stringify(p));
-}
-export function takeFocusPreset(): FocusSpec | null {
-  const raw = sessionStorage.getItem(KEY);
-  sessionStorage.removeItem(KEY);
-  try {
-    return raw ? (JSON.parse(raw) as FocusSpec) : null;
-  } catch {
-    return null;
-  }
-}

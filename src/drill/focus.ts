@@ -7,7 +7,7 @@ import type { Pair } from '../analytics/classicDist';
 export type FocusSpec =
   | { kind: 'muldiv'; op: 'mul' | 'div'; factors: number[]; bMin: number; bMax: number }
   | { kind: 'addsub'; op: 'add' | 'sub'; features: string[] }
-  | { kind: 'facts'; keys: string[] };
+  | { kind: 'facts'; keys: string[]; /** What to call it, e.g. "7 × 8". */ name?: string };
 
 export const ADD_FEATURES: { key: keyof typeof addFeatures; label: string }[] = [
   { key: 'carry', label: 'carry' },
@@ -56,7 +56,7 @@ export function focusPool(spec: FocusSpec): Pair[] {
 }
 
 export function describeFocus(spec: FocusSpec): string {
-  if (spec.kind === 'facts') return `${spec.keys.length} specific facts`;
+  if (spec.kind === 'facts') return spec.name ?? `${spec.keys.length} specific facts`;
   if (spec.kind === 'muldiv') {
     const sym = spec.op === 'mul' ? '×' : '÷';
     const f = [...spec.factors].sort((x, y) => x - y).map((x) => sym + x).join(' ');

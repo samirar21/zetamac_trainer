@@ -1,6 +1,6 @@
 /** One-line mental-math techniques per category. Shown on the dashboard only, never on the play screen. */
 const MUL: Record<number, string> = {
-  2: '×2: double — split tens and ones (2×37 = 60 + 14).',
+  2: '×2: double, splitting tens and ones (2×37 = 60 + 14).',
   3: '×3: double plus once more (3×47 = 94 + 47 = 141).',
   4: '×4: double twice (4×38 → 76 → 152).',
   5: '×5: ×10 then halve (5×46 = 460/2 = 230).',
@@ -32,9 +32,9 @@ const DIV: Record<number, string> = {
 const TAGS: Record<string, string> = {
   'add:carry': 'Carry: add the tens first, then the ones (47+38 → 77 + 8 = 85).',
   'add:double-carry': 'Double carry: round one operand up (68+57 = 70+57 − 2 = 125).',
-  'add:both>50': 'Both > 50: answer is ≥ 100 — add tens, drop the 100 mentally, then add ones.',
+  'add:both>50': 'Both > 50: the answer is over 100. Add tens, drop the 100 mentally, then add ones.',
   'add:cross100': 'Crossing 100: make 100 first (78+46 = 100 + 24).',
-  'add:ones-make-10': 'Ones sum to 10: answer ends in 0 — add tens, then +10.',
+  'add:ones-make-10': 'Ones sum to 10: the answer ends in 0. Add tens, then +10.',
   'add:no-carry': 'No carry: read tens then ones left-to-right as you type.',
   'add:1-digit': '1-digit operand: count up to the next 10, then the rest (67+8 = 70+5).',
   'sub:borrow': 'Borrow: subtract a rounded number, then add back (83−47 = 83−50+3 = 36).',

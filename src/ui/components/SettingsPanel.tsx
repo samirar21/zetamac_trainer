@@ -9,65 +9,53 @@ interface Props {
 function RangeInput({ label, value, onChange }: { label: string; value: Range; onChange: (r: Range) => void }) {
   return (
     <span className="range" role="group" aria-label={label}>
-      <input className="field field-num" type="number" name="n1" autoComplete="off" inputMode="numeric" aria-label={`${label} from`} value={value.min} onChange={(e) => onChange({ ...value, min: +e.target.value })} />
-      <span className="t3">to</span>
-      <input className="field field-num" type="number" name="n2" autoComplete="off" inputMode="numeric" aria-label={`${label} to`} value={value.max} onChange={(e) => onChange({ ...value, max: +e.target.value })} />
+      <input className="field field-num" type="number" autoComplete="off" inputMode="numeric" aria-label={`${label} from`} value={value.min} onChange={(e) => onChange({ ...value, min: +e.target.value })} />
+      <span className="quiet">to</span>
+      <input className="field field-num" type="number" autoComplete="off" inputMode="numeric" aria-label={`${label} to`} value={value.max} onChange={(e) => onChange({ ...value, max: +e.target.value })} />
     </span>
   );
 }
 
 export function SettingsPanel({ value, onChange }: Props) {
-  // Raw values while editing; sanitized when a run starts.
+  // Raw values while editing; sanitized when a round starts.
   const set = (patch: Partial<GameSettings>) => onChange({ ...cloneSettings(value), ...patch });
-  const toggle = (op: Op) => set({ ops: { ...value.ops, [op]: !value.ops[op] } });
   const preset = DURATION_PRESETS.includes(value.durationSec as 30) ? String(value.durationSec) : 'custom';
+  const box = (op: Op, name: string) => (
+    <label className="check">
+      <input type="checkbox" checked={value.ops[op]} onChange={() => set({ ops: { ...value.ops, [op]: !value.ops[op] } })} /> {name}
+    </label>
+  );
 
   return (
     <div className="form">
       <div className="form-row">
-        <label className="check">
-          <input type="checkbox" checked={value.ops.add} onChange={() => toggle('add')} /> Addition
-        </label>
+        {box('add', 'Addition')}
         <div className="form-ctl">
           <RangeInput label="First number" value={value.addA} onChange={(addA) => set({ addA })} />
-          <span className="op-sym">+</span>
+          <span className="quiet">+</span>
           <RangeInput label="Second number" value={value.addB} onChange={(addB) => set({ addB })} />
         </div>
       </div>
       <div className="form-row">
-        <label className="check">
-          <input type="checkbox" checked={value.ops.sub} onChange={() => toggle('sub')} /> Subtraction
-        </label>
-        <p className="form-ctl t3 small">Addition problems in reverse.</p>
+        {box('sub', 'Subtraction')}
+        <p className="quiet note">Addition problems in reverse.</p>
       </div>
       <div className="form-row">
-        <label className="check">
-          <input type="checkbox" checked={value.ops.mul} onChange={() => toggle('mul')} /> Multiplication
-        </label>
+        {box('mul', 'Multiplication')}
         <div className="form-ctl">
           <RangeInput label="Small factor" value={value.mulA} onChange={(mulA) => set({ mulA })} />
-          <span className="op-sym">×</span>
+          <span className="quiet">×</span>
           <RangeInput label="Large factor" value={value.mulB} onChange={(mulB) => set({ mulB })} />
         </div>
       </div>
       <div className="form-row">
-        <label className="check">
-          <input type="checkbox" checked={value.ops.div} onChange={() => toggle('div')} /> Division
-        </label>
-        <p className="form-ctl t3 small">Multiplication problems in reverse.</p>
+        {box('div', 'Division')}
+        <p className="quiet note">Multiplication problems in reverse.</p>
       </div>
       <div className="form-row">
-        <span className="form-label">Duration</span>
+        <span>Length</span>
         <div className="form-ctl">
-          <select
-            className="select"
-            aria-label="Duration"
-            value={preset}
-            onChange={(e) => {
-              if (e.target.value !== 'custom') set({ durationSec: +e.target.value });
-              else set({ durationSec: 90 });
-            }}
-          >
+          <select className="select" aria-label="Length" value={preset} onChange={(e) => set({ durationSec: e.target.value === 'custom' ? 90 : +e.target.value })}>
             {DURATION_PRESETS.map((d) => (
               <option key={d} value={d}>
                 {d} seconds
@@ -77,11 +65,11 @@ export function SettingsPanel({ value, onChange }: Props) {
           </select>
           {preset === 'custom' && (
             <span className="range">
-              <input className="field field-num" type="number" name="n3" autoComplete="off" inputMode="numeric" aria-label="Seconds" value={value.durationSec} onChange={(e) => set({ durationSec: +e.target.value })} />
-              <span className="t3">seconds</span>
+              <input className="field field-num" type="number" autoComplete="off" inputMode="numeric" aria-label="Seconds" value={value.durationSec} onChange={(e) => set({ durationSec: +e.target.value })} />
+              <span className="quiet">seconds</span>
             </span>
           )}
-          <button className="link link-quiet" onClick={() => onChange(cloneSettings(CLASSIC_SETTINGS))}>
+          <button type="button" className="link" onClick={() => onChange(cloneSettings(CLASSIC_SETTINGS))}>
             Reset to Classic
           </button>
         </div>

@@ -28,13 +28,13 @@ Sync is optional. To enable it locally, copy `.env.example` to `.env.local` and 
 
 | Mode | What it does |
 |---|---|
-| **Classic** | Zetamac defaults, locked: + with 2–100 + 2–100, − as addition in reverse, × with 2–12 × 2–100, ÷ as multiplication in reverse, 120 s. The operation is uniform at random, then the operands are uniform within their ranges, and the order of the two operands is randomized for + and ×. **Press Enter (or Space, or C) on the Play screen to start.** |
+| **Classic** | Zetamac defaults, locked: + with 2–100 + 2–100, − as addition in reverse, × with 2–12 × 2–100, ÷ as multiplication in reverse, 120 s. The operation is uniform at random, then the operands are uniform within their ranges, and the order of the two operands is randomized for + and ×. **Press Enter on the first screen to start.** |
 | **Custom** | Your own ranges, operations and duration (30 / 60 / 120 s or a custom length). Logged as `custom` and kept out of the Classic score trend. |
 | **Drill** | Adaptive. About 70% of problems are sampled by weakness weight (categories such as "×7 with the other factor 13–20" or "− with borrow", plus specific slow facts). The other 30% are normal Classic problems, so it doesn't turn into rote memorization. Default length is 5 min. |
-| **Focus** | You pick one area and drill only that: e.g. ×7 and ×8 with the other factor 13–50; ÷ by chosen divisors; + or − with features such as carry, borrow, crossing 100, or both operands > 50; or your 25 slowest facts. The dashboard's "focus →" links pre-fill this. |
+| **Focus** | You pick one area and drill only that: e.g. ×7 and ×8 with the other factor 13–50; ÷ by chosen divisors; + or − with features such as carry, borrow, crossing 100, or both operands > 50; or your 25 slowest facts. Drill links on Progress and the result screen start a one-minute round like this straight away. |
 
-**During a run:** type the answer and it advances automatically the moment it's correct (there's no Enter key). Backspace or Delete corrects a digit, and Esc quits (an aborted run is kept out of the trends). The numpad works even with NumLock off.
-**End screen:** Enter or Space restarts the same mode, C jumps to Classic, and Esc goes back to the menu.
+**During a run:** type the answer and it advances automatically the moment it's correct (there's no Enter key). Backspace or Delete corrects a digit, R restarts, and Esc stops (a restarted or stopped run is kept out of the trends). The numpad works even with NumLock off.
+**Result screen:** Enter drills the three slowest problems, R plays the same mode again, and Esc goes back to the start.
 
 ### What gets logged (per problem)
 Session id, mode, device type, timestamp, operation, operands, answer, `timeToFirstKeyMs` (hesitation), `timeToCorrectMs`, keystrokes, backspaces, **wrong-prefix events**, and whether the problem was finished. A wrong-prefix event is counted each time your typed digits stop being a prefix of the answer, e.g. typing "5" when the answer is 63. The problem left unfinished when time runs out is logged too, with `finished = false`. Session summaries store the score, mode, settings, device and date.
@@ -42,26 +42,23 @@ Session id, mode, device type, timestamp, operation, operands, answer, `timeToFi
 Timing uses `performance.now()`. The play screen writes straight to the DOM; React doesn't re-render per keystroke. Attempts are buffered in memory and written to IndexedDB in batches when the browser is idle.
 
 ### Device type
-The app auto-detects a touch-only device as `mobile` and shows the on-screen pad. You can override this on the Play screen. Every log row carries the device, and the dashboard filters by it, because phone and keyboard scores aren't comparable.
+The app auto-detects a touch-only device as `mobile` and shows the built-in keypad. You can override this under Input on the first screen, or switch to the phone's own keyboard there. Every log row carries the device, and the dashboard filters by it, because phone and keyboard scores aren't comparable.
 
 ---
 
-## Dashboard
+## Progress
 
 - **Score trend:** each Classic run, with a rolling 10-run average and your personal best. Can be filtered by device.
 - **Operation breakdown:** median, p90, error rate, hesitation and execution time for +, −, ×, ÷.
-- **Multiplication and division heatmaps:**
-  - A bucketed 2–12 × {2–12, 13–20, 21–50, 51–100} grid.
-  - A full 2–12 × 2–20 grid. For ×, 7×8 and 8×7 count as the same fact; for ÷, rows are divisors and columns are quotients.
-  - Colors are relative to your own median: blue is faster, red is slower. Hover a cell for its median and count.
+- **Times table:** your average time for every multiplication (or division) from 2 to 12, printed in each cell, with larger numbers grouped as 13–20, 21–50 and 51–100. 7×8 and 8×7 count as the same problem; for ÷, rows are divisors and columns are answers. Darker red is slower, relative to your own median. Select a cell to drill that problem, its division forms and its neighbors for one minute.
 - **Addition/subtraction categories:** carry vs no carry, double carry, borrow vs no borrow, both operands > 50, crosses 100, ones digits sum to 10, subtracting from a round number, 1-digit operand.
-- **Slowest 25 problems:** specific facts seen at least twice, ranked by average time.
+- **Slowest problems:** specific facts seen at least twice, ranked by average time.
 - **Hesitation vs execution:** splits time to first key from typing time, per operation.
 - **Projected score:** `120 s ÷ mean time per problem`, averaged over the four operations. It uses capped means rather than medians, because solve times are right-skewed and medians would overestimate your score.
 - **Points left on the table:** for each category, how many Classic points you'd gain if its median dropped to your overall median, weighted by how often that category appears in Classic. Exact shares come from enumerating the whole Classic problem space.
 - **Strategy hints:** a one-line technique for each weak category. Hints are shown only on the dashboard, never on the play screen.
 
-Filters: device, problems from (all modes or Classic only), and window (last 500 / 2,000 / 10,000 problems or all time).
+Filters: device, problems from (all modes or Classic only), and window (last 500 / 2,000 problems or all time).
 
 ## How weakness scoring works (Drill)
 

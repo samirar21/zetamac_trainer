@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { GameEngine, type ProblemSource } from '../../core/engine';
 import { problemText } from '../../core/generator';
 import { uuid } from '../../core/rng';
@@ -6,12 +6,16 @@ import type { Attempt, DeviceType, GameSettings, Mode, Session } from '../../cor
 import { AttemptLogger } from '../../logging/logger';
 import { NumPad } from './NumPad';
 import { rememberKeyboard } from '../prefs';
+import { Board } from './Board';
+import { CLASSIC_SHAPE, type Shape } from '../shape';
 
 export interface RunConfig {
   mode: Mode;
   settings: GameSettings;
   source: ProblemSource;
   label?: string;
+  /** Widest problem and answer this round can show (defaults to Classic). */
+  shape?: Shape;
 }
 
 export interface RunResult {
@@ -22,8 +26,12 @@ export interface RunResult {
 interface Props {
   config: RunConfig;
   device: DeviceType;
+  /** Use the phone's own keyboard instead of the built-in keypad. */
+  phoneKeyboard?: boolean;
   onFinish: (r: RunResult) => void;
   onAbort: (r: RunResult) => void;
+  /** R: this round is stored as stopped, and a new one starts at once. */
+  onRestart: (r: RunResult) => void;
 }
 
 const NUMPAD_CODE = /^Numpad(\d)$/;
@@ -33,12 +41,39 @@ const NUMPAD_CODE = /^Numpad(\d)$/;
  * and the problem / input / score / timer are written straight into DOM nodes via refs.
  * React renders this component exactly once per run.
  */
-export function GameScreen({ config, device, onFinish, onAbort }: Props) {
+export function GameScreen({ config, device, phoneKeyboard, onFinish, onAbort, onRestart }: Props) {
   const timerRef = useRef<HTMLSpanElement>(null);
   const scoreRef = useRef<HTMLSpanElement>(null);
   const problemRef = useRef<HTMLSpanElement>(null);
-  const inputRef = useRef<HTMLSpanElement>(null);
-  const handlers = useRef<{ digit(d: string): void; back(): void; clear(): void } | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const handlers = useRef<{ digit(d: string): void; back(): void; stop(): void; typed(text: string): void } | null>(null);
+  const keypad = device === 'mobile' && !phoneKeyboard;
+  const native = device === 'mobile' && !!phoneKeyboard;
+
+  // Lock the page behind the round.
+  useLayoutEffect(() => {
+    document.documentElement.classList.add('is-playing');
+    return () => document.documentElement.classList.remove('is-playing');
+  }, []);
+
+  // The phone's keyboard shrinks the visible area: size the game to what is left, so the problem is never covered.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const el = rootRef.current;
+    if (!native || !vv || !el) return;
+    const fit = () => {
+      el.style.setProperty('--visible', `${Math.round(vv.height)}px`);
+      el.style.top = `${Math.round(vv.offsetTop)}px`;
+    };
+    fit();
+    vv.addEventListener('resize', fit);
+    vv.addEventListener('scroll', fit);
+    return () => {
+      vv.removeEventListener('resize', fit);
+      vv.removeEventListener('scroll', fit);
+    };
+  }, [native]);
 
   useEffect(() => {
     const { mode, settings, source, label } = config;
@@ -60,7 +95,7 @@ export function GameScreen({ config, device, onFinish, onAbort }: Props) {
 
     const renderProblem = () => {
       problemEl.textContent = problemText(engine.problem).replace('–', '−');
-      inputEl.textContent = engine.typed;
+      inputEl.value = engine.typed;
       scoreEl.textContent = String(engine.score);
     };
     const renderTimer = (now: number) => {
@@ -71,7 +106,7 @@ export function GameScreen({ config, device, onFinish, onAbort }: Props) {
       }
     };
 
-    const finish = (aborted: boolean) => {
+    const finish = (aborted: boolean, again = false) => {
       if (over) return;
       over = true;
       const now = Math.min(performance.now(), endAt);
@@ -97,7 +132,7 @@ export function GameScreen({ config, device, onFinish, onAbort }: Props) {
       const result = { session, attempts: logger.all };
       // Persist in the background; the end screen shows immediately.
       void logger.close(session);
-      (aborted ? onAbort : onFinish)(result);
+      (again ? onRestart : aborted ? onAbort : onFinish)(result);
     };
 
     const guard = (now: number) => {
@@ -112,21 +147,29 @@ export function GameScreen({ config, device, onFinish, onAbort }: Props) {
       const now = performance.now();
       if (!guard(now)) return;
       if (engine.digit(d, now)) renderProblem();
-      else inputEl.textContent = engine.typed;
+      else inputEl.value = engine.typed;
     };
     const back = () => {
       const now = performance.now();
       if (!guard(now)) return;
       engine.backspace(now);
-      inputEl.textContent = engine.typed;
+      inputEl.value = engine.typed;
     };
-    const clear = () => {
-      const now = performance.now();
-      if (!guard(now)) return;
-      engine.clear(now);
-      inputEl.textContent = engine.typed;
+    // On-screen keyboards don't send usable key events: compare what is in the box with what the engine has.
+    const typed = (text: string) => {
+      const want = text.replace(/\D/g, '');
+      const had = engine.typed;
+      let same = 0;
+      while (same < had.length && want[same] === had[same]) same++;
+      for (let i = had.length; i > same && !over; i--) back();
+      const score = engine.score;
+      for (const d of want.slice(same)) {
+        digit(d);
+        if (over || engine.score !== score) break; // solved: the rest belonged to the last problem
+      }
+      if (!over) inputEl.value = engine.typed;
     };
-    handlers.current = { digit, back, clear };
+    handlers.current = { digit, back, stop: () => finish(true), typed };
 
     function onKey(e: KeyboardEvent) {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -146,8 +189,22 @@ export function GameScreen({ config, device, onFinish, onAbort }: Props) {
       } else if (e.key === 'Escape') {
         e.preventDefault();
         finish(true);
+      } else if (e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        if (!e.repeat) finish(true, true);
+      } else if (e.key === 'Tab' || e.key === 'Enter' || (e.key.length === 1 && e.key !== 'Unidentified')) {
+        e.preventDefault(); // keep focus in the answer box and letters out of it; Esc always leaves
       }
     }
+
+    // The answer box holds focus for the whole round.
+    const hold = () => {
+      if (!keypad && !over && document.hasFocus()) inputEl.focus({ preventScroll: true });
+    };
+    const onBlur = () => requestAnimationFrame(hold);
+    inputEl.addEventListener('blur', onBlur);
+    window.addEventListener('focus', hold);
+    if (!keypad) inputEl.focus({ preventScroll: true });
 
     window.addEventListener('keydown', onKey, true);
     engine.start(performance.now());
@@ -161,6 +218,8 @@ export function GameScreen({ config, device, onFinish, onAbort }: Props) {
     const timeout = setTimeout(() => finish(false), settings.durationSec * 1000 + 5);
 
     return () => {
+      inputEl.removeEventListener('blur', onBlur);
+      window.removeEventListener('focus', hold);
       // Unmount mid-run (navigation) counts as abort, but without callbacks.
       if (!over) {
         over = true;
@@ -175,32 +234,50 @@ export function GameScreen({ config, device, onFinish, onAbort }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const keypad = device === 'mobile';
   return (
-    <div className={`game ${keypad ? 'game-mobile' : ''}`}>
-      <div className="game-bar">
-        <span className="game-stat">
-          <span className="game-label">Seconds left</span> <span ref={timerRef} className="game-timer" />
-        </span>
-        {config.mode !== 'classic' && <span className="game-mode">{config.label ?? config.mode}</span>}
-        <span className="game-stat game-stat-end">
-          <span className="game-label">Score</span> <span ref={scoreRef} className="game-score" />
-        </span>
-      </div>
-      <div className="game-problem" aria-live="off">
-        <span ref={problemRef} className="problem-text" />
-        <span className="problem-eq">=</span>
-        <span ref={inputRef} className="answer-box" />
-      </div>
-      {keypad ? (
-        <NumPad
-          onDigit={(d) => handlers.current?.digit(d)}
-          onBack={() => handlers.current?.back()}
-          onClear={() => handlers.current?.clear()}
+    <div
+      ref={rootRef}
+      className={`game ${keypad ? 'has-pad' : native ? 'has-native' : ''}`}
+      onPointerDown={(e) => {
+        // A tap or click beside the box must not take focus away from it.
+        if (!(e.target instanceof HTMLButtonElement) && e.target !== inputRef.current) e.preventDefault();
+      }}
+    >
+      <div className="stage">
+        <Board
+          shape={config.shape ?? CLASSIC_SHAPE}
+          time={<span ref={timerRef} />}
+          score={<span ref={scoreRef} />}
+          problem={
+            <div className="prob" aria-live="off">
+              <span ref={problemRef} className="prob-text" />
+              <span className="prob-eq">=</span>
+              <input
+                ref={inputRef}
+                className="prob-answer"
+                type="text"
+                inputMode={keypad ? 'none' : 'numeric'}
+                pattern="[0-9]*"
+                readOnly={keypad}
+                tabIndex={keypad ? -1 : 0}
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                enterKeyHint="done"
+                aria-label="Answer"
+                onInput={(e) => handlers.current?.typed(e.currentTarget.value)}
+              />
+            </div>
+          }
         />
-      ) : (
-        <div className="game-hint">Esc to stop. Stopped runs aren’t counted.</div>
-      )}
+        {native && (
+          <button type="button" className="link stop-native" onClick={() => handlers.current?.stop()}>
+            Stop
+          </button>
+        )}
+      </div>
+      {keypad && <NumPad onDigit={(d) => handlers.current?.digit(d)} onBack={() => handlers.current?.back()} onStop={() => handlers.current?.stop()} />}
     </div>
   );
 }
