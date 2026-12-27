@@ -34,7 +34,8 @@ One typeface, **Encode Sans** (variable, self-hosted). It has a width axis, so h
 | `--t-lead` | 20 | 18 | the sentence under a page title |
 | `--t-h3` | 28 | 24 | section headings on Progress and Data; time and score |
 | `--t-h2` | 40 | 32 | section headings on the homepage; Times table |
-| `--t-h1` | 56 | 36 | page titles, the hook |
+| `--t-h1` | 56 | 36 | page titles, the first-visit pitch |
+| `--t-hook` | up to 116 | 12% of the width | the pinned hook only |
 | `--t-problem` | 112, larger on tall screens | fits the width | the problem |
 | `--t-score` | 200 | 148 | the result |
 
@@ -52,7 +53,7 @@ Spacing: `--s1` 4, `--s2` 8, `--s3` 12, `--s4` 20, `--s5` 32, `--s6` 52, `--s7` 
 - Works from 320px wide with no sideways scrolling. Touch targets are at least 44 × 44px, except links inside a sentence.
 
 ## The game
-- First screen: navigation, time and score, the operations that will come up, Start round, one row of modes, then one line about the player (or the pitch on a first visit) and "How it works". It fills `100svh`.
+- First screen: navigation, time and score, the operations that will come up, Start round, one row of modes, then the player's best score and slowest type at `--t-h3` (or the pitch at `--t-h1` on a first visit) and "How it works". It fills `100svh`.
 - During a round there are only four things: time, score, problem, answer. Phones add the keypad, with a Stop key. Page scroll is locked, and everything returns when the round ends.
 - The problem, "=", the answer line, time and score never move. Column widths come from the longest problem the round can produce (`src/ui/shape.ts`), and labels sit above their numbers so a digit more or less shifts nothing.
 - Nothing in `.game` animates or reacts to hover. The hot path writes to the DOM directly, not through React.
@@ -86,7 +87,26 @@ Every control has hover (pointer devices only), focus (3px ink ring), active and
 - **Error:** what happened, whether saved rounds are safe, and the next step.
 
 ## Motion
-Only in answer to something the user did, under 200ms, `transform` and `opacity` only. Today that is one thing: buttons move 1px when pressed (80ms, off with reduced motion). No entrances, no scroll effects, no smooth scrolling, no counting numbers.
+Changed by the owner in December 2026: the homepage may be dramatic. **The game stays still.** Nothing in `.game` moves, ever, and no intro may delay the first Enter.
+
+**Homepage scenes** (`src/ui/motion.ts`, `Words.tsx`). Each one shows what the product does; none is decoration. A scene plays once per visit, when it is reached.
+
+| Where | What happens |
+|---|---|
+| Pitch and section headings | words rise from behind their own baseline, 900ms, 55ms apart |
+| The hook | pins to the screen while its words ink in, tied to the scroll position in both directions |
+| Timed answer | the clock runs to 3.4s and the digits land |
+| Example times table | cells print from the top left corner |
+| Drill row | problems flap over like a departure board |
+| What a score means | the line draws, then the marker runs from my first score to the player's best, counting. Across on wide screens, down on phones |
+| About text | words ink in as they are read, always complete by the end of the page |
+
+**Controls:** settings panels fade in and drop 4px, 140ms. Buttons move 1px when pressed, 80ms.
+
+- `transform` and `opacity` only. One easing, `--ease`: fast start, long landing. No bounce, blur, parallax or loops.
+- Not a plain fade-up on everything. If a new section has nothing to show, it gets no scene.
+- With reduced motion, everything appears finished and the hook doesn't pin.
+- Text is always in the page and readable by screen readers, whatever the scene is doing.
 
 ## Copy
 - Plain, specific, sentence case. "Start round", not "Get started".
@@ -100,5 +120,5 @@ Only in answer to something the user did, under 200ms, `transform` and `opacity`
 - Inter, Roboto, Geist, Space Grotesk, Instrument Serif, or all-monospace.
 - Badges above headlines, 01/02/03 markers, stat banners, status dots, emoji icons, arrows on buttons.
 - Icon-topped card grids, cards in cards, coloured card edges, one radius and shadow on everything.
-- Glows, glass, grain, fade-up on scroll.
+- Glows, glass, grain, a generic fade-up on every section.
 - Made-up testimonials, user counts or stats.

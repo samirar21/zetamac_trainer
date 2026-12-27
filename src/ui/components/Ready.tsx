@@ -5,6 +5,8 @@ import { focusPool, type FocusSpec } from '../../drill/focus';
 import { Board } from './Board';
 import { DrillSetup } from './DrillSetup';
 import { InputChoice } from './InputChoice';
+import { Rise } from './Words';
+import { smooth } from '../motion';
 import { SettingsPanel } from './SettingsPanel';
 import { CLASSIC_SHAPE, shapeOfSettings } from '../shape';
 import type { Prefs } from '../prefs';
@@ -94,7 +96,7 @@ export function Ready({ tab, setTab, prefs, setPrefs, device, standing, first, o
           </div>
         )}
         {tab !== 'classic' && (
-          <div className="ready-panel">
+          <div className="ready-panel" key={tab}>
             {tab === 'custom' ? (
               <SettingsPanel value={prefs.custom} onChange={(c) => setPrefs({ ...prefs, custom: c })} />
             ) : (
@@ -104,14 +106,20 @@ export function Ready({ tab, setTab, prefs, setPrefs, device, standing, first, o
         )}
       </div>
       <div className="first-foot">
-        <p>{first ? 'Timed arithmetic that finds the problems you’re slow on.' : standing && <StandingLine s={standing} />}</p>
+        {first ? (
+          <p className="pitch">
+            <Rise id="pitch" reach={0} text="Timed arithmetic that finds the problems you’re slow on." />
+          </p>
+        ) : (
+          <p className="standing"><span>{standing && <StandingLine s={standing} />}</span></p>
+        )}
         <p className="quiet note keys-only">R restarts, Esc stops</p>
         <a
           className="link"
           href="#how"
           onClick={(e) => {
             e.preventDefault();
-            document.getElementById('how')?.scrollIntoView();
+            document.getElementById('how')?.scrollIntoView({ behavior: smooth() });
             document.getElementById('how')?.focus({ preventScroll: true });
           }}
         >

@@ -44,6 +44,10 @@
   --r-control: 4px;
   --r-panel: 12px;
 
+  /* motion: homepage scenes only, plus the settings fade */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-hook: min(8.4vw, 12svh, 116px);
+
   --tap: 44px;
   --nav: 64px;
 }
@@ -53,5 +57,6 @@
     --t-h1: 36px; --t-h2: 32px; --t-h3: 24px; --t-lead: 18px; --t-score: 148px;
     --s7: 68px; --s8: 100px;
     --nav: 56px;
+    --t-hook: min(12vw, 7.4svh);
   }
 }

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useRef, type CSSProperties } from 'react';
 import type { TimesCell, TimesTable as Table } from '../../analytics/timesTable';
 import { FACTORS, RANGES } from '../../analytics/timesTable';
 import { drillFor, factName } from '../../drill/around';
@@ -6,6 +6,8 @@ import type { FocusSpec } from '../../drill/focus';
 import { heatLimits } from '../charts/heatScale';
 import { TimesTable } from '../charts/TimesTable';
 import { ScoreScale } from './ScoreScale';
+import { InkText, Rise, Scene, Words } from './Words';
+import { useInk, useTween } from '../motion';
 
 /** Example times for the 6, 7 and 8 rows. Labelled as an example on the page. */
 const EXAMPLE: Record<number, number[]> = {
@@ -28,39 +30,45 @@ export function HomeBelow({ best, onDrill, onPlay }: { best: number | null; onDr
   }, []);
   return (
     <div className="about">
-      <section id="how" className="hook" tabIndex={-1} aria-labelledby="hook-h">
-        <h2 id="hook-h" className="h1">
-          <span>Most trainers give you random problems. </span>
-          <span>This one finds the ones you're slow on and drills them.</span>
-        </h2>
+      <Hook />
+
+      <section id="how" className="how-section" tabIndex={-1} aria-label="How it works">
         <ul className="how">
           <li>
             <p className="lead">Every answer is timed from the moment the problem appears.</p>
-            <p className="how-problem">
-              7 × 8 <span className="quiet">=</span> 56 <span className="own">3.4s</span>
-            </p>
+            <Scene id="how:timed" className="how-problem">
+              {(playing) => <TimedAnswer playing={playing} />}
+            </Scene>
           </li>
           <li>
             <p className="lead">Your slow problems stand out on a times table.</p>
-            <div className="how-fig">
-              <TimesTable table={EXAMPLE_TABLE} op="mul" limits={LIMITS} rows={[6, 7, 8]} onDrill={onDrill} label="Example times table" compact />
-              <p className="note quiet">Example times. Select one to try its drill.</p>
-            </div>
+            <Scene id="how:table" className="how-fig how-print">
+              {() => (
+                <>
+                  <TimesTable table={EXAMPLE_TABLE} op="mul" limits={LIMITS} rows={[6, 7, 8]} onDrill={onDrill} label="Example times table" compact />
+                  <p className="note quiet">Example times. Select one to try its drill.</p>
+                </>
+              )}
+            </Scene>
           </li>
           <li>
             <p className="lead">A drill brings them back, mixed with their neighbors, until you’re fast.</p>
-            <p className="how-drill">
-              {drill.map((d, i) => (
-                <span key={i}>{d}</span>
-              ))}
-            </p>
+            <Scene id="how:drill" className="how-drill">
+              {() =>
+                drill.map((d, i) => (
+                  <span key={i} style={{ '--i': i } as CSSProperties}>
+                    {d}
+                  </span>
+                ))
+              }
+            </Scene>
           </li>
         </ul>
       </section>
 
       <section aria-labelledby="scale-h">
         <h2 id="scale-h" className="h2">
-          What a score means
+          <Rise id="scale" text="What a score means" />
         </h2>
         <ScoreScale best={best} />
         <p className="note quiet">Community benchmarks for 120 seconds on default Zetamac settings. Not official cutoffs.</p>
@@ -68,18 +76,53 @@ export function HomeBelow({ best, onDrill, onPlay }: { best: number | null; onDr
 
       <section className="story" aria-labelledby="about-h">
         <h2 id="about-h" className="h2">
-          About
+          <Rise id="about" text="About" />
         </h2>
         {/* The owner's words. Do not edit. */}
-        <p>I kept seeing quant finance and computer research demons flex their 120+ Zetamac scores, and I had no idea what a Zetamac score even was.</p>
-        <p>
-          So I opened it, scored a 23 on my first go, and had to pull out a calculator for <span className="nowrap">56 × 12</span>. Turns out there are genuinely levels to this.
-        </p>
-        <p>Now I do 15 minutes as a brain warmup before I start homework, play the Krillion, or check my inbox. I built this version to find the problems I'm slow on and drill them until I'm not.</p>
+        <InkText text="I kept seeing quant finance and computer research demons flex their 120+ Zetamac scores, and I had no idea what a Zetamac score even was." />
+        <InkText text="So I opened it, scored a 23 on my first go, and had to pull out a calculator for 56 × 12. Turns out there are genuinely levels to this." />
+        <InkText text="Now I do 15 minutes as a brain warmup before I start homework, play the Krillion, or check my inbox. I built this version to find the problems I'm slow on and drill them until I'm not." />
         <button className="btn btn-main" onClick={onPlay}>
           Play
         </button>
       </section>
     </div>
+  );
+}
+
+/** The hook holds the screen while its words ink in with the scroll. */
+function Hook() {
+  const ref = useRef<HTMLElement>(null);
+  useInk(ref, true);
+  return (
+    <section ref={ref} className="hook" aria-labelledby="hook-h">
+      <div className="hook-pin">
+        <h2 id="hook-h">
+          <span>
+            <Words text="Most trainers give you random problems." />{' '}
+          </span>
+          <span>
+            <Words text="This one finds the ones you're slow on and drills them." />
+          </span>
+        </h2>
+      </div>
+    </section>
+  );
+}
+
+/** 7 × 8 answered in front of you: the clock runs, the digits land, the time stays in red. */
+function TimedAnswer({ playing }: { playing: boolean }) {
+  const time = useRef<HTMLSpanElement>(null);
+  useTween(playing, 1500, 250, (t) => {
+    if (time.current) time.current.textContent = `${(3.4 * t).toFixed(1)}s`;
+  });
+  return (
+    <>
+      7 × 8 <span className="quiet">=</span> <i className="key-5">5</i>
+      <i className="key-6">6</i>{' '}
+      <span ref={time} className="own">
+        3.4s
+      </span>
+    </>
   );
 }

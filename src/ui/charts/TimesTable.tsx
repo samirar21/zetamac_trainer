@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { FACTORS, RANGES, type TimesCell, type TimesTable as Table } from '../../analytics/timesTable';
 import { drillFor } from '../../drill/around';
 import type { FocusSpec } from '../../drill/focus';
@@ -75,6 +75,7 @@ export function TimesTable({ table, op, limits, onDrill, label, rows = FACTORS, 
       <button
         type="button"
         data-rc={`${r}-${c}`}
+        style={{ '--i': r + c } as CSSProperties}
         className={`h${it.cell.n ? heatStep(it.cell.avgMs, limits) : 0}c`}
         tabIndex={cur[0] === r && cur[1] === c ? 0 : -1}
         aria-label={`${say(it)}. Start a drill.`}
