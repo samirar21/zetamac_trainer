@@ -9,6 +9,8 @@ export const hadError = (a: Attempt): boolean => a.wrongPrefixEvents > 0;
 
 // ---------- Score trend ----------
 export interface TrendPoint {
+  /** The round's id. */
+  id: string;
   i: number;
   t: number;
   score: number;
@@ -25,7 +27,7 @@ export function scoreTrend(sessions: readonly Session[], device?: DeviceType): T
   let best = -Infinity;
   return s.map((x, i) => {
     best = Math.max(best, x.score);
-    return { i, t: x.startedAt, score: x.score, avg10: avg[i], best, device: x.device };
+    return { id: x.id, i, t: x.startedAt, score: x.score, avg10: avg[i], best, device: x.device };
   });
 }
 

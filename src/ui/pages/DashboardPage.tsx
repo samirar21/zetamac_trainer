@@ -12,15 +12,17 @@ import { focusPresetFor } from '../../drill/preset';
 import { drillFor, factName } from '../../drill/around';
 import type { FocusSpec } from '../../drill/focus';
 import { allSessions, recentAttempts } from '../../logging/repo';
-import { TrendChart } from '../charts/TrendChart';
+import { Scores } from '../charts/Scores';
 import { TimesKey, TimesTable } from '../charts/TimesTable';
 import { heatLimits } from '../charts/heatScale';
 import { Failure } from '../components/Failure';
+import { ProgressShell } from '../components/PageShell';
 import { navigate } from '../router';
 import { loadPrefs, resolveDevice } from '../prefs';
 import { openPhoneKeyboard } from '../keyboard';
 import { stashIntent } from '../intent';
 import { readParam, writeParam } from '../urlState';
+import { BarRow, BarRows } from '../kit/BarRows';
 import { Button, ReportingButton } from '../kit/Button';
 import { Menu } from '../kit/Menu';
 import { Swap } from '../kit/Swap';
@@ -112,14 +114,7 @@ export default function DashboardPage() {
   useFlow(page, shown);
 
   if (failed) return <Failure title="Your history couldn’t be read">This browser may be blocking site storage, which happens in some private windows. Allow storage for this site, then reload.</Failure>;
-  if (!raw || !data || !table) {
-    return (
-      <div className="page" aria-busy="true">
-        <h1 className="h1">Progress</h1>
-        <p className="lead page-lead quiet">Reading your rounds…</p>
-      </div>
-    );
-  }
+  if (!raw || !data || !table) return <ProgressShell />;
 
   const { trend, ops, proj } = data;
   const last = trend[trend.length - 1];
@@ -132,8 +127,8 @@ export default function DashboardPage() {
   return (
     <div className="page bands" ref={page}>
       <header>
-        <h1 className="h1">Progress</h1>
-        <div className="lead page-lead">
+        <h1 className="h2">Progress</h1>
+        <div className="statement">
           <Swap block id={!filled ? `empty-${any}` : last ? `${trend.length}-${last.avg10}-${last.best}` : 'none'}>
             {!filled ? (any ? 'No rounds match these filters.' : 'Play one round and your times table starts filling in here.') : last ? <Summary n={trend.length} last={last} /> : 'No finished Classic rounds here yet, so there is no score to show.'}
           </Swap>
@@ -185,21 +180,19 @@ export default function DashboardPage() {
 
           <Section id="trend" title="Scores">
             {trend.length >= 2 ? (
-              <div data-flow="trend:chart">
-                <Reveal id="progress:trend" className="tc-reveal">
-                  <TrendChart points={trend} />
-                </Reveal>
+              <div className="scores" data-flow="trend:chart">
+                <Scores points={trend} attempts={raw.attempts} onDrill={startDrill} />
               </div>
             ) : (
               <p data-flow="trend:none">Finish {trend.length ? 'one more Classic round' : 'two Classic rounds'} and your scores are charted here.</p>
             )}
             {Number.isFinite(data.projected) && trend.length >= 2 && (
-              <p className="quiet" data-flow="trend:projected">
-                At your current speed on each type of problem, a typical round would score{' '}
+              <p data-flow="trend:projected">
+                A typical round would score about{' '}
                 <Swap id={Math.round(data.projected!)}>
                   <span className="own">{Math.round(data.projected!)}</span>
                 </Swap>
-                .
+                , which is 120 seconds divided by the average time you now take per problem.
               </p>
             )}
           </Section>
@@ -211,44 +204,25 @@ export default function DashboardPage() {
               <p data-flow="losing:none">No type is slow enough to cost you points. Set a faster target time under Drill to keep improving.</p>
             ) : (
               <>
-                <table className="tbl" data-flow="losing:list">
-                  <thead>
-                    <tr>
-                      <th>Type</th>
-                      <th className="r hide-s">Median</th>
-                      <th className="r">Points</th>
-                      <th className="act">
-                        <span className="sr-only">Drill</span>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.opps.map((o) => {
-                      const spec = focusPresetFor([o.key]);
-                      return (
-                        <tr key={o.key} data-flow={`losing:${o.key}`}>
-                          <td>
-                            {label(o.key)}
-                            {hintFor(o.key) && <span className="cat-hint">{hintFor(o.key)}</span>}
-                          </td>
-                          <td className="r hide-s">
-                            <Value v={secs(o.medianMs)} />
-                          </td>
-                          <td className="r own">
-                            <Value v={o.points.toFixed(1)} />
-                          </td>
-                          <td className="act">
-                            {spec && (
-                              <Button size="row" onClick={() => startDrill(spec)} aria-label={`Drill ${label(o.key)}`}>
-                                Drill
-                              </Button>
-                            )}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+                <BarRows flow="losing:list">
+                  {data.opps.map((o, i) => {
+                    const spec = focusPresetFor([o.key]);
+                    return (
+                      <BarRow
+                        key={o.key}
+                        flow={`losing:${o.key}`}
+                        value={o.points.toFixed(1)}
+                        unit="points"
+                        name={label(o.key)}
+                        side={`${secs(o.medianMs)} median`}
+                        hint={hintFor(o.key)}
+                        bar={o.points / data.opps[0].points}
+                        first={i === 0}
+                        action={spec && drillButton(label(o.key), spec)}
+                      />
+                    );
+                  })}
+                </BarRows>
                 <div data-flow="losing:mixed">
                   <Button
                     onClick={() => {
@@ -266,73 +240,57 @@ export default function DashboardPage() {
           <div className="two">
             <Section id="slow" title="Slowest problems" note="Seen at least twice.">
               {data.slow.length ? (
-                <table className="tbl" data-flow="slow:list">
-                  <thead>
-                    <tr>
-                      <th>Problem</th>
-                      <th className="r">Average</th>
-                      <th className="act">
-                        <span className="sr-only">Drill</span>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.slow.map((f) => (
-                      <tr key={f.key} data-flow={`slow:${f.key}`}>
-                        <td className="strong nowrap">{factName(f.key)}</td>
-                        <td className="r own">
-                          <Value v={secs(f.avgMs, 1)} />
-                        </td>
-                        <td className="act">
-                          <Button size="row" onClick={() => startDrill(drillFor([f.key]))} aria-label={`Drill ${factName(f.key)}`}>
-                            Drill
-                          </Button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                <BarRows flow="slow:list">
+                  {data.slow.map((f, i) => (
+                    <BarRow
+                      key={f.key}
+                      flow={`slow:${f.key}`}
+                      value={secs(f.avgMs, 1)}
+                      name={<span className="nowrap">{factName(f.key)}</span>}
+                      bar={f.avgMs / data.slow[0].avgMs}
+                      first={i === 0}
+                      action={drillButton(factName(f.key), drillFor([f.key]))}
+                    />
+                  ))}
+                </BarRows>
               ) : (
                 <p data-flow="slow:none">No problem has come up twice yet. Play another round.</p>
               )}
             </Section>
 
-            <Section id="ops" title="Operations" note="Median time, split into thinking and typing.">
-              <OpsTable ops={ops} />
+            <Section
+              id="ops"
+              title="Operations"
+              note={
+                <>
+                  Median time, split into <i className="split-key" />
+                  thinking and <i className="split-key is-second" />
+                  typing.
+                </>
+              }
+            >
+              <Ops ops={ops} />
             </Section>
           </div>
 
-          <Section id="addsub" title="Addition and subtraction">
+          <Section id="addsub" title="Addition and subtraction" note="Median time, against your median for every problem.">
             {data.addsub.length ? (
-              <table className="tbl" data-flow="addsub:list">
-                <thead>
-                  <tr>
-                    <th>Type</th>
-                    <th className="r hide-s">Problems</th>
-                    <th className="r">Median</th>
-                    <th className="r">Against your median</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.addsub.map((r) => {
-                    const rel = Math.round((r.median / centre - 1) * 100);
-                    return (
-                      <tr key={r.key} data-flow={`addsub:${r.key}`}>
-                        <td>{ADDSUB_NAMES[r.key]}</td>
-                        <td className="r hide-s">
-                          <Value v={String(r.n)} />
-                        </td>
-                        <td className="r">
-                          <Value v={secs(r.median)} />
-                        </td>
-                        <td className="r">
-                          <Value v={rel === 0 ? 'the same' : `${Math.abs(rel)}% ${rel > 0 ? 'slower' : 'faster'}`} />
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+              <BarRows flow="addsub:list">
+                {data.addsub.map((r, i) => {
+                  const rel = Math.round((r.median / centre - 1) * 100);
+                  return (
+                    <BarRow
+                      key={r.key}
+                      flow={`addsub:${r.key}`}
+                      value={secs(r.median)}
+                      name={ADDSUB_NAMES[r.key]}
+                      side={rel === 0 ? 'your median' : `${Math.abs(rel)}% ${rel > 0 ? 'slower' : 'faster'}`}
+                      bar={r.median / data.addsub[0].median}
+                      first={i === 0}
+                    />
+                  );
+                })}
+              </BarRows>
             ) : (
               <p data-flow="addsub:none">Each type needs three solved problems before it is listed. Play another round.</p>
             )}
@@ -362,11 +320,10 @@ const TABLES = [
   { id: 'div', label: 'Division' },
 ] as const;
 
-/** A right-aligned number that crossfades when it changes. */
-const Value = ({ v }: { v: string }) => (
-  <Swap id={v} end>
-    {v}
-  </Swap>
+const drillButton = (name: string, spec: FocusSpec) => (
+  <Button size="row" onClick={() => startDrill(spec)} aria-label={`Drill ${name}`}>
+    Drill
+  </Button>
 );
 
 /** Plays its entrance once, the first time it is reached. */
@@ -395,40 +352,27 @@ function Summary({ n, last }: { n: number; last: TrendPoint }) {
   );
 }
 
-function OpsTable({ ops }: { ops: ReturnType<typeof opBreakdown> }) {
+function Ops({ ops }: { ops: ReturnType<typeof opBreakdown> }) {
   const max = Math.max(...OPS.map((op) => ops[op].hesitationMedian + ops[op].executionMedian).filter(Number.isFinite), 1);
   return (
-    <table className="tbl">
-      <thead>
-        <tr>
-          <th>Operation</th>
-          <th className="r">Median</th>
-          <th className="r hide-s">Mistakes</th>
-          <th>
-            <span className="split-key split-think" />
-            Thinking <span className="split-key split-type" />
-            Typing
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {OPS.filter((op) => ops[op].nTimed > 0).map((op) => (
-          <tr key={op} data-flow={`ops:${op}`}>
-            <td className="nowrap">
-              <b aria-hidden="true">{OP_SYMBOL[op]}</b>&ensp;{OP_NAME[op]}
-            </td>
-            <td className="r"><Value v={secs(ops[op].median)} /></td>
-            <td className="r hide-s"><Value v={pct(ops[op].errorRate)} /></td>
-            <td>
-              <span className="split" role="img" aria-label={`Thinking ${secs(ops[op].hesitationMedian)}, typing ${secs(ops[op].executionMedian)}`}>
-                <i className="split-think" style={{ transform: `scaleX(${ops[op].hesitationMedian / max})` }} />
-                <i className="split-type" style={{ transform: `translateX(${(ops[op].hesitationMedian / max) * 100}%) scaleX(${ops[op].executionMedian / max})` }} />
-              </span>
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <BarRows flow="ops:list">
+      {OPS.filter((op) => ops[op].nTimed > 0).map((op) => {
+        const { median, errorRate, hesitationMedian: think, executionMedian: type } = ops[op];
+        return (
+          <BarRow
+            key={op}
+            flow={`ops:${op}`}
+            value={secs(median)}
+            name={
+              <>
+                <b aria-hidden="true">{OP_SYMBOL[op]}</b>&ensp;{OP_NAME[op]}
+              </>
+            }
+            side={`${pct(errorRate)} mistakes`}
+            bar={{ think: think / max, type: type / max, label: `Thinking ${secs(think)}, typing ${secs(type)}` }}
+          />
+        );
+      })}
+    </BarRows>
   );
 }
-

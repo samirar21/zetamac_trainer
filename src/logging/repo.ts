@@ -28,6 +28,13 @@ export async function counts(): Promise<{ attempts: number; sessions: number; un
   return { attempts, sessions, unsynced: ua + us, unsyncedAttempts: ua, unsyncedSessions: us };
 }
 
+/** Problems answered correctly. Reads every record, so it takes a moment with a long history: never wait for it to draw. */
+export async function solvedCount(): Promise<number> {
+  let n = 0;
+  for (const a of await db.attempts.toArray()) if (a.finished) n++;
+  return n;
+}
+
 function stripSynced<T extends { synced?: 0 | 1 }>(row: T): Omit<T, 'synced'> {
   const { synced: _s, ...rest } = row;
   void _s;

@@ -7,6 +7,7 @@ import { Tabs } from './kit/Tabs';
 import { loadPrefs, savePrefs, type Prefs } from './prefs';
 import { AccountLink } from './components/AccountLink';
 import { RouteLink } from './components/RouteLink';
+import { DataShell, ProgressShell } from './components/PageShell';
 import { FailureBoundary } from './components/Failure';
 import { requestSync } from '../sync/scheduler';
 import { applyUpdate, onUpdateAvailable, updateAvailable } from '../pwa';
@@ -104,7 +105,7 @@ export function App() {
         <FailureBoundary key={route}>
           {route === 'play' && <PlayPage key={visit} prefs={prefs} setPrefs={setPrefs} onRunningChange={setRunning} onRunSaved={onRunSaved} />}
           {route === 'missing' && <NotFoundPage />}
-          <Suspense fallback={<p className="page quiet">Loading…</p>}>
+          <Suspense fallback={route === 'dashboard' ? <ProgressShell /> : route === 'data' ? <DataShell /> : <div className="page" aria-busy="true" />}>
             {route === 'dashboard' && <DashboardPage />}
             {route === 'data' && <DataPage />}
             {(route === 'privacy' || route === 'terms') && <LegalPage doc={route} />}

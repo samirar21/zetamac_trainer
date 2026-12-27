@@ -40,6 +40,7 @@ One typeface, **Encode Sans** (variable, self-hosted). It has a width axis, so h
 | `--t-h2` | 40 | 32 | section headings on the homepage; the headline; Times table |
 | `--t-h1` | 56 | 36 | page titles |
 | `--t-hook` | up to 116 | 12% of the width | the pinned hook only |
+| `--t-statement` | 76 | 34 | the one sentence at the top of Progress |
 | `--t-problem` | 112, larger on tall screens | fits the width | the problem |
 | `--t-score` | 200 | 148 | the result |
 
@@ -83,6 +84,11 @@ In order: score, change from best (after a stopped round: "Score not saved. Your
 - Below 900px each times table becomes its own strip, six cells to a row, so cells stay at least 44px.
 - Computed from stored attempts (`src/analytics/timesTable.ts`). It never writes anything.
 
+## Progress and Data
+- Progress leads with its statement ("You average 68.0 over your last 10 Classic rounds…") at `--t-statement`, larger than the page title, with the player's numbers in orange.
+- Data leads with two large stats, rounds and problems solved, both counted from what is stored.
+- The import area is a dashed frame that turns orange while a file is over it.
+
 ## The homepage below the game
 - The example times table has a band to itself, at the full content width with large cells.
 - **Score scale:** one thick bar in five steps of `--data`, dark to light, with the ranges under it at `--t-h3`. A marker is a pin through the bar. My first score, 23, is `--text`; orange is only the player's own best. Phones turn the bar upright.
@@ -99,13 +105,15 @@ In order: score, change from best (after a stopped round: "Score not saved. Your
 - **Tabs:** always `kit/Tabs.tsx`: main navigation, round types, tables, drill length, practice. One `--strong` highlight rests behind the selected tab, glides to the tab under the pointer or focus, and glides home. A 2px orange underline marks the selection and slides on click. A hidden bold copy of each label keeps widths fixed.
 - **Menus:** always `kit/Menu.tsx`, never a native select. The button behaves like any `secondary` button and stays filled while its list is open. The button is as wide as its longest option. A note under the options says what the choice affects, when that isn't obvious.
 - **Links** in text are underlined and turn orange on hover.
-- **Tables:** `--border` rule under the head, hairlines between rows, numbers right-aligned. No stripes.
-- **Score chart:** the player's average is the orange line; best (dashed) and the rounds (dots) are blue. Labels sit at the line ends; the readout is a line of text below.
+- **Tables** (the result screen): `--border` rule under the head, hairlines between rows, numbers right-aligned. No stripes.
+- **Bordered panels:** `.box`, in whichever navy its band isn't, with a 1px edge. Progress and Data use the full content width.
+- **Bar rows** (`kit/BarRows.tsx`): Where you lose points, Slowest problems, Operations, and Addition and subtraction all use them. A large number in `--text`, the name, what it means, and a bar. The first row's bar is orange, the rest blue; Operations splits its bar into thinking and typing instead.
+- **Score chart** (`charts/TrendChart.tsx`): rounds are blue dots, best so far is a dashed blue line, the 10-round average is the orange line, and the personal best is one orange point with its score. Score tiers are labelled lines; names never cover data. The readout is a tooltip at the point (score, date, round type, change from the round before) that follows the pointer, a finger or the arrow keys with no delay. Click, tap or Enter opens the round's problems below, with a Drill button.
 - **Dialog:** only to confirm something that deletes or signs out. The safe answer has focus.
 
 ## States
 Every control has hover (`any-hover`), focus (the same change plus a 3px `--text` ring), active and disabled. Every page that reads data has:
-- **Loading:** one quiet sentence in the place the answer will appear.
+- **Loading:** the page's own title and layout, with empty outlines the size of what is coming (`components/PageShell.tsx`). Never a blank page or the word "Loading". Fast numbers don't wait for slow ones.
 - **Empty:** what to do next, plus the button that does it.
 - **Error:** what happened, whether saved rounds are safe, and the next step.
 
@@ -126,6 +134,7 @@ One easing: `--ease`, `cubic-bezier(0.23, 1, 0.32, 1)`. The one exception is the
 | `--d-fade` | 150 | numbers and lists crossfading |
 | `--d-menu` | 200 | menus unrolling downwards from their button, with a fade |
 | `--d-tab` | 180 | tab highlight and underline |
+| `D.zoom` (JavaScript only) | 420 | the score chart sliding to another range |
 | `--d-data` | 300 | charts, bars, heatmap tints and rows moving to new values |
 
 - Animate `transform` and `opacity`, `clip-path` on menus, plus colour on buttons, tabs, links and heatmap cells. The score chart is redrawn frame by frame between data sets. Never `transition: all`.

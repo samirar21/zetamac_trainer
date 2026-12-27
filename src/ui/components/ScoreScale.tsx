@@ -1,13 +1,7 @@
 import { useRef, type CSSProperties } from 'react';
 import { ease, useScene, useTween } from '../motion';
+import { TIERS } from '../tiers';
 
-const BANDS = [
-  { from: 0, range: 'Under 40', name: 'Building the basics' },
-  { from: 40, range: '40\u201354', name: 'Solid baseline' },
-  { from: 55, range: '55\u201369', name: 'Competitive' },
-  { from: 70, range: '70\u201399', name: 'Excellent' },
-  { from: 100, range: '100+', name: 'Elite' },
-];
 const FIRST_SCORE = 23;
 const END = 125;
 /** Position along the line, 0 to 1. The stylesheet lays it out across on wide screens and down on phones. */
@@ -43,11 +37,11 @@ export function ScoreScale({ best }: { best: number | null }) {
     <div ref={ref} className={`is-${scene}`}>
       <div className="scale" aria-hidden="true">
         <div className="scale-bar">
-          {BANDS.map((b, i) => (
-            <i key={b.from} style={{ flexGrow: (BANDS[i + 1]?.from ?? END) - b.from }} />
+          {TIERS.map((b, i) => (
+            <i key={b.from} style={{ flexGrow: (TIERS[i + 1]?.from ?? END) - b.from }} />
           ))}
         </div>
-        {BANDS.map((b) => (
+        {TIERS.map((b) => (
           <div key={b.from} className="scale-band" style={at(b.from)}>
             <b>{b.range}</b>
             <span className="quiet">{b.name}</span>
@@ -74,7 +68,7 @@ export function ScoreScale({ best }: { best: number | null }) {
         </div>
       </div>
       <p className="sr-only">
-        {BANDS.map((b) => `${b.range}: ${b.name}`).join('. ')}. My first score was {FIRST_SCORE}.{best !== null && ` Your best is ${best}.`}
+        {TIERS.map((b) => `${b.range}: ${b.name}`).join('. ')}. My first score was {FIRST_SCORE}.{best !== null && ` Your best is ${best}.`}
       </p>
     </div>
   );

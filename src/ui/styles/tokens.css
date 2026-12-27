@@ -39,6 +39,7 @@
   --t-h3: 28px;
   --t-h2: 40px;
   --t-h1: 56px;
+  --t-statement: min(6.3vw, 76px); /* the one sentence at the top of Progress */
   --t-problem: 112px;
   --t-score: 200px;
 
@@ -75,7 +76,7 @@
 @media (max-width: 640px) {
   :root {
     --gutter: 20px;
-    --t-h1: 36px; --t-h2: 32px; --t-h3: 24px; --t-lead: 18px; --t-score: 148px;
+    --t-h1: 36px; --t-statement: 34px; --t-h2: 32px; --t-h3: 24px; --t-lead: 18px; --t-score: 148px;
     --s7: 68px; --s8: 100px;
     --nav: 56px;
     --t-hook: min(12vw, 7.4svh);

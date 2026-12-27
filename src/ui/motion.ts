@@ -5,7 +5,7 @@ export const calm = () => typeof matchMedia !== 'function' || matchMedia('(prefe
 
 /** Twins of the tokens in tokens.css. */
 export const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
-export const D = { fade: 150, tab: 180, data: 300 } as const;
+export const D = { fade: 150, tab: 180, data: 300, zoom: 420 } as const;
 /** The same curve for values stepped by hand. */
 export const ease = (t: number) => 1 - (1 - t) ** 4;
 
