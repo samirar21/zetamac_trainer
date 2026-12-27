@@ -1,28 +1,32 @@
 # Design system: Timetable
 
-Every UI change in this repo follows this file. If a change needs a rule that isn't here, add it in the same commit.
+Every UI change in this repo follows this file. If a change needs a rule that isn't here, add it in the same commit; if it contradicts one, rewrite that rule.
 
 ## Idea
-A printed railway timetable: tinted paper, one dark ink, and one red overprint. Times tables are timetables, so the numbers are the design. The page is quiet and flat; the only loud thing is the times-table heatmap on Progress.
-
-If a screen starts to look like a white page with rounded cards and a blue button, it has left the system.
+A departure board at night: dark navy, light figures, and orange for the thing to act on. Times tables are timetables, so the numbers are the design. The page is quiet and flat; the only loud thing is the times-table heatmap.
 
 ## Colour
-Light only. Every neutral is the same blue-grey hue. Tokens live in `src/ui/styles/tokens.css`; never write a raw colour elsewhere.
+Dark only (`color-scheme: dark`). Tokens live in `src/ui/styles/tokens.css`; never write a raw colour elsewhere.
 
-| Token | Value | Name | Use | On paper |
-|---|---|---|---|---|
-| `--paper` | `#DCE7EC` | Paper | every page background | |
-| `--panel` | `#EDF3F5` | Panel | fields, keypad keys, dialog, text on red | |
-| `--rule` | `#A3B8C4` | Rule | hairlines between rows, empty cells. Never text | 1.6:1 |
-| `--ink-2` | `#435868` | Second ink | secondary text, field borders | 5.9:1 |
-| `--ink` | `#13293A` | Ink | text, headings, secondary buttons, focus ring | 11.9:1 |
-| `--accent` | `#BE2A1B` | Signal red | see below | 4.7:1 |
-| `--accent-deep` | `#98200F` | | anything that deletes | 6.6:1 |
+| Token | Value | Use |
+|---|---|---|
+| `--bg` | `#0F1E33` | page background, every other band, fields |
+| `--panel` | `#182B47` | the bands in between, menus, dialogs, bordered panels |
+| `--strong` | `#21395C` | raised controls: keypad keys, tab highlight, active menu row |
+| `--text` | `#F2F5F9` | text, headings, problems, focus ring |
+| `--text-2` | `#A9B8CC` | secondary text |
+| `--border` | `#7C95B8` | the edge of anything you can operate |
+| `--line` | `--border` at 38% | hairlines, band and panel edges. Never the only edge of a control |
+| `--orange` | `#FF8A3D` | act here, or this is you |
+| `--orange-hover` | `#FFA566` | a solid orange button under the pointer |
+| `--on-orange` | `#0F1E33` | text on orange and on `--danger` |
+| `--data`, `--data-deep` | `#7FB2E5` | other data in charts and bars |
+| `--better` | `#6FCF9B` | improvement: a new best, a type that got faster |
+| `--danger` | `#FF8080` | destructive actions |
 
-**At rest, red marks the player's own data** (their score, best, times, average line) and, on touch screens, the main action. Also, by the owner's rule: the hover fill of buttons, the hover colour of links, and the underline of the selected tab. Not icons, borders, errors or decoration at rest. Errors are bold ink with words that say what to do.
+**Orange means "act here" or "this is you"**: the main action, buttons and links under the pointer, the selected tab's underline, and the player's own score, best and average. In the heatmap and the slow lists it marks what to work on. Not icons, borders, errors or decoration. Errors are bold `--text` with words that say what to do. Clearing history is `--danger`, never orange.
 
-Text is always at least 4.5:1. `heatScale.test.ts` checks the tokens.
+Text is at least 4.5:1 and control borders at least 3:1 on every surface; `heatScale.test.ts` checks the tokens. No glows and no gradients.
 
 ## Type
 One typeface, **Encode Sans** (variable, self-hosted). It has a width axis, so headings and problems use `font-stretch: 88%` at weight 700 or 500, and text uses normal width at 400. Tabular figures everywhere.
@@ -48,7 +52,8 @@ One typeface, **Encode Sans** (variable, self-hosted). It has a width axis, so h
 Spacing: `--s1` 4, `--s2` 8, `--s3` 12, `--s4` 20, `--s5` 32, `--s6` 52, `--s7` 84, `--s8` 136 (phone: `--s7` 68, `--s8` 100). Every margin and gap uses one of these. Space between groups is at least two steps larger than space inside them.
 
 - The game sits on the centre axis. Everything else starts on one left edge (`--gutter`), in a 1120px column.
-- Group with space and type. Hairlines separate rows of the same list. There are no cards; a panel exists only for something that floats (the dialog).
+- Sections are full-width bands, alternating `--bg` and `--panel`, with a 1px `--line` where they meet. The first screen, Progress's and Data's page heads are `--bg`. Content inside a band keeps the shared left edge. Privacy and Terms are plain text pages without bands.
+- Hairlines separate rows of the same list. A panel (menu, dialog, bordered group) always has a 1px border, because the navy shades are close together. No panel inside a panel.
 - Corners: cells 2px, controls 4px, dialog 12px. Inner is always smaller than outer. No shadows.
 - Works from 320px wide with no sideways scrolling. Touch targets are at least 44 × 44px, except links inside a sentence.
 
@@ -68,8 +73,8 @@ In order: score, change from best (after a stopped round: "Score not saved. Your
 
 ## Times table (the signature)
 - Average seconds printed in every cell, one decimal. Colour is a second reading of the same number, never the only one.
-- Five tints of red, `--heat-1` (fast) to `--heat-5` (slow). Steps are 0.8, 1.05, 1.4 and 1.9 times the player's own median for that operation, rounded to 0.1s so number, colour and key always agree.
-- Unplayed cells are outlined with an en dash, and can still be selected.
+- Five steps from navy to orange, `--heat-1` `#21395C`, `--heat-2` `#5A4A55` and `--heat-3` `#96603F` with light text, then `--heat-4` `#D67A3A` and `--heat-5` `#FFA566` with navy text. Fast to slow. Steps are 0.8, 1.05, 1.4 and 1.9 times the player's own median for that operation, rounded to 0.1s so number, colour and key always agree.
+- Cells with fewer than 3 answers have a dashed outline, and the key says so. Unplayed cells show an en dash inside a fainter one, and can still be selected.
 - Every cell is a button that starts a drill. One tab stop; arrow keys move.
 - Columns 13–20, 21–50 and 51–100 are grouped, because single problems that large rarely repeat.
 - Below 900px each times table becomes its own strip, six cells to a row, so cells stay at least 44px.
@@ -77,21 +82,21 @@ In order: score, change from best (after a stopped round: "Score not saved. Your
 
 ## Components
 - **Buttons:** always `kit/Button.tsx`. Labels say what happens and stay on one line.
-  - `primary`: the main action, and every button that opens a page or starts a round. Taller, with a 2.5px ink outline; hover fills it red like `secondary`. On touch screens, where nothing hovers, it is solid red at rest.
-  - `secondary`: ink outline. Hover fills the whole button red with `--panel` text and icon.
-  - `danger`: deep red outline and text, only for deleting. Hover fills `--accent-deep`.
-  - `choice`: a number that can be on or off, for picking several.
+  - `primary`: solid orange, one per screen or section: Start round, Play, and the main step on a result or an error page. Hover shifts it to `--orange-hover`.
+  - `secondary`: everything else, including Drill, Copy report, downloads, import, sign-in and the buttons of menus. A `--border` outline; on hover orange sweeps across the whole button from the left and the label turns navy.
+  - `danger`: `--danger` outline and text, only for deleting. The same sweep in `--danger`.
+  - `choice`: a number that can be on or off, for picking several. On is filled with `--text`.
   - `ReportingButton`: for copy and download. Says "Copied" or "Downloaded" with a check for 2 seconds, or that it failed. All labels share one cell, so the width never changes.
   - The keypad and the heatmap cells are not buttons in this sense: the keypad belongs to the game, and the cells are data.
-- **Tabs:** always `kit/Tabs.tsx`: main navigation, round types, tables, drill length, practice. One soft `--panel` highlight rests behind the selected tab, glides to the tab under the pointer or focus, and glides home. A 2px red underline marks the selection and slides on click. A hidden bold copy of each label keeps widths fixed.
-- **Menus:** always `kit/Menu.tsx`, never a native select. The button is as wide as its longest option. A note under the options says what the choice affects, when that isn't obvious.
-- **Links** in text are underlined and turn red on hover.
-- **Tables:** ink rule under the head, hairlines between rows, numbers right-aligned. No stripes.
-- **Score chart:** the player's average is the red line, best is dashed ink, rounds are dots. Labels sit at the line ends; the readout is a line of text below.
+- **Tabs:** always `kit/Tabs.tsx`: main navigation, round types, tables, drill length, practice. One `--strong` highlight rests behind the selected tab, glides to the tab under the pointer or focus, and glides home. A 2px orange underline marks the selection and slides on click. A hidden bold copy of each label keeps widths fixed.
+- **Menus:** always `kit/Menu.tsx`, never a native select. The button behaves like any `secondary` button and stays filled while its list is open. The button is as wide as its longest option. A note under the options says what the choice affects, when that isn't obvious.
+- **Links** in text are underlined and turn orange on hover.
+- **Tables:** `--border` rule under the head, hairlines between rows, numbers right-aligned. No stripes.
+- **Score chart:** the player's average is the orange line; best (dashed) and the rounds (dots) are blue. Labels sit at the line ends; the readout is a line of text below.
 - **Dialog:** only to confirm something that deletes or signs out. The safe answer has focus.
 
 ## States
-Every control has hover (pointer devices only), focus (3px ink ring), active and disabled. Every page that reads data has:
+Every control has hover (`any-hover`), focus (the same change plus a 3px `--text` ring), active and disabled. Every page that reads data has:
 - **Loading:** one quiet sentence in the place the answer will appear.
 - **Empty:** what to do next, plus the button that does it.
 - **Error:** what happened, whether saved rounds are safe, and the next step.
@@ -101,23 +106,24 @@ The owner's rules, December 2026. They win over anything older.
 
 **Nothing animates during a round**, and no intro may delay the first Enter or R.
 
-One easing: `--ease`, `cubic-bezier(0.23, 1, 0.32, 1)`. Durations are tokens, with twins in `src/ui/motion.ts` for the parts JavaScript drives:
+One easing: `--ease`, `cubic-bezier(0.23, 1, 0.32, 1)`. The one exception is the button sweep, `--ease-sweep`, which has to be even enough to be seen crossing. Durations are tokens, with twins in `src/ui/motion.ts` for the parts JavaScript drives:
 
 | Token | ms | Use |
 |---|---|---|
 | `--d-press` | 100 | button press, scale 0.97 |
-| `--d-menu-out` | 100 | menus closing |
+| `--d-menu-out` | 120 | menus closing |
 | `--d-panel` | 140 | settings panels fading in |
-| `--d-color` | 150 | colour on buttons, tabs and links |
+| `--d-color` | 150 | colour on solid buttons, tabs and links |
+| `--d-sweep` | 200 | orange crossing an outlined button |
 | `--d-fade` | 150 | numbers and lists crossfading |
-| `--d-menu` | 160 | menus opening, scale 0.97 to 1 and fade |
+| `--d-menu` | 200 | menus unrolling downwards from their button, with a fade |
 | `--d-tab` | 180 | tab highlight and underline |
 | `--d-data` | 300 | charts, bars, heatmap tints and rows moving to new values |
 
-- Animate `transform` and `opacity`, plus colour on buttons, tabs, links and heatmap cells. The score chart is redrawn frame by frame between data sets. Never `transition: all`.
-- Hover effects only under `(hover: hover) and (pointer: fine)`. Touch gets the press. Keyboard focus shows the same change as hover, plus the ring.
-- Reduced motion keeps colour changes and fades and drops all movement. The hook is fully lit and doesn't pin.
-- No glow, bounce, shine sweep, lift, gradient borders, blur, parallax or loops.
+- Animate `transform` and `opacity`, `clip-path` on menus, plus colour on buttons, tabs, links and heatmap cells. The score chart is redrawn frame by frame between data sets. Never `transition: all`.
+- Hover effects only under `(any-hover: hover)`: a laptop with a touch screen may call touch its main input and still have a mouse. Touch gets the press. Keyboard focus shows the same change as hover, plus the ring.
+- Reduced motion keeps colour changes and fades and drops all movement: buttons fill in place instead of being swept. The hook is fully lit and doesn't pin.
+- No glow, bounce, shine, lift, gradient borders, blur, parallax or loops.
 
 **The hook** is the only text tied to the scroll. It pins for one extra screen; words go from 20% to full opacity one after another with a slight overlap, backwards too, and all are lit before it unpins. Native scrolling, fixed line breaks.
 
@@ -131,7 +137,7 @@ One easing: `--ease`, `cubic-bezier(0.23, 1, 0.32, 1)`. Durations are tokens, wi
 | Drill row | problems flap over like a departure board |
 | Score scale | the line draws, then the marker runs from my first score to the player's best, counting. With no best yet the marker slides to 23, and reads 23 from its first frame |
 | Score chart on Progress | the lines draw from the left |
-| Result | digits roll up to the score in under half a second; a new best also gets a red line swept under it |
+| Result | digits roll up to the score in under half a second; a new best also gets an orange line swept under it |
 
 **Data changes** (Progress filters). The control shows the new choice at once. The page then follows in the background, straight to the latest choice (`useDeferredValue`). What stays slides, what is new fades in, what left fades out where it stood (`useFlow`). The page never empties, jumps or loses the scroll position (`holdHeight`).
 
@@ -143,9 +149,9 @@ One easing: `--ease`, `cubic-bezier(0.23, 1, 0.32, 1)`. Durations are tokens, wi
 - The About text on the homepage is the owner's. Never edit it.
 
 ## Never
-- Near-black with one bright accent; cream with serif and terracotta or green; purple or blue gradients.
+- Neon on black; cream with serif and terracotta or green; gradients of any kind.
 - Inter, Roboto, Geist, Space Grotesk, Instrument Serif, or all-monospace.
 - Badges above headlines, 01/02/03 markers, stat banners, status dots, emoji icons, arrows on buttons.
-- Icon-topped card grids, cards in cards, coloured card edges, one radius and shadow on everything.
+- Icon-topped card grids, panels in panels, coloured panel edges, shadows.
 - Glows, glass, grain, a generic fade-up on every section.
 - Made-up testimonials, user counts or stats.

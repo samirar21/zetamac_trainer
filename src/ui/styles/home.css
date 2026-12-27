@@ -1,8 +1,9 @@
 /* Below the game. Every section starts on the same left edge. */
-.about { padding: 0 var(--gutter) var(--s7); }
-.about > section { padding-top: var(--s8); }
+/* Full-width bands, alternating with the game above and the footer below. */
+.about > section { padding: var(--s8) var(--gutter); }
+.about > section:nth-child(odd) { background: var(--panel); box-shadow: inset 0 1px var(--line), inset 0 -1px var(--line); }
 /* The hook holds the screen for a while; its words ink in with the scroll (motion.ts). */
-.about > .hook { padding-top: 0; }
+.about > .hook { padding-block: 0; }
 .hook-pin { display: flex; align-items: center; min-height: 100svh; }
 .hook h2 { font: 700 var(--t-hook)/1.02 var(--font-display); font-stretch: var(--narrow); letter-spacing: -0.03em; }
 .hook h2 > span { display: block; text-wrap: balance; }
@@ -11,10 +12,10 @@
   .hook { height: 200svh; } /* pinned for one extra screen */
   .hook-pin { position: sticky; top: 0; height: 100svh; }
 }
-.about > .how-section { padding-top: var(--s6); }
+.about > .how-section { padding-block: var(--s7); }
 .how-section:focus { outline: none; }
 .how > li { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: center; gap: var(--s6); padding: var(--s5) 0; }
-.how > li + li { border-top: 1px solid var(--rule); }
+.how > li + li { border-top: 1px solid var(--line); }
 .how .lead { max-width: 26ch; }
 .how-problem { font: 600 var(--t-h1)/1.1 var(--font-display); font-stretch: var(--narrow); white-space: nowrap; }
 .how-problem .own { margin-left: 0.35em; }
@@ -28,18 +29,18 @@
 
 /* score scale: one ruled line with everything placed by --p (0 to 1). Across on wide screens, down on phones. */
 .scale { position: relative; height: 176px; margin: var(--s5) 0 var(--s4); }
-.scale-line { position: absolute; left: 0; right: 0; top: 80px; height: 2px; background: var(--ink); transform-origin: left; }
+.scale-line { position: absolute; left: 0; right: 0; top: 80px; height: 2px; background: var(--border); transform-origin: left; }
 .scale-band { position: absolute; left: calc(var(--p) * 100%); top: 80px; padding: var(--s4) 0 0 var(--s2); white-space: nowrap; }
-.scale-band::before { content: ''; position: absolute; left: 0; top: 0; width: 2px; height: 14px; background: var(--ink); }
+.scale-band::before { content: ''; position: absolute; left: 0; top: 0; width: 2px; height: 14px; background: var(--border); }
 .scale-band.is-zero { padding-left: 0; }
 .scale-band.is-zero::before { display: none; }
 .scale-band b { display: block; font-size: var(--t-lead); line-height: 1.4; }
-.scale-trail { position: absolute; left: calc(var(--p) * 100%); top: 78px; width: calc(var(--len) * 100%); height: 6px; background: var(--accent); transform: scaleX(var(--fill, 1)); transform-origin: left; }
+.scale-trail { position: absolute; left: calc(var(--p) * 100%); top: 78px; width: calc(var(--len) * 100%); height: 6px; background: var(--orange); transform: scaleX(var(--fill, 1)); transform-origin: left; }
 .scale-runner { position: absolute; inset: 0; pointer-events: none; transform: translateX(var(--shift, 0%)); }
-.scale-mark { position: absolute; left: calc(var(--p) * 100%); top: 12px; height: 68px; padding-left: var(--s2); border: 0 solid var(--ink); border-left-width: 2px; line-height: 1.4; white-space: nowrap; }
+.scale-mark { position: absolute; left: calc(var(--p) * 100%); top: 12px; height: 68px; padding-left: var(--s2); border: 0 solid var(--text); border-left-width: 2px; line-height: 1.4; white-space: nowrap; }
 .scale-mark b { display: block; }
 .scale-mark.flip { padding: 0 var(--s2) 0 0; border-width: 0 2px 0 0; text-align: right; transform: translateX(-100%); }
-.scale-mark.is-own { border-color: var(--accent); border-left-width: 4px; }
+.scale-mark.is-own { border-color: var(--orange); border-left-width: 4px; }
 .scale-mark.is-own.flip { border-width: 0 4px 0 0; }
 .scale-mark.is-own b { font-size: var(--t-h3); line-height: 1.1; }
 @media (max-width: 1000px) {
@@ -53,7 +54,6 @@
   .scale-mark, .scale-mark.is-own { padding: var(--s1) 0 0; border-width: 2px 0 0; }
   .scale-mark.is-own { border-top-width: 4px; }
   .scale-mark.flip, .scale-mark.is-own.flip { padding: 0 0 var(--s1); border-width: 0 0 2px; transform: translateY(-100%); }
-  .how-section.how-section { padding-top: 0; }
 }
 
 .story p { max-width: var(--measure); font-size: 18px; line-height: 1.65; }

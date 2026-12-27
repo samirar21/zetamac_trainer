@@ -18,6 +18,8 @@ interface Props {
 }
 
 const dash = (k: string) => k.replace('-', '\u2013');
+/** Answers a cell needs before its time means much. */
+const SURE = 3;
 interface Item {
   id: string;
   /** Column label used on phones, where the header row is hidden. */
@@ -77,7 +79,7 @@ export function TimesTable({ table, op, limits, onDrill, label, rows = FACTORS, 
         type="button"
         data-rc={`${r}-${c}`}
         style={{ '--i': r + c } as CSSProperties}
-        className={`h${it.cell.n ? heatStep(it.cell.avgMs, limits) : 0}c`}
+        className={`h${it.cell.n ? heatStep(it.cell.avgMs, limits) : 0}c ${it.cell.n < SURE ? 'is-few' : ''}`}
         tabIndex={cur[0] === r && cur[1] === c ? 0 : -1}
         aria-label={`${say(it)}. Start a drill.`}
         onClick={() => onDrill(it.spec())}
@@ -150,12 +152,18 @@ export function TimesTable({ table, op, limits, onDrill, label, rows = FACTORS, 
 
 export function TimesKey({ limits }: { limits: readonly number[] }) {
   return (
-    <p className="tt-key">
-      Under <Swap id={limits[0]}>{limits[0].toFixed(1)}s</Swap>
-      {[1, 2, 3, 4, 5].map((k) => (
-        <i key={k} className={`k${k}`} />
-      ))}
-      <Swap id={limits[3]}>{limits[3].toFixed(1)}s</Swap> or more
-    </p>
+    <div className="tt-keys">
+      <p className="tt-key">
+        Under <Swap id={limits[0]}>{limits[0].toFixed(1)}s</Swap>
+        {[1, 2, 3, 4, 5].map((k) => (
+          <i key={k} className={`k${k}`} />
+        ))}
+        <Swap id={limits[3]}>{limits[3].toFixed(1)}s</Swap> or more
+      </p>
+      <p className="tt-key">
+        <i className="is-few" />
+        Dashed: fewer than {SURE} answers
+      </p>
+    </div>
   );
 }

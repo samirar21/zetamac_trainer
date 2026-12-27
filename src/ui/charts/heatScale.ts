@@ -1,5 +1,5 @@
 /**
- * The times-table scale: five printed tints of one red (tokens --heat-1 … --heat-5), slower = darker.
+ * The times-table scale: five steps from navy to orange (tokens --heat-1 … --heat-5), slower = brighter.
  * Steps are relative to the player's own median but rounded to 0.1s, the precision printed in the cells,
  * so the number in a cell always agrees with its colour and with the legend. Rules: DESIGN.md → Times table.
  */

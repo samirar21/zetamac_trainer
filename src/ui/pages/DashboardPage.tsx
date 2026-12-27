@@ -130,29 +130,31 @@ export default function DashboardPage() {
   const losing = !proj ? 'locked' : data.opps.length ? 'list' : 'none';
 
   return (
-    <div className="page" ref={page}>
-      <h1 className="h1">Progress</h1>
-      <div className="lead page-lead">
-        <Swap block id={!filled ? `empty-${any}` : last ? `${trend.length}-${last.avg10}-${last.best}` : 'none'}>
-          {!filled ? (any ? 'No rounds match these filters.' : 'Play one round and your times table starts filling in here.') : last ? <Summary n={trend.length} last={last} /> : 'No finished Classic rounds here yet, so there is no score to show.'}
-        </Swap>
-      </div>
-      {any && (
-        <div className="filters">
-          <Menu label="Played with" value={device} onChange={pick(setDevice)} options={DEVICES} />
-          <Menu label="Problems" value={windowN} onChange={pick(setWindowN)} options={WINDOWS} />
-          <Menu label="Rounds" value={mode} onChange={pick(setMode)} options={MODES} />
-          <ReportingButton
-            label="Copy report"
-            done="Copied"
-            failed="Copy failed"
-            run={() => {
-              const dev = device === 'all' ? undefined : device;
-              return navigator.clipboard.writeText(buildReport(raw.attempts.filter((a) => !dev || a.device === dev), raw.sessions, dev));
-            }}
-          />
+    <div className="page bands" ref={page}>
+      <header>
+        <h1 className="h1">Progress</h1>
+        <div className="lead page-lead">
+          <Swap block id={!filled ? `empty-${any}` : last ? `${trend.length}-${last.avg10}-${last.best}` : 'none'}>
+            {!filled ? (any ? 'No rounds match these filters.' : 'Play one round and your times table starts filling in here.') : last ? <Summary n={trend.length} last={last} /> : 'No finished Classic rounds here yet, so there is no score to show.'}
+          </Swap>
         </div>
-      )}
+        {any && (
+          <div className="filters">
+            <Menu label="Played with" value={device} onChange={pick(setDevice)} options={DEVICES} />
+            <Menu label="Problems" value={windowN} onChange={pick(setWindowN)} options={WINDOWS} />
+            <Menu label="Rounds" value={mode} onChange={pick(setMode)} options={MODES} />
+            <ReportingButton
+              label="Copy report"
+              done="Copied"
+              failed="Copy failed"
+              run={() => {
+                const dev = device === 'all' ? undefined : device;
+                return navigator.clipboard.writeText(buildReport(raw.attempts.filter((a) => !dev || a.device === dev), raw.sessions, dev));
+              }}
+            />
+          </div>
+        )}
+      </header>
 
       {!filled ? (
         <section aria-label="Times table" data-flow="s:empty">
@@ -249,7 +251,6 @@ export default function DashboardPage() {
                 </table>
                 <div data-flow="losing:mixed">
                   <Button
-                    variant="primary"
                     onClick={() => {
                       stashIntent({ tab: 'drill' });
                       navigate('play');
@@ -262,7 +263,7 @@ export default function DashboardPage() {
             )}
           </Section>
 
-          <div className="two" style={{ marginTop: 'var(--s7)' }}>
+          <div className="two">
             <Section id="slow" title="Slowest problems" note="Seen at least twice.">
               {data.slow.length ? (
                 <table className="tbl" data-flow="slow:list">

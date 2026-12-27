@@ -95,7 +95,7 @@ export function EndScreen({ result, aborted, drill, onRestart, onReady, onDrill 
           'Your first score. The next round is measured against it.'
         ) : session.score > prior ? (
           <>
-            <span className="own">New best</span>, {session.score - prior} above your last best of {prior}.
+            <span className="better">New best</span>, {session.score - prior} above your last best of {prior}.
           </>
         ) : session.score === prior ? (
           <>

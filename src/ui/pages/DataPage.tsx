@@ -59,22 +59,24 @@ export default function DataPage() {
   ];
 
   return (
-    <div className="page is-reading">
-      <h1 className="h1">Data</h1>
-      <p className="lead page-lead">
-        {blocked ? (
-          'This browser is blocking site storage, so rounds can’t be saved. Allow storage for this site, then reload.'
-        ) : !c ? (
-          <span className="quiet">Counting your rounds…</span>
-        ) : empty ? (
-          'Nothing is saved in this browser yet. Play a round, or import a backup below.'
-        ) : (
-          <>
-            <span className="own">{plural(c.sessions, 'round')}</span> and <span className="own">{plural(c.attempts, 'problem')}</span> are saved in this browser.
-            {syncConfigured && c.unsynced > 0 && (signedIn ? ` ${plural(c.unsynced, 'record')} still to upload.` : ' Sign in to keep a copy online.')}
-          </>
-        )}
-      </p>
+    <div className="page bands is-reading">
+      <header>
+        <h1 className="h1">Data</h1>
+        <p className="lead page-lead">
+          {blocked ? (
+            'This browser is blocking site storage, so rounds can’t be saved. Allow storage for this site, then reload.'
+          ) : !c ? (
+            <span className="quiet">Counting your rounds…</span>
+          ) : empty ? (
+            'Nothing is saved in this browser yet. Play a round, or import a backup below.'
+          ) : (
+            <>
+              <span className="own">{plural(c.sessions, 'round')}</span> and <span className="own">{plural(c.attempts, 'problem')}</span> are saved in this browser.
+              {syncConfigured && c.unsynced > 0 && (signedIn ? ` ${plural(c.unsynced, 'record')} still to upload.` : ' Sign in to keep a copy online.')}
+            </>
+          )}
+        </p>
+      </header>
 
       <Section id="account" title="Account">
         {!syncConfigured ? <p>Online sync isn’t set up on this copy of the site. Use a backup file to move your rounds to another device.</p> : signedIn ? <SignedIn status={status} lastSync={lastSync} /> : <SignIn />}
@@ -255,7 +257,7 @@ function SignIn() {
           Email
           <input name="email" className="field" type="email" required autoComplete="email" spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
-        <Button variant="primary" type="submit" disabled={busy !== null}>
+        <Button type="submit" disabled={busy !== null}>
           {busy === 'email' ? 'Sending…' : 'Email me a sign-in link'}
         </Button>
       </form>

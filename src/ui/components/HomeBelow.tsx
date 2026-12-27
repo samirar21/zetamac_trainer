@@ -111,7 +111,7 @@ function Hook() {
   );
 }
 
-/** 7 × 8 answered in front of you: the clock runs, the digits land, the time stays in red. */
+/** 7 × 8 answered in front of you: the clock runs, the digits land, the time stays in orange. */
 function TimedAnswer({ playing }: { playing: boolean }) {
   const time = useRef<HTMLSpanElement>(null);
   useTween(playing, 1500, 250, (t) => {

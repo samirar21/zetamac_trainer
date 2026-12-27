@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import css from '../styles/tokens.css?raw';
+import base from '../styles/base.css?raw';
 import { heatLimits, heatStep, printed } from './heatScale';
 
 const token = (n: string) => new RegExp(`--${n}:\\s*(#[0-9a-fA-F]{6})`).exec(css)![1];
@@ -26,12 +27,17 @@ describe('times-table scale', () => {
     expect([...l].sort((a, b) => a - b)).toEqual(l);
   });
   it('every cell number is at least 4.5:1', () => {
-    for (const n of [1, 2, 3]) expect(contrast(token(`heat-${n}`), token('ink'))).toBeGreaterThanOrEqual(4.5);
-    for (const n of [4, 5]) expect(contrast(token(`heat-${n}`), token('panel'))).toBeGreaterThanOrEqual(4.5);
+    for (const n of [1, 2, 3]) expect(contrast(token(`heat-${n}`), token('text'))).toBeGreaterThanOrEqual(4.5);
+    for (const n of [4, 5]) expect(contrast(token(`heat-${n}`), token('on-orange'))).toBeGreaterThanOrEqual(4.5);
   });
-  it('text tokens are at least 4.5:1 on both surfaces', () => {
-    for (const t of ['ink', 'ink-2', 'accent']) for (const bg of ['paper', 'panel']) expect(contrast(token(t), token(bg))).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(token('panel'), token('accent'))).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(token('panel'), token('accent-deep'))).toBeGreaterThanOrEqual(4.5);
+  it('text is at least 4.5:1 and control borders 3:1 on every surface', () => {
+    for (const bg of ['bg', 'panel', 'strong']) {
+      for (const t of ['text', 'text-2', 'orange', 'data', 'better', 'danger']) expect(contrast(token(t), token(bg)), `${t} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(token('border'), token(bg)), `border on ${bg}`).toBeGreaterThanOrEqual(3);
+    }
+    for (const fill of ['orange', 'orange-hover', 'danger']) expect(contrast(token('on-orange'), token(fill))).toBeGreaterThanOrEqual(4.5);
+  });
+  it('colours come from the tokens only', () => {
+    expect(base).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(|gradient\(/i);
   });
 });

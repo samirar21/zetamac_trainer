@@ -32,7 +32,7 @@ export function ConfirmDialog({ title, children, confirm, danger, cancel, onConf
           {cancel}
         </Button>
         <Button
-          variant={danger ? 'danger' : 'primary'}
+          variant={danger ? 'danger' : 'secondary'}
           onClick={() => {
             onConfirm();
             ref.current?.close();

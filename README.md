@@ -50,7 +50,7 @@ The app auto-detects a touch-only device as `mobile` and shows the built-in keyp
 
 - **Score trend:** each Classic run, with a rolling 10-run average and your personal best. Can be filtered by device.
 - **Operation breakdown:** median, p90, error rate, hesitation and execution time for +, −, ×, ÷.
-- **Times table:** your average time for every multiplication (or division) from 2 to 12, printed in each cell, with larger numbers grouped as 13–20, 21–50 and 51–100. 7×8 and 8×7 count as the same problem; for ÷, rows are divisors and columns are answers. Darker red is slower, relative to your own median. Select a cell to drill that problem, its division forms and its neighbors for one minute.
+- **Times table:** your average time for every multiplication (or division) from 2 to 12, printed in each cell, with larger numbers grouped as 13–20, 21–50 and 51–100. 7×8 and 8×7 count as the same problem; for ÷, rows are divisors and columns are answers. Orange is slower, relative to your own median. Select a cell to drill that problem, its division forms and its neighbors for one minute.
 - **Addition/subtraction categories:** carry vs no carry, double carry, borrow vs no borrow, both operands > 50, crosses 100, ones digits sum to 10, subtracting from a round number, 1-digit operand.
 - **Slowest problems:** specific facts seen at least twice, ranked by average time.
 - **Hesitation vs execution:** splits time to first key from typing time, per operation.

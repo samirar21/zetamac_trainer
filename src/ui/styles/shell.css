@@ -3,23 +3,27 @@
 /* A full screen tall even while a page loads, so the footer never jumps. */
 .main { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: calc(100svh - var(--nav)); }
 .main:focus { outline: none; }
-.skip { position: fixed; left: var(--s4); top: var(--s2); z-index: 10; padding: var(--s3) var(--s4); border-radius: var(--r-control); background: var(--ink); color: var(--panel); font-weight: 700; transform: translateY(-300%); }
+.skip { position: fixed; left: var(--s4); top: var(--s2); z-index: 10; padding: var(--s3) var(--s4); border-radius: var(--r-control); background: var(--text); color: var(--bg); font-weight: 700; transform: translateY(-300%); }
 .skip:focus { transform: none; }
 
 .nav { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); height: var(--nav); flex: none; padding: 0 var(--gutter); }
-.nav .wordmark { display: inline-flex; align-items: center; min-height: var(--tap); margin-right: auto; color: var(--ink); font-weight: 700; font-size: 18px; text-decoration: none; white-space: nowrap; }
-.nav span > a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--ink); font-weight: 600; white-space: nowrap; text-underline-offset: 5px; }
-.nav .wordmark, .foot a { transition: color var(--d-color) var(--ease); }
-@media (hover: hover) and (pointer: fine) { .nav .wordmark:hover, .foot a:hover { color: var(--accent); } }
-.nav .wordmark:focus-visible, .foot a:focus-visible { color: var(--accent); }
+.nav .wordmark { display: inline-flex; align-items: center; min-height: var(--tap); margin-right: auto; color: var(--text); font-weight: 700; font-size: 18px; text-decoration: none; white-space: nowrap; }
+.nav-account a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--text); font-weight: 600; white-space: nowrap; text-underline-offset: 5px; }
+.nav .wordmark, .nav-account a, .foot a { transition: color var(--d-color) var(--ease); }
+@media (any-hover: hover) { .nav .wordmark:hover, .nav-account a:hover, .foot a:hover { color: var(--orange); } }
+.nav .wordmark:focus-visible, .nav-account a:focus-visible, .foot a:focus-visible { color: var(--orange); }
 @media (max-width: 520px) {
-  .nav { gap: var(--s2); }
-  .nav .tab { padding: 0 var(--s2); }
+  .nav { gap: var(--s1); }
+  .nav .tabs { flex-wrap: nowrap; }
+  .nav .tab { padding: 0 6px; }
+  .nav .btn-row { padding: 0 var(--s2); }
   .wordmark-end { display: none; }
 }
+/* The smallest phones: Play already leads home. */
+@media (max-width: 359px) { .nav .wordmark { display: none; } .nav { justify-content: space-between; } }
 
-.foot { display: flex; gap: var(--s5); padding: var(--s5) var(--gutter); font-size: var(--t-note); }
-.foot a { display: inline-flex; align-items: center; min-height: var(--tap); min-width: var(--tap); color: var(--ink-2); text-decoration: none; }
+.foot { border-top: 1px solid var(--line); display: flex; gap: var(--s5); padding: var(--s5) var(--gutter); font-size: var(--t-note); }
+.foot a { display: inline-flex; align-items: center; min-height: var(--tap); min-width: var(--tap); color: var(--text-2); text-decoration: none; }
 
 /* page not found, something failed */
 .message { padding: 17svh var(--gutter) var(--s8); }
