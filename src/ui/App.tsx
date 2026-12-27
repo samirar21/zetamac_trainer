@@ -7,6 +7,7 @@ import { Tabs } from './kit/Tabs';
 import { loadPrefs, savePrefs, type Prefs } from './prefs';
 import { AccountLink } from './components/AccountLink';
 import { RouteLink } from './components/RouteLink';
+import { DataShell, ProgressShell } from './components/PageShell';
 import { FailureBoundary } from './components/Failure';
 import { requestSync } from '../sync/scheduler';
 import { applyUpdate, onUpdateAvailable, updateAvailable } from '../pwa';
@@ -32,6 +33,15 @@ export function App() {
   const setPrefs = useCallback((p: Prefs) => {
     setPrefsState(p);
     savePrefs(p);
+  }, []);
+
+  // A link to a section (/#how): the browser looked for it before the page was drawn, so go there now. Once per
+  // load only; the address keeps its hash, and coming back from a round must not jump.
+  useEffect(() => {
+    const el = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (!el) return;
+    el.scrollIntoView();
+    el.focus({ preventScroll: true });
   }, []);
 
   // Background sync on load; never during a run.
@@ -95,7 +105,7 @@ export function App() {
         <FailureBoundary key={route}>
           {route === 'play' && <PlayPage key={visit} prefs={prefs} setPrefs={setPrefs} onRunningChange={setRunning} onRunSaved={onRunSaved} />}
           {route === 'missing' && <NotFoundPage />}
-          <Suspense fallback={<p className="page quiet">Loading…</p>}>
+          <Suspense fallback={route === 'dashboard' ? <ProgressShell /> : route === 'data' ? <DataShell /> : <div className="page" aria-busy="true" />}>
             {route === 'dashboard' && <DashboardPage />}
             {route === 'data' && <DataPage />}
             {(route === 'privacy' || route === 'terms') && <LegalPage doc={route} />}

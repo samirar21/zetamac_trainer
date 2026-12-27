@@ -22,6 +22,7 @@ const tens = (n: number) => Math.floor(n / 10) % 10;
 /** Addition/subtraction feature predicates, all derived from generator operands a, b (sum n = a+b). */
 export const addFeatures = {
   carry: (a: number, b: number) => ones(a) + ones(b) >= 10,
+  noCarry: (a: number, b: number) => ones(a) + ones(b) < 10,
   doubleCarry: (a: number, b: number) => ones(a) + ones(b) >= 10 && tens(a) + tens(b) + 1 >= 10,
   bothOver50: (a: number, b: number) => a > 50 && b > 50,
   cross100: (a: number, b: number) => a < 100 && b < 100 && a + b >= 100,
@@ -32,6 +33,7 @@ export const addFeatures = {
 export const subFeatures = {
   /** (a+b) − a: borrow when the minuend's ones digit is smaller than the subtrahend's. */
   borrow: (a: number, b: number) => ones(a + b) < ones(a),
+  noBorrow: (a: number, b: number) => ones(a + b) >= ones(a),
   bothOver50: (a: number, b: number) => a > 50 && b > 50,
   /** Minuend ≥ 100, result drops below 100. */
   cross100: (a: number, b: number) => a + b >= 100 && b < 100 && a < 100,

@@ -3,7 +3,7 @@ import { hrefOf, navigate, preload, type Route } from '../router';
 
 /**
  * Every button on the site. Rules: DESIGN.md → Buttons.
- * primary: the main action. secondary: everything else, fills with the accent on hover. danger: deletes things.
+ * primary: solid orange, one per screen. secondary: outlined, orange sweeps across it on hover. danger: deletes things.
  * choice: a number that can be on or off (aria-pressed), for picking several.
  */
 export type Variant = 'primary' | 'secondary' | 'danger' | 'choice';

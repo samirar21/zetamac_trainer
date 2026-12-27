@@ -48,9 +48,9 @@ The app auto-detects a touch-only device as `mobile` and shows the built-in keyp
 
 ## Progress
 
-- **Score trend:** each Classic run, with a rolling 10-run average and your personal best. Can be filtered by device.
+- **Score trend:** each Classic run, with a rolling 10-run average, your personal best and the score tiers. Show the last 10, the last 30 or all of them. Point at a round (or drag a finger, or use the arrow keys) to read it; select it to see its problems and drill the slowest three. Can be filtered by device.
 - **Operation breakdown:** median, p90, error rate, hesitation and execution time for +, −, ×, ÷.
-- **Times table:** your average time for every multiplication (or division) from 2 to 12, printed in each cell, with larger numbers grouped as 13–20, 21–50 and 51–100. 7×8 and 8×7 count as the same problem; for ÷, rows are divisors and columns are answers. Darker red is slower, relative to your own median. Select a cell to drill that problem, its division forms and its neighbors for one minute.
+- **Times table:** your average time for every multiplication (or division) from 2 to 12, printed in each cell, with larger numbers grouped as 13–20, 21–50 and 51–100. 7×8 and 8×7 count as the same problem; for ÷, rows are divisors and columns are answers. Orange is slower, relative to your own median. Select a cell to drill that problem, its division forms and its neighbors for one minute.
 - **Addition/subtraction categories:** carry vs no carry, double carry, borrow vs no borrow, both operands > 50, crosses 100, ones digits sum to 10, subtracting from a round number, 1-digit operand.
 - **Slowest problems:** specific facts seen at least twice, ranked by average time.
 - **Hesitation vs execution:** splits time to first key from typing time, per operation.
@@ -60,38 +60,27 @@ The app auto-detects a touch-only device as `mobile` and shows the built-in keyp
 
 Filters: device, problems from (all modes or Classic only), and window (last 500 / 2,000 problems or all time).
 
-## How weakness scoring works (Drill)
+## What "slowest" means
 
-For each category and each specific fact, the app looks at your last 3,000 attempts, weighted by exponential decay with a half-life of 500 attempts, so recent attempts count more. From these it computes:
+One ranking (`src/analytics/slowest.ts`) decides what you're slowest on. The scoreboard, drills and the copied report all use it:
 
-- weighted median solve time
-- weighted error rate (any wrong-prefix event or backspace)
-- effective sample size (the sum of the weights)
+- plain median time to a correct answer, over your last 2,000 problems on this device
+- only types with at least 3 correct answers
+- only types slower than your overall median
 
-Sparse keys are pulled toward their parent: fact → cell (e.g. ×7 with the other factor 13–20) → ×7 → all ×. This stops one slow attempt from dominating. The final score is:
+Mistakes have no extra penalty, because the time spent fixing them is already counted. **Where you lose points** on Progress uses the same types but orders them by points: how slow a type is times how often it comes up. **Slowest problems** lists single problems, such as 7 × 8, by average time once they have come up twice.
 
-```
-weakness = (time estimate ÷ your overall median) × (1 + 2·error rate) ÷ (1 + 2·overall error rate)
-```
+In a drill, 70% of problems are weak ones: mostly drawn from these types (the slower, the more often), and a quarter from single problems known to be slow. The rest are Classic. Until there is anything to rank, a drill is plain Classic.
 
-1.00 means average. Sampling weight is `(weakness − 0.8)²`, so weak areas dominate the draw.
-
-Your brief suggested about 500 attempts. I used a wider window with a 500-attempt half-life instead, because rare cells like ×7 with the other factor 13–20 are only about 0.2% of Classic problems and need more history.
-
-**Graduation:** a category graduates once its estimated median is below your target. You choose the target in the Drill tab:
-- your overall median (default)
-- 90%, 80% or 70% of it
-- a fixed number of milliseconds
-
-Graduated categories are sampled at 15% of their normal weight.
+**Target time:** your overall median by default, or 90%, 80% or 70% of it, or a fixed number of milliseconds.
 
 **Spaced repetition:** a fact you miss, or answer slower than 1.5× the target, comes back after 3 problems. If you then get it right, it comes back after 10, then after 30. After that it carries over to your next drill session, and then 1, 3 and 7 days later before retiring. Facts still pending when a session ends are due at the start of the next one.
 
-**Post-drill summary:** shows which categories got at least 5% faster than their pre-drill estimate, which ones are still above target, and which newly graduated.
+**Post-drill summary:** shows which categories got at least 5% faster than their pre-drill estimate, and which ones are still above target.
 
 ## Export
 
-- **Export report** (Dashboard) copies a plain-text summary of about 130 lines to the clipboard. It includes your score trend, operation stats, projected score with the categories worth the most points, worst categories, add/sub categories, bucketed heatmaps, the slowest 25 facts, and hesitation stats. Paste it into Claude and ask for a training plan.
+- **Export report** (Dashboard) copies a plain-text summary of about 130 lines to the clipboard. It includes your score trend, operation stats, projected score with the categories worth the most points, slowest types, add/sub categories, bucketed heatmaps, the slowest 25 facts, and hesitation stats. Paste it into Claude and ask for a training plan.
 - **Data & sync** page:
   - Full JSON backup, plus attempts and sessions as CSV.
   - Import of JSON or CSV. Imports merge by id and never duplicate or overwrite anything.

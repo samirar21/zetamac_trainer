@@ -23,8 +23,6 @@ interface Props {
   onDrill: (spec: FocusSpec) => void;
 }
 
-const mmss = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
-
 /** Score, change from best, the three slowest problems, one main action. Nothing else. */
 export function EndScreen({ result, aborted, drill, onRestart, onReady, onDrill }: Props) {
   const { session, attempts } = result;
@@ -82,7 +80,6 @@ export function EndScreen({ result, aborted, drill, onRestart, onReady, onDrill 
   }, [drill, attempts]);
 
   const newBest = classic && !aborted && typeof prior === 'number' && session.score > prior;
-  const played = attempts.reduce((t, a) => t + a.elapsedMs, 0) / 1000;
   return (
     <section className="result" aria-label="Result">
       <h1 className="result-score" aria-label={`Score ${session.score}`}>
@@ -91,14 +88,14 @@ export function EndScreen({ result, aborted, drill, onRestart, onReady, onDrill 
       </h1>
       <p className="lead result-change" role="status">
         {aborted ? (
-          `Stopped after ${mmss(played)}, so this round doesn’t count.`
+          'Score not saved. Your answer times still count.'
         ) : !classic ? (
           <DrillLine s={drillSummary} custom={session.mode === 'custom'} />
         ) : prior === undefined ? null : prior === null ? (
           'Your first score. The next round is measured against it.'
         ) : session.score > prior ? (
           <>
-            <span className="own">New best</span>, {session.score - prior} above your last best of {prior}.
+            <span className="better">New best</span>, {session.score - prior} above your last best of {prior}.
           </>
         ) : session.score === prior ? (
           <>

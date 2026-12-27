@@ -2,13 +2,15 @@ import { B_BUCKETS, bucketOf, factKey, isLeafCategory, tagProblem } from '../cor
 import type { Attempt, DeviceType, Op, Session } from '../core/types';
 import { OPS } from '../core/types';
 import { classicShare } from './classicDist';
-import { cappedMean, median, quantile, rollingMean } from './stats';
+import { MIN_ANSWERS, cappedMean, median, quantile, rollingMean } from './stats';
 
 export const solveTime = (a: Attempt): number | null => (a.finished ? a.timeToCorrectMs : null);
 export const hadError = (a: Attempt): boolean => a.wrongPrefixEvents > 0;
 
 // ---------- Score trend ----------
 export interface TrendPoint {
+  /** The round's id. */
+  id: string;
   i: number;
   t: number;
   score: number;
@@ -25,7 +27,7 @@ export function scoreTrend(sessions: readonly Session[], device?: DeviceType): T
   let best = -Infinity;
   return s.map((x, i) => {
     best = Math.max(best, x.score);
-    return { i, t: x.startedAt, score: x.score, avg10: avg[i], best, device: x.device };
+    return { id: x.id, i, t: x.startedAt, score: x.score, avg10: avg[i], best, device: x.device };
   });
 }
 
@@ -181,14 +183,14 @@ export interface Opportunity {
  * right-skewed. "Points left on the table" shifts one category's median down to the overall median and
  * recomputes: points = T/(μ − share·Δ) − T/μ.
  */
-export function projectScore(attempts: readonly Attempt[], durationSec = 120, minN = 5): Projection | null {
+export function projectScore(attempts: readonly Attempt[], durationSec = 120, minN = MIN_ANSWERS): Projection | null {
   const byOp = opBreakdown(attempts);
   const overallMedianMs = byOp.all.median;
   const perOp = {} as Projection['perOp'];
   let sum = 0;
   for (const op of OPS) {
     const s = byOp[op];
-    if (s.nTimed < 3) return null;
+    if (s.nTimed < MIN_ANSWERS) return null;
     perOp[op] = { mean: s.mean, median: s.median, n: s.nTimed };
     sum += s.mean;
   }

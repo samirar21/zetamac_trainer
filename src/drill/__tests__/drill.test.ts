@@ -3,6 +3,7 @@ import { SpacedQueue } from '../spaced';
 import { buildDrillPlan, DrillSource, poolSampler, weaknessSampler } from '../drillSource';
 import { focusPool } from '../focus';
 import { computeWeakness } from '../../analytics/weakness';
+import { slowTypes } from '../../analytics/slowest';
 import { simulateSessions } from '../../testing/simulate';
 import { seededRng } from '../../core/rng';
 import { factKey, subFeatures, addFeatures } from '../../core/categories';
@@ -60,7 +61,7 @@ describe('DrillSource', () => {
   const w = computeWeakness(attempts);
 
   it('oversamples weak areas (~70% weakness, 30% classic)', () => {
-    const plan = buildDrillPlan(w);
+    const plan = buildDrillPlan(slowTypes(attempts), w);
     const rng = seededRng(4);
     const src = new DrillSource(weaknessSampler(plan, 0.25), { weakShare: 0.7, factShare: 0.25, slowMs: 1e9, rng });
     let slowArea = 0;

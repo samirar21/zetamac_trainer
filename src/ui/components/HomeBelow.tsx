@@ -33,38 +33,38 @@ export function HomeBelow({ best, onDrill, onPlay }: { best: number | null; onDr
     <div className="about">
       <Hook />
 
-      <section id="how" className="how-section" tabIndex={-1} aria-label="How it works">
-        <ul className="how">
-          <li>
-            <p className="lead">Every answer is timed from the moment the problem appears.</p>
-            <Scene id="how:timed" className="how-problem">
-              {(playing) => <TimedAnswer playing={playing} />}
-            </Scene>
-          </li>
-          <li>
-            <p className="lead">Your slow problems stand out on a times table.</p>
-            <Scene id="how:table" className="how-fig how-print">
-              {() => (
-                <>
-                  <TimesTable table={EXAMPLE_TABLE} op="mul" limits={LIMITS} rows={[6, 7, 8]} onDrill={onDrill} label="Example times table" compact />
-                  <p className="note quiet">Example times. Select one to try its drill.</p>
-                </>
-              )}
-            </Scene>
-          </li>
-          <li>
-            <p className="lead">A drill brings them back, mixed with their neighbors, until you’re fast.</p>
-            <Scene id="how:drill" className="how-drill">
-              {() =>
-                drill.map((d, i) => (
-                  <span key={i} style={{ '--i': i } as CSSProperties}>
-                    {d}
-                  </span>
-                ))
-              }
-            </Scene>
-          </li>
-        </ul>
+      <section id="how" className="how" tabIndex={-1} aria-labelledby="how-1">
+        <p className="lead" id="how-1">
+          Every answer is timed from the moment the problem appears.
+        </p>
+        <Scene id="how:timed" className="how-problem">
+          {(playing) => <TimedAnswer playing={playing} />}
+        </Scene>
+      </section>
+
+      <section className="how-table" aria-labelledby="how-2">
+        <p className="lead" id="how-2">
+          Your slow problems stand out on a times table.
+        </p>
+        <Scene id="how:table" className="how-print">
+          {() => <TimesTable table={EXAMPLE_TABLE} op="mul" limits={LIMITS} rows={[6, 7, 8]} onDrill={onDrill} label="Example times table" compact />}
+        </Scene>
+        <p className="note quiet">Example times. Select one to try its drill.</p>
+      </section>
+
+      <section className="how" aria-labelledby="how-3">
+        <p className="lead" id="how-3">
+          A drill brings them back, mixed with their neighbors, until you’re fast.
+        </p>
+        <Scene id="how:drill" className="how-drill">
+          {() =>
+            drill.map((d, i) => (
+              <span key={i} style={{ '--i': i } as CSSProperties}>
+                {d}
+              </span>
+            ))
+          }
+        </Scene>
       </section>
 
       <section aria-labelledby="scale-h">
@@ -76,16 +76,24 @@ export function HomeBelow({ best, onDrill, onPlay }: { best: number | null; onDr
       </section>
 
       <section className="story" aria-labelledby="about-h">
-        <h2 id="about-h" className="h2">
-          About
-        </h2>
-        {/* The owner's words. Do not edit. */}
-        <p>I kept seeing quant finance and computer research demons flex their 120+ Zetamac scores, and I had no idea what a Zetamac score even was.</p>
-        <p>So I opened it, scored a 23 on my first go, and had to pull out a calculator for <span className="nowrap">56 × 12</span>. Turns out there are genuinely levels to this.</p>
-        <p>Now I do 15 minutes as a brain warmup before I start homework, play the Krillion, or check my inbox. I built this version to find the problems I'm slow on and drill them until I'm not.</p>
-        <Button variant="primary" onClick={onPlay}>
-          Play
-        </Button>
+        <div>
+          <h2 id="about-h" className="h2">
+            About
+          </h2>
+          <p className="story-first">
+            <b>23</b>
+            <span>my first score</span>
+          </p>
+        </div>
+        <div className="story-text">
+          {/* The owner's words. Do not edit. */}
+          <p>I kept seeing quant finance and computer research demons flex their 120+ Zetamac scores, and I had no idea what a Zetamac score even was.</p>
+          <p>So I opened it, scored a 23 on my first go, and had to pull out a calculator for <span className="nowrap">56 × 12</span>. Turns out there are genuinely levels to this.</p>
+          <p>Now I do 15 minutes as a brain warmup before I start homework, play the Krillion, or check my inbox. I built this version to find the problems I'm slow on and drill them until I'm not.</p>
+          <Button variant="primary" onClick={onPlay}>
+            Play
+          </Button>
+        </div>
       </section>
     </div>
   );
@@ -102,7 +110,7 @@ function Hook() {
           <span>
             <Words text="Most trainers give you random problems." />{' '}
           </span>
-          <span>
+          <span className="hook-turn">
             <Words text="This one finds the ones you're slow on and drills them." />
           </span>
         </h2>
@@ -111,7 +119,7 @@ function Hook() {
   );
 }
 
-/** 7 × 8 answered in front of you: the clock runs, the digits land, the time stays in red. */
+/** 7 × 8 answered in front of you: the clock runs, the digits land, the time stays in orange. */
 function TimedAnswer({ playing }: { playing: boolean }) {
   const time = useRef<HTMLSpanElement>(null);
   useTween(playing, 1500, 250, (t) => {

@@ -3,7 +3,8 @@ import type { Attempt, DeviceType, Session } from '../core/types';
 import { OPS, OP_SYMBOL } from '../core/types';
 import { bucketHeatmap, categoryStats, opBreakdown, projectScore, scoreTrend, slowestFacts } from './dashboard';
 import { B_BUCKETS } from '../core/categories';
-import { computeWeakness } from './weakness';
+import { slowTypes } from './slowest';
+import { MIN_ANSWERS } from './stats';
 
 const s1 = (ms: number) => (Number.isFinite(ms) ? (ms / 1000).toFixed(2) : '—');
 const pct = (x: number) => (Number.isFinite(x) ? `${(x * 100).toFixed(1)}%` : '—');
@@ -72,11 +73,11 @@ export function buildReport(attempts: readonly Attempt[], sessions: readonly Ses
     L.push('');
   }
 
-  // Weakness
-  const w = computeWeakness(recent);
-  L.push('== WORST CATEGORIES (weakness score: 1.00 = average; time & error weighted, recent-weighted) ==');
-  for (const c of w.categories.filter((c) => isLeafCategory(c.key) && c.n >= 3).slice(0, 20)) {
-    L.push(`  ${c.weakness.toFixed(2)}  ${pad(categoryLabel(c.key), 40)} median ${s1(c.medianMs)}  err ${pct(c.errorRate)}  n=${c.n}`);
+  // Slowest types
+  const slow = slowTypes(recent);
+  L.push(`== SLOWEST TYPES (median time, at least ${MIN_ANSWERS} correct answers, slower than your overall median of ${s1(slow.overallMs)} s) ==`);
+  for (const c of slow.types.slice(0, 20)) {
+    L.push(`  ${(c.medianMs / slow.overallMs).toFixed(2)}x  ${pad(categoryLabel(c.key), 40)} median ${s1(c.medianMs)}  n=${c.n}`);
   }
   L.push('');
 

@@ -1,26 +1,42 @@
-import { categoryLabel, isLeafCategory } from '../core/categories';
-import type { DeviceType } from '../core/types';
-import { computeWeakness } from '../analytics/weakness';
-import { subjectFor } from '../analytics/verdict';
+import type { DeviceType, GameSettings, Session } from '../core/types';
+import { sameRound } from '../core/settings';
+import { slowName, slowTypes } from '../analytics/slowest';
+import { focusLabel, type FocusSpec } from '../drill/focus';
 import { loadHistory } from '../drill/launch';
-import { classicScores } from '../logging/repo';
+import { focusPresetFor } from '../drill/preset';
+import { allSessions } from '../logging/repo';
 
-/** What a returning player sees on the first screen. */
+/** What the scoreboard shows a returning player. */
 export interface Standing {
-  /** Best finished Classic score on this kind of device. */
-  best: number | null;
-  /** Weakest problem type by the same scoring the adaptive drill uses, or null if nothing stands out. */
-  weakest: string | null;
+  /** Finished rounds on this kind of device. */
+  finished: Session[];
+  /** Top of the shared ranking, with the drill it starts, or null when nothing qualifies yet. */
+  slowest: { name: string; drill: FocusSpec } | null;
   played: boolean;
 }
 
 export async function loadStanding(device: DeviceType): Promise<Standing> {
-  const [scores, history] = await Promise.all([classicScores(device), loadHistory(device)]);
-  const top = computeWeakness(history).categories.find((c) => isLeafCategory(c.key) && c.n >= 3 && c.weakness > 1.05);
-  const name = top ? subjectFor([top.key], categoryLabel) : null;
+  const [sessions, history] = await Promise.all([allSessions(), loadHistory(device)]);
+  const top = slowTypes(history).types[0];
+  const drill = top && focusPresetFor([top.key]);
   return {
-    best: scores.length ? Math.max(...scores.map((s) => s.score)) : null,
-    weakest: name && name[0].toLowerCase() + name.slice(1),
-    played: scores.length > 0 || history.length > 0,
+    finished: sessions.filter((s) => !s.aborted && s.device === device),
+    slowest: drill ? { name: slowName(top.key), drill } : null,
+    played: sessions.length > 0 || history.length > 0,
   };
+}
+
+/** The round that Start would play. */
+export type Upcoming = { mode: 'classic' } | { mode: 'custom'; settings: GameSettings } | { mode: 'drill'; durationSec: number } | { mode: 'focus'; durationSec: number; focus: FocusSpec };
+
+/** Best score among rounds like the one coming up. A 5-minute drill never competes with a 1-minute one. */
+export function bestOf(finished: readonly Session[], next: Upcoming): number | null {
+  const like = finished.filter((s) => {
+    if (s.mode !== next.mode) return false;
+    if (next.mode === 'custom') return sameRound(s.settings, next.settings);
+    if (next.mode === 'drill') return s.durationSec === next.durationSec;
+    if (next.mode === 'focus') return s.durationSec === next.durationSec && s.label === focusLabel(next.focus);
+    return true;
+  });
+  return like.length ? Math.max(...like.map((s) => s.score)) : null;
 }

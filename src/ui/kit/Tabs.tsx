@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState, type FocusEvent, type MouseEvent, type PointerEvent } from 'react';
 import { D, EASE, calm } from '../motion';
 
 export interface Tab<T> {
@@ -17,8 +17,8 @@ interface Props<T> {
   onIntent?: (id: T) => void;
   label?: string;
   labelledBy?: string;
-  /** nav: links. group: buttons. radio: one choice, moved with the arrow keys. */
-  kind?: 'nav' | 'group' | 'radio';
+  /** nav: links. group: buttons. */
+  kind?: 'nav' | 'group';
   className?: string;
 }
 
@@ -99,15 +99,6 @@ export function Tabs<T extends string | number>({ items, value, onSelect, onInte
     onFocus: (e: FocusEvent) => (e.target as HTMLElement).matches(':focus-visible') && approach(idOf(e.target)),
     onBlur: (e: FocusEvent) => !root.current?.contains(e.relatedTarget as Node | null) && setNear(null),
   };
-  const arrows = (e: KeyboardEvent) => {
-    const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
-    if (kind !== 'radio' || !d) return;
-    e.preventDefault();
-    const i = items.findIndex((t) => t.id === value);
-    const next = items[(i + d + items.length) % items.length];
-    onSelect(next.id);
-    root.current?.querySelector<HTMLElement>(`[data-tab="${next.id}"]`)?.focus();
-  };
 
   const inner = (
     <>
@@ -139,7 +130,7 @@ export function Tabs<T extends string | number>({ items, value, onSelect, onInte
           );
         }
         return (
-          <button key={t.id} type="button" {...shared} {...(kind === 'radio' ? { role: 'radio', 'aria-checked': on, tabIndex: on ? 0 : -1 } : { 'aria-pressed': on })} onClick={() => onSelect(t.id)}>
+          <button key={t.id} type="button" {...shared} aria-pressed={on} onClick={() => onSelect(t.id)}>
             {text}
           </button>
         );
@@ -148,7 +139,7 @@ export function Tabs<T extends string | number>({ items, value, onSelect, onInte
     </>
   );
   return (
-    <div ref={root} className={`tabs ${className}`} role={kind === 'radio' ? 'radiogroup' : kind === 'nav' ? 'navigation' : 'group'} aria-label={label} aria-labelledby={labelledBy} onKeyDown={arrows} {...handlers}>
+    <div ref={root} className={`tabs ${className}`} role={kind === 'nav' ? 'navigation' : 'group'} aria-label={label} aria-labelledby={labelledBy} {...handlers}>
       {inner}
     </div>
   );

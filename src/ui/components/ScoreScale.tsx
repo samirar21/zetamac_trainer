@@ -1,24 +1,19 @@
 import { useRef, type CSSProperties } from 'react';
 import { ease, useScene, useTween } from '../motion';
+import { TIERS } from '../tiers';
 
-const BANDS = [
-  { from: 0, range: 'Under 40', name: 'Building the basics' },
-  { from: 40, range: '40\u201354', name: 'Solid baseline' },
-  { from: 55, range: '55\u201369', name: 'Competitive' },
-  { from: 70, range: '70\u201399', name: 'Excellent' },
-  { from: 100, range: '100+', name: 'Elite' },
-];
 const FIRST_SCORE = 23;
 const END = 125;
 /** Position along the line, 0 to 1. The stylesheet lays it out across on wide screens and down on phones. */
 const at = (n: number) => ({ '--p': Math.min(n, END) / END }) as CSSProperties;
 
 /**
- * Score ranges on one ruled line. On the first look the line draws itself, then the marker runs from my first
- * score to the player's best, counting as it goes (or up to my first score when there is no best yet).
+ * Score ranges as one thick bar in five steps of blue. On the first look the bar draws itself, then the marker runs from my first
+ * score to the player's best, counting as it goes. With no best yet, my first score slides into place; its number
+ * is a fact, so it never counts.
  */
 export function ScoreScale({ best }: { best: number | null }) {
-  const [ref, scene] = useScene<HTMLDivElement>('scale', 0.4);
+  const [ref, scene] = useScene<HTMLDivElement>('scale');
   const runner = useRef<HTMLDivElement>(null);
   const count = useRef<HTMLElement>(null);
   const trail = useRef<HTMLDivElement>(null);
@@ -35,15 +30,19 @@ export function ScoreScale({ best }: { best: number | null }) {
   const flips = best === null || best < FIRST_SCORE || best > END - 15;
   const mine = (
     <>
-      <b ref={best === null ? count : undefined}>{FIRST_SCORE}</b>my first score
+      <b>{FIRST_SCORE}</b>my first score
     </>
   );
   return (
     <div ref={ref} className={`is-${scene}`}>
       <div className="scale" aria-hidden="true">
-        <div className="scale-line" />
-        {BANDS.map((b) => (
-          <div key={b.from} className={`scale-band ${b.from ? '' : 'is-zero'}`} style={at(b.from)}>
+        <div className="scale-bar">
+          {TIERS.map((b, i) => (
+            <i key={b.from} style={{ flexGrow: (TIERS[i + 1]?.from ?? END) - b.from }} />
+          ))}
+        </div>
+        {TIERS.map((b) => (
+          <div key={b.from} className="scale-band" style={at(b.from)}>
             <b>{b.range}</b>
             <span className="quiet">{b.name}</span>
           </div>
@@ -69,7 +68,7 @@ export function ScoreScale({ best }: { best: number | null }) {
         </div>
       </div>
       <p className="sr-only">
-        {BANDS.map((b) => `${b.range}: ${b.name}`).join('. ')}. My first score was {FIRST_SCORE}.{best !== null && ` Your best is ${best}.`}
+        {TIERS.map((b) => `${b.range}: ${b.name}`).join('. ')}. My first score was {FIRST_SCORE}.{best !== null && ` Your best is ${best}.`}
       </p>
     </div>
   );

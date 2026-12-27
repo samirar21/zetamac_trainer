@@ -272,8 +272,9 @@ export function GameScreen({ config, device, phoneKeyboard, onFinish, onAbort, o
             </div>
           }
         />
-        {native && (
-          <Button className="stop-native" onClick={() => handlers.current?.stop()}>
+        {/* The keypad has its own Stop key. With a keyboard, Esc stops, and the style sheet shows this only where there is a touch screen. */}
+        {!keypad && (
+          <Button className={`stop ${native ? '' : 'touch-only'}`} tabIndex={-1} onClick={() => handlers.current?.stop()}>
             Stop
           </Button>
         )}

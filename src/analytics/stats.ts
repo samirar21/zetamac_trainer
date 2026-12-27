@@ -1,5 +1,8 @@
 /** Small, allocation-light statistics helpers. All inputs may be unsorted. */
 
+/** Correct answers a type or a times-table cell needs before its time counts for anything. */
+export const MIN_ANSWERS = 3;
+
 export function quantile(values: readonly number[], q: number): number {
   if (values.length === 0) return NaN;
   const s = [...values].sort((a, b) => a - b);

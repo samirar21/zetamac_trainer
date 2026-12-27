@@ -5,35 +5,40 @@ export const calm = () => typeof matchMedia !== 'function' || matchMedia('(prefe
 
 /** Twins of the tokens in tokens.css. */
 export const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
-export const D = { fade: 150, tab: 180, data: 300 } as const;
+export const D = { fade: 150, tab: 180, data: 300, zoom: 420 } as const;
 /** The same curve for values stepped by hand. */
 export const ease = (t: number) => 1 - (1 - t) ** 4;
 
 const played = new Set<string>();
 
+/** The share of a section that has to be on screen before it plays (of the screen, for a section taller than it). */
+const SEEN = 0.1;
+
 /**
  * Plays a scene once per visit, when it scrolls into view. 'wait' = not seen yet, 'play' = running,
  * 'done' = show the final state with no animation (already played, or reduced motion).
- * `reach`: how far up the screen its top must come first, as a share of the height.
+ * It starts as soon as a tenth of it is visible, so nothing on screen stays blank while it waits.
  */
-export function useScene<T extends HTMLElement>(id: string, reach = 0.22): [RefObject<T | null>, 'wait' | 'play' | 'done'] {
+export function useScene<T extends HTMLElement>(id: string): [RefObject<T | null>, 'wait' | 'play' | 'done'] {
   const ref = useRef<T>(null);
   const [state, setState] = useState<'wait' | 'play' | 'done'>(() => (played.has(id) || calm() ? 'done' : 'wait'));
   useEffect(() => {
-    if (state !== 'wait' || !ref.current) return;
+    const el = ref.current;
+    if (state !== 'wait' || !el) return;
+    const seen = SEEN * Math.min(1, window.innerHeight / (el.offsetHeight || 1));
     const io = new IntersectionObserver(
       ([e]) => {
         const passed = e.boundingClientRect.bottom < 0;
-        if (!e.isIntersecting && !passed) return;
+        if (e.intersectionRatio < seen * 0.99 && !passed) return;
         played.add(id);
         setState(passed ? 'done' : 'play');
         io.disconnect();
       },
-      { rootMargin: `0px 0px -${Math.round(reach * 100)}% 0px` },
+      { threshold: seen },
     );
-    io.observe(ref.current);
+    io.observe(el);
     return () => io.disconnect();
-  }, [id, state, reach]);
+  }, [id, state]);
   return [ref, state];
 }
 
@@ -62,6 +67,7 @@ const FAINT = 0.2;
 
 /**
  * Lights the words of `ref` ([data-w]) from faint to full as the reader scrolls through a pinned section.
+ * --lit goes from 0 to 1 with it, for words that change colour as they light.
  * Tied to the scroll position, so it runs backwards too. Every word is lit before the section unpins.
  */
 export function useInk(ref: RefObject<HTMLElement | null>) {
@@ -85,7 +91,10 @@ export function useInk(ref: RefObject<HTMLElement | null>) {
       words.forEach((w, i) => {
         const o = FAINT + (1 - FAINT) * Math.min(1, Math.max(0, (head - i) / spread));
         const v = Math.round(o * 100) / 100;
-        if (v !== lit[i]) w.style.opacity = String((lit[i] = v));
+        if (v === lit[i]) return;
+        lit[i] = v;
+        w.style.opacity = String(v);
+        w.style.setProperty('--lit', `${Math.round(((v - FAINT) / (1 - FAINT)) * 100)}%`);
       });
     };
     const ask = () => (raf ||= requestAnimationFrame(draw));
@@ -96,7 +105,7 @@ export function useInk(ref: RefObject<HTMLElement | null>) {
       cancelAnimationFrame(raf);
       window.removeEventListener('scroll', ask);
       window.removeEventListener('resize', ask);
-      words.forEach((w) => (w.style.opacity = ''));
+      words.forEach((w) => w.removeAttribute('style'));
     };
   }, [ref]);
 }

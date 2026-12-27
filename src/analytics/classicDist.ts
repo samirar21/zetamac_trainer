@@ -56,7 +56,3 @@ export function classicShare(tag: string): number {
 export function classicPairs(tag: string): Pair[] {
   return classicDist().pairs.get(tag) ?? [];
 }
-
-export function allClassicTags(): string[] {
-  return [...classicDist().share.keys()];
-}

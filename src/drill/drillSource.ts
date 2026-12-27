@@ -1,12 +1,12 @@
 import type { ProblemSource, SourcedProblem } from '../core/engine';
-import { factKey, isLeafCategory, parseFactKey } from '../core/categories';
+import { factKey, parseFactKey } from '../core/categories';
 import { generateProblem, makeProblem } from '../core/generator';
 import { type Rng, defaultRng } from '../core/rng';
 import { CLASSIC_SETTINGS } from '../core/settings';
 import type { Attempt } from '../core/types';
-import { allClassicTags, classicPairs, type Pair } from '../analytics/classicDist';
+import { classicPairs, type Pair } from '../analytics/classicDist';
 import type { WeaknessResult } from '../analytics/weakness';
-import { weaknessOf } from '../analytics/weakness';
+import type { SlowType } from '../analytics/slowest';
 import { SpacedQueue } from './spaced';
 
 export interface Weighted<T> {
@@ -26,30 +26,21 @@ export function pickWeighted<T>(list: readonly Weighted<T>[], rng: Rng): T | nul
   return list[list.length - 1].item;
 }
 
-/** Sampling weight from a weakness score: average (1.0) ≈ 0.04, 1.5× ≈ 0.49, 2× ≈ 1.44. Graduated keys get 15%. */
-export function weightFromWeakness(weakness: number, graduated: boolean): number {
-  const w = Math.max(weakness - 0.8, 0.05) ** 2;
-  return graduated ? w * 0.15 : w;
-}
+/** Sampling weight from how many times slower than average something is: 1.0 ≈ 0.04, 1.5 ≈ 0.49, 2 ≈ 1.44. */
+export const slowWeight = (ratio: number): number => Math.max(ratio - 0.8, 0.05) ** 2;
 
 export interface DrillPlan {
   categories: Weighted<string>[];
   facts: Weighted<string>[];
 }
 
-/** Rank leaf categories and slow facts by sampling weight. */
-export function buildDrillPlan(w: WeaknessResult): DrillPlan {
-  const categories = allClassicTags()
-    .filter(isLeafCategory)
-    .map((key) => {
-      const e = w.byKey.get(key);
-      return { item: key, weight: weightFromWeakness(e ? e.weakness : weaknessOf(w, key), e?.graduated ?? false) };
-    })
-    .sort((a, b) => b.weight - a.weight);
+/** What a drill asks: the types of the shared ranking (analytics/slowest.ts), plus single problems known to be slow. */
+export function buildDrillPlan(slow: { overallMs: number; types: readonly SlowType[] }, w: WeaknessResult): DrillPlan {
+  const categories = slow.types.map((t) => ({ item: t.key, weight: slowWeight(t.medianMs / slow.overallMs) }));
   const facts = w.facts
-    .filter((f) => f.n >= 2 && f.weakness > 1.2 && !f.graduated && parseFactKey(f.key))
+    .filter((f) => f.n >= 2 && f.weakness > 1.2 && f.medianMs > slow.overallMs && !f.graduated && parseFactKey(f.key))
     .slice(0, 60)
-    .map((f) => ({ item: f.key, weight: weightFromWeakness(f.weakness, false) }));
+    .map((f) => ({ item: f.key, weight: slowWeight(f.weakness) }));
   return { categories, facts };
 }
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { counts } from '../../logging/repo';
+import { counts, solvedCount } from '../../logging/repo';
 import { getMeta } from '../../logging/db';
 import { clearLocalData } from '../../logging/ownership';
 import { attemptsCsv, buildBackup, download, importFile, sessionsCsv } from '../../io/exportImport';
@@ -7,6 +7,7 @@ import { getSyncStatus, onSyncStatus, requestSync, syncConfigured, type SyncStat
 import { authErrorFrom } from '../../sync/authReturn';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { RouteLink } from '../components/RouteLink';
+import { Stats } from '../components/PageShell';
 import { Button, ReportingButton } from '../kit/Button';
 import { Section, plural } from '../kit/kit';
 
@@ -16,6 +17,7 @@ const when = (t: number) => new Date(t).toLocaleString(undefined, { month: 'shor
 
 export default function DataPage() {
   const [c, setC] = useState<Counts | null>(null);
+  const [solved, setSolved] = useState<number | null>(null);
   const [blocked, setBlocked] = useState(false);
   const [lastSync, setLastSync] = useState<number | null>(null);
   const [status, setStatus] = useState<SyncStatus>(getSyncStatus);
@@ -28,6 +30,9 @@ export default function DataPage() {
     counts()
       .then((n) => (setC(n), setBlocked(false)))
       .catch(() => setBlocked(true));
+    solvedCount()
+      .then(setSolved)
+      .catch(() => undefined); // counts() reports it
     getMeta<number>('lastSyncAt')
       .then((t) => setLastSync(t ?? null))
       .catch(() => undefined);
@@ -43,6 +48,7 @@ export default function DataPage() {
   const stamp = new Date().toISOString().slice(0, 10);
   const signedIn = status.state === 'idle' || status.state === 'syncing' || (status.state === 'error' && !!status.email);
   const empty = c !== null && c.sessions === 0 && c.attempts === 0;
+  const unsaved = !syncConfigured || !c?.unsynced ? '' : signedIn ? `. ${plural(c.unsynced, 'record')} still to upload.` : '. Sign in to keep a copy online.';
   const save = (name: string, make: () => Promise<string>, type: string) => async () => {
     setExportError('');
     try {
@@ -54,34 +60,29 @@ export default function DataPage() {
   };
   const exports: [string, string, string, () => Promise<void>][] = [
     ['Full backup', 'Everything, in one file you can import on another device.', 'Download JSON', save(`zetamac-backup-${stamp}.json`, async () => JSON.stringify(await buildBackup()), 'application/json')],
-    ['Problems', 'One row for each problem, with every timing.', 'Download CSV', save(`zetamac-problems-${stamp}.csv`, attemptsCsv, 'text/csv')],
-    ['Rounds', 'One row for each round: score, type, settings and date.', 'Download CSV', save(`zetamac-sessions-${stamp}.csv`, sessionsCsv, 'text/csv')],
+    ['Problems', 'One row for each problem, with every timing.', 'Download problems CSV', save(`zetamac-problems-${stamp}.csv`, attemptsCsv, 'text/csv')],
+    ['Rounds', 'One row for each round: score, type, settings and date.', 'Download rounds CSV', save(`zetamac-sessions-${stamp}.csv`, sessionsCsv, 'text/csv')],
   ];
 
   return (
-    <div className="page is-reading">
-      <h1 className="h1">Data</h1>
-      <p className="lead page-lead">
+    <div className="page bands">
+      <header>
+        <h1 className="h1">Data</h1>
         {blocked ? (
-          'This browser is blocking site storage, so rounds can’t be saved. Allow storage for this site, then reload.'
-        ) : !c ? (
-          <span className="quiet">Counting your rounds…</span>
-        ) : empty ? (
-          'Nothing is saved in this browser yet. Play a round, or import a backup below.'
+          <p className="lead page-lead">This browser is blocking site storage, so rounds can’t be saved. Allow storage for this site, then reload.</p>
         ) : (
-          <>
-            <span className="own">{plural(c.sessions, 'round')}</span> and <span className="own">{plural(c.attempts, 'problem')}</span> are saved in this browser.
-            {syncConfigured && c.unsynced > 0 && (signedIn ? ` ${plural(c.unsynced, 'record')} still to upload.` : ' Sign in to keep a copy online.')}
-          </>
+          <Stats rounds={c && c.sessions} solved={solved}>
+            {empty ? 'Nothing is saved in this browser yet. Play a round, or import a backup below.' : `saved in this browser${unsaved}`}
+          </Stats>
         )}
-      </p>
+      </header>
 
       <Section id="account" title="Account">
-        {!syncConfigured ? <p>Online sync isn’t set up on this copy of the site. Use a backup file to move your rounds to another device.</p> : signedIn ? <SignedIn status={status} lastSync={lastSync} /> : <SignIn />}
+        <div className="box">{!syncConfigured ? <p>Online sync isn’t set up on this copy of the site. Use a backup file to move your rounds to another device.</p> : signedIn ? <SignedIn status={status} lastSync={lastSync} /> : <SignIn />}</div>
       </Section>
 
       <Section id="export" title="Export">
-        <ul className="rows">
+        <ul className="rows box">
           {exports.map(([name, what, action, run]) => (
             <li key={name}>
               <div>
@@ -113,12 +114,14 @@ export default function DataPage() {
       </Section>
 
       <Section id="clear" title="Clear history" note={signedIn ? 'Removes rounds from this browser. Synced rounds stay online and download again at the next sync.' : 'Deletes every round in this browser for good. Download a backup first if you might want them.'}>
-        <Button variant="danger" disabled={empty || blocked} onClick={() => setAsking(true)}>
-          Clear history
-        </Button>
-        <p className={`status ${cleared?.ok === false ? 'is-error' : ''}`} role="status">
-          {cleared?.text}
-        </p>
+        <div className="box">
+          <Button variant="danger" disabled={empty || blocked} onClick={() => setAsking(true)}>
+            Clear history
+          </Button>
+          <p className={`status ${cleared?.ok === false ? 'is-error' : ''}`} role="status">
+            {cleared?.text}
+          </p>
+        </div>
         {asking && (
           <ConfirmDialog
             title="Clear your history?"
@@ -133,7 +136,7 @@ export default function DataPage() {
                 .finally(refresh);
             }}
           >
-            {c && `${plural(c.sessions, 'round')} and ${plural(c.attempts, 'problem')} will be removed from this browser.`} {signedIn ? 'Synced rounds will download again.' : 'This can’t be undone.'}
+            {c && `${plural(c.sessions, 'round')} and ${plural(solved ?? c.attempts, 'problem')} will be removed from this browser.`} {signedIn ? 'Synced rounds will download again.' : 'This can’t be undone.'}
           </ConfirmDialog>
         )}
       </Section>
@@ -255,7 +258,7 @@ function SignIn() {
           Email
           <input name="email" className="field" type="email" required autoComplete="email" spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
-        <Button variant="primary" type="submit" disabled={busy !== null}>
+        <Button type="submit" disabled={busy !== null}>
           {busy === 'email' ? 'Sending…' : 'Email me a sign-in link'}
         </Button>
       </form>

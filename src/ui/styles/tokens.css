@@ -1,22 +1,33 @@
-/* Design tokens. Source of truth: DESIGN.md (direction "Timetable"). No raw colours or sizes elsewhere. */
+/* Design tokens. Source of truth: DESIGN.md. No raw colours or sizes elsewhere. */
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
-  /* colour: one blue-grey hue for every neutral, one red */
-  --paper: #DCE7EC;
-  --panel: #EDF3F5;
-  --rule: #A3B8C4;
-  --ink-2: #435868;
-  --ink: #13293A;
-  --accent: #BE2A1B;       /* the player's own data, and any button under the pointer */
-  --accent-deep: #98200F;  /* anything that deletes */
+  /* surfaces */
+  --bg: #0F1E33;
+  --panel: #182B47;
+  --strong: #21395C;       /* raised controls: keypad keys, the tab highlight, the active menu row */
 
-  /* times-table tints of the accent, fast to slow */
-  --heat-1: #EDF3F5;
-  --heat-2: #F2D6D0;
-  --heat-3: #E9AFA4;
-  --heat-4: #BE2A1B;
-  --heat-5: #7F170D;
+  /* text and lines */
+  --text: #F2F5F9;
+  --text-2: #A9B8CC;
+  --border: #7C95B8;       /* the edge of anything you can operate: 3:1 */
+  --line: color-mix(in srgb, var(--border) 38%, transparent); /* hairlines and panel edges, never a control */
+
+  /* meaning */
+  --orange: #FF8A3D;       /* act here, or this is you */
+  --orange-hover: #FFA566;
+  --on-orange: #0F1E33;    /* text on orange, blue, green or the destructive colour */
+  --data: #7FB2E5;         /* other data */
+  --data-deep: color-mix(in srgb, var(--data) 60%, var(--bg));
+  --better: #6FCF9B;       /* improvement */
+  --danger: #FF8080;       /* destructive actions */
+
+  /* times table, fast to slow. Steps 1 to 3 take --text, 4 and 5 take --on-orange. */
+  --heat-1: #21395C;
+  --heat-2: #5A4A55;
+  --heat-3: #96603F;
+  --heat-4: #D67A3A;
+  --heat-5: #FFA566;
 
   /* type: one family, two settings */
   --font-text: 'Encode Sans', 'Encode text fallback', sans-serif;
@@ -28,6 +39,7 @@
   --t-h3: 28px;
   --t-h2: 40px;
   --t-h1: 56px;
+  --t-statement: min(6.3vw, 76px); /* the one sentence at the top of Progress */
   --t-problem: 112px;
   --t-score: 200px;
 
@@ -46,12 +58,14 @@
 
   /* motion. Twins in motion.ts for the parts JavaScript drives. */
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-sweep: cubic-bezier(0.45, 0, 0.4, 1); /* only the button sweep: even enough to be seen crossing */
   --d-press: 100ms;       /* button press */
-  --d-menu-out: 100ms;    /* menus close faster than they open */
+  --d-menu-out: 120ms;    /* menus close faster than they open */
   --d-panel: 140ms;       /* settings panels */
-  --d-color: 150ms;       /* colour on buttons and tabs */
+  --d-color: 150ms;       /* colour on tabs, links and solid buttons */
+  --d-sweep: 200ms;       /* orange crossing an outlined button */
   --d-fade: 150ms;        /* numbers and lists crossfade */
-  --d-menu: 160ms;        /* menus open */
+  --d-menu: 200ms;        /* menus open */
   --d-tab: 180ms;         /* tab highlight and underline */
   --d-data: 300ms;        /* charts and rows move to new values */
   --t-hook: min(8.4vw, 12svh, 116px);
@@ -62,7 +76,7 @@
 @media (max-width: 640px) {
   :root {
     --gutter: 20px;
-    --t-h1: 36px; --t-h2: 32px; --t-h3: 24px; --t-lead: 18px; --t-score: 148px;
+    --t-h1: 36px; --t-statement: 34px; --t-h2: 32px; --t-h3: 24px; --t-lead: 18px; --t-score: 148px;
     --s7: 68px; --s8: 100px;
     --nav: 56px;
     --t-hook: min(12vw, 7.4svh);
