@@ -1,6 +1,6 @@
 import { CONTACT_EMAIL, ISSUES_URL } from '../contact';
 import { RouteLink } from '../components/RouteLink';
-import { Page, PageHead, Section } from '../kit/kit';
+import { Section } from '../kit/kit';
 
 /**
  * Privacy policy and terms. Every statement here describes what the code does today: if you change what is
@@ -18,23 +18,24 @@ export default function LegalPage({ doc }: { doc: 'privacy' | 'terms' }) {
 
 function Privacy() {
   return (
-    <Page className="legal">
-      <PageHead title="Privacy">
-        <p className="lead t2 data-lead">Zetamac trainer is a free arithmetic practice site with no ads, no analytics and no tracking. This page lists what it stores and who can see it.</p>
-        <p className="small t3 legal-date">Last updated {UPDATED}</p>
-      </PageHead>
+    <div className="page legal">
+      <header>
+        <h1 className="h1">Privacy</h1>
+        <p className="lead page-lead">Zetamac trainer is a free arithmetic practice site with no ads, no analytics and no tracking. This page lists what it stores and who can see it.</p>
+        <p className="note quiet page-lead">Last updated {UPDATED}</p>
+      </header>
 
       <Section id="p-guest" title="Playing without an account">
         <p>
-          Your runs stay in your browser. For each run the app saves the score, settings and time. For each problem it saves the numbers, how long you took, how many keys you pressed, any mistakes, and whether you
+          Your rounds stay in your browser. For each round the app saves the score, settings and time. For each problem it saves the numbers, how long you took, how many keys you pressed, any mistakes, and whether you
           used a keyboard or a phone. It also remembers your settings.
         </p>
         <p>None of this is sent anywhere unless you sign in.</p>
       </Section>
 
       <Section id="p-account" title="If you sign in">
-        <p>Your email address and a copy of your runs are stored in an online database, so you can use them on any device. There is no password to store.</p>
-        <p>Other players can’t see your email or your runs. The person who runs this site can access the database to keep it working and to answer your requests.</p>
+        <p>Your email address and a copy of your rounds are stored in an online database, so you can use them on any device. There is no password to store.</p>
+        <p>Other players can’t see your email or your rounds. The person who runs this site can access the database to keep it working and to answer your requests.</p>
       </Section>
 
       <Section id="p-google" title="Signing in with Google">
@@ -47,7 +48,7 @@ function Privacy() {
       <Section id="p-services" title="Services involved">
         <ul>
           <li>
-            <b>Supabase</b> stores accounts and synced runs.
+            <b>Supabase</b> stores accounts and synced rounds.
           </li>
           <li>
             <b>Vercel</b> hosts the site.
@@ -63,12 +64,12 @@ function Privacy() {
       </Section>
 
       <Section id="p-cookies" title="Cookies">
-        <p>The app doesn’t set any. It uses your browser’s own storage to keep your runs, your settings and your sign-in.</p>
+        <p>The app doesn’t set any. It uses your browser’s own storage to keep your rounds, your settings and your sign-in.</p>
       </Section>
 
       <Section id="p-control" title="Keeping and deleting your data">
         <p>
-          On the <RouteLink to="data">Data page</RouteLink> you can download everything the app has saved, or clear it from your browser. Signing out also removes your runs from that browser.
+          On the <RouteLink to="data">Data page</RouteLink> you can download everything the app has saved, or clear it from your browser. Signing out also removes your rounds from that browser.
         </p>
         <p>
           Synced data is kept until you ask for it to be deleted. To delete your account and everything stored with it, contact <Contact />
@@ -86,17 +87,18 @@ function Privacy() {
           Questions: <Contact />.
         </p>
       </Section>
-    </Page>
+    </div>
   );
 }
 
 function Terms() {
   return (
-    <Page className="legal">
-      <PageHead title="Terms">
-        <p className="lead t2 data-lead">Short terms for a free practice site. By using Zetamac trainer you agree to them.</p>
-        <p className="small t3 legal-date">Last updated {UPDATED}</p>
-      </PageHead>
+    <div className="page legal">
+      <header>
+        <h1 className="h1">Terms</h1>
+        <p className="lead page-lead">Short terms for a free practice site. By using Zetamac trainer you agree to them.</p>
+        <p className="note quiet page-lead">Last updated {UPDATED}</p>
+      </header>
 
       <Section id="t-what" title="What this is">
         <p>Zetamac trainer is a free, independent tool for practicing arithmetic. It isn’t affiliated with or endorsed by Zetamac.</p>
@@ -110,9 +112,9 @@ function Terms() {
         <p>Don’t try to reach other people’s data, break or overload the site, or use it for anything illegal. Accounts that do can be suspended or deleted.</p>
       </Section>
 
-      <Section id="t-data" title="Your runs">
+      <Section id="t-data" title="Your rounds">
         <p>
-          Your runs are yours. You can download them at any time, and the <RouteLink to="privacy">privacy policy</RouteLink> explains how they’re stored and deleted.
+          Your rounds are yours. You can download them at any time, and the <RouteLink to="privacy">privacy policy</RouteLink> explains how they’re stored and deleted.
         </p>
       </Section>
 
@@ -129,6 +131,6 @@ function Terms() {
           Questions: <Contact />.
         </p>
       </Section>
-    </Page>
+    </div>
   );
 }

@@ -5,21 +5,32 @@ import { clearLocalData } from '../../logging/ownership';
 import { attemptsCsv, buildBackup, download, importFile, sessionsCsv } from '../../io/exportImport';
 import { getSyncStatus, onSyncStatus, requestSync, syncConfigured, type SyncStatus } from '../../sync/scheduler';
 import { authErrorFrom } from '../../sync/authReturn';
+import { ConfirmDialog } from '../components/ConfirmDialog';
 import { RouteLink } from '../components/RouteLink';
-import { Page, PageHead, Section, plural } from '../kit/kit';
+import { Button, ReportingButton } from '../kit/Button';
+import { Section, plural } from '../kit/kit';
 
 type Counts = Awaited<ReturnType<typeof counts>>;
+type Message = { text: string; ok: boolean };
 const when = (t: number) => new Date(t).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
 export default function DataPage() {
   const [c, setC] = useState<Counts | null>(null);
+  const [blocked, setBlocked] = useState(false);
   const [lastSync, setLastSync] = useState<number | null>(null);
   const [status, setStatus] = useState<SyncStatus>(getSyncStatus);
-  const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
+  const [imported, setImported] = useState<Message | null>(null);
+  const [exportError, setExportError] = useState('');
+  const [cleared, setCleared] = useState<Message | null>(null);
+  const [asking, setAsking] = useState(false);
 
   const refresh = () => {
-    void counts().then(setC);
-    void getMeta<number>('lastSyncAt').then((t) => setLastSync(t ?? null));
+    counts()
+      .then((n) => (setC(n), setBlocked(false)))
+      .catch(() => setBlocked(true));
+    getMeta<number>('lastSyncAt')
+      .then((t) => setLastSync(t ?? null))
+      .catch(() => undefined);
   };
   useEffect(() => {
     refresh();
@@ -31,131 +42,116 @@ export default function DataPage() {
 
   const stamp = new Date().toISOString().slice(0, 10);
   const signedIn = status.state === 'idle' || status.state === 'syncing' || (status.state === 'error' && !!status.email);
+  const empty = c !== null && c.sessions === 0 && c.attempts === 0;
+  const save = (name: string, make: () => Promise<string>, type: string) => async () => {
+    setExportError('');
+    try {
+      download(name, await make(), type);
+    } catch (e) {
+      setExportError('That file couldn’t be made. Reload the page and try again.');
+      throw e; // the button says so too
+    }
+  };
+  const exports: [string, string, string, () => Promise<void>][] = [
+    ['Full backup', 'Everything, in one file you can import on another device.', 'Download JSON', save(`zetamac-backup-${stamp}.json`, async () => JSON.stringify(await buildBackup()), 'application/json')],
+    ['Problems', 'One row for each problem, with every timing.', 'Download CSV', save(`zetamac-problems-${stamp}.csv`, attemptsCsv, 'text/csv')],
+    ['Rounds', 'One row for each round: score, type, settings and date.', 'Download CSV', save(`zetamac-sessions-${stamp}.csv`, sessionsCsv, 'text/csv')],
+  ];
 
   return (
-    <Page className="data">
-      <PageHead title="Data">
-        <p className="lead t2 data-lead">Every problem is saved in this browser first, before anything else happens. Sign in to keep a private copy in the cloud and use it on any device.</p>
-      </PageHead>
-
-      <Section
-        id="account"
-        title="Account"
-        note={syncConfigured ? 'Your runs are private to your account.' : undefined}
-        info={syncConfigured ? 'Sync runs when the page loads and in the background after each run, never during one. The database only lets a signed-in account read and write its own rows.' : undefined}
-      >
-        {!syncConfigured ? (
-          <p className="t2">This copy of the app has no cloud sync set up, so everything stays in this browser. Use the backups below to move data between devices.</p>
-        ) : signedIn ? (
-          <SignedIn status={status} lastSync={lastSync} />
+    <div className="page is-reading">
+      <h1 className="h1">Data</h1>
+      <p className="lead page-lead">
+        {blocked ? (
+          'This browser is blocking site storage, so rounds can’t be saved. Allow storage for this site, then reload.'
+        ) : !c ? (
+          <span className="quiet">Counting your rounds…</span>
+        ) : empty ? (
+          'Nothing is saved in this browser yet. Play a round, or import a backup below.'
         ) : (
-          <SignIn />
+          <>
+            <span className="own">{plural(c.sessions, 'round')}</span> and <span className="own">{plural(c.attempts, 'problem')}</span> are saved in this browser.
+            {syncConfigured && c.unsynced > 0 && (signedIn ? ` ${plural(c.unsynced, 'record')} still to upload.` : ' Sign in to keep a copy online.')}
+          </>
+        )}
+      </p>
+
+      <Section id="account" title="Account">
+        {!syncConfigured ? <p>Online sync isn’t set up on this copy of the site. Use a backup file to move your rounds to another device.</p> : signedIn ? <SignedIn status={status} lastSync={lastSync} /> : <SignIn />}
+      </Section>
+
+      <Section id="export" title="Export">
+        <ul className="rows">
+          {exports.map(([name, what, action, run]) => (
+            <li key={name}>
+              <div>
+                <b id={`exp-${name.split(' ')[0]}`}>{name}</b>
+                <span className="quiet">{what}</span>
+              </div>
+              <ReportingButton label={action} done="Downloaded" failed="Download failed" disabled={empty || blocked} run={run} aria-describedby={`exp-${name.split(' ')[0]}`} />
+            </li>
+          ))}
+        </ul>
+        {exportError && (
+          <p className="status is-error" role="alert">
+            {exportError}
+          </p>
         )}
       </Section>
 
-      <Section id="device" title="On this device">
-        <dl className="kv">
-          <div>
-            <dt>Sessions</dt>
-            <dd className="num">{c ? c.sessions.toLocaleString() : ''}</dd>
-          </div>
-          <div>
-            <dt>Problems</dt>
-            <dd className="num">{c ? c.attempts.toLocaleString() : ''}</dd>
-          </div>
-          {syncConfigured && (
-            <div>
-              <dt>Waiting to upload</dt>
-              <dd>
-                {c ? (
-                  c.unsynced === 0 ? (
-                    <span className="t2">{signedIn ? 'Nothing, everything is in the cloud' : 'Nothing yet'}</span>
-                  ) : (
-                    <span className={signedIn ? '' : 't2'}>
-                      {plural(c.unsyncedSessions, 'session')} and {plural(c.unsyncedAttempts, 'problem')}
-                      {signedIn ? '' : ', uploaded when you sign in'}
-                    </span>
-                  )
-                ) : null}
-              </dd>
-            </div>
-          )}
-        </dl>
-      </Section>
-
-      <Section id="export" title="Export" note="Files for backups and spreadsheets.">
-        <ul className="rows">
-          <li>
-            <div>
-              <p className="row-title">Full backup</p>
-              <p className="small t2">JSON with sessions, every problem and spaced-repetition state. Import it on any device.</p>
-            </div>
-            <button className="btn btn-small" onClick={async () => download(`zetamac-backup-${stamp}.json`, JSON.stringify(await buildBackup()), 'application/json')}>
-              Download JSON
-            </button>
-          </li>
-          <li>
-            <div>
-              <p className="row-title">Problems</p>
-              <p className="small t2">CSV, one row per problem shown, with every timing.</p>
-            </div>
-            <button className="btn btn-small" onClick={async () => download(`zetamac-problems-${stamp}.csv`, await attemptsCsv(), 'text/csv')}>
-              Download CSV
-            </button>
-          </li>
-          <li>
-            <div>
-              <p className="row-title">Sessions</p>
-              <p className="small t2">CSV, one row per run: score, mode, device, settings and date.</p>
-            </div>
-            <button className="btn btn-small" onClick={async () => download(`zetamac-sessions-${stamp}.csv`, await sessionsCsv(), 'text/csv')}>
-              Download CSV
-            </button>
-          </li>
-        </ul>
-      </Section>
-
-      <Section id="import" title="Import" note="Merges by id: nothing is duplicated or overwritten.">
+      <Section id="import" title="Import" note="Adds rounds you don’t have yet. Nothing is overwritten.">
         <Importer
           onDone={(m) => {
-            setMsg(m);
+            setImported(m);
             refresh();
             if (m.ok) requestSync('manual');
           }}
         />
-        <p className={`small data-msg ${msg?.ok === false ? '' : 't2'}`} role="status" key={msg?.text ?? ''}>
-          {msg?.text}
+        <p className={`status ${imported?.ok === false ? 'is-error' : ''}`} role="status">
+          {imported?.text}
         </p>
       </Section>
 
-      <Section id="clear" title="Clear this browser" note="Removes local data only.">
-        <p className="t2 data-clear-text">{signedIn ? 'Anything already synced stays in the cloud and comes back on the next sync.' : 'You are not signed in, so this deletes your runs for good. Download a backup first.'}</p>
-        <button
-          className="btn btn-small"
-          onClick={async () => {
-            if (!confirm(signedIn ? 'Clear all local data in this browser? Synced runs will download again.' : 'Delete all runs stored in this browser? This cannot be undone.')) return;
-            await clearLocalData();
-            setMsg({ text: 'Local data cleared.', ok: true });
-            refresh();
-          }}
-        >
-          Clear local data
-        </button>
+      <Section id="clear" title="Clear history" note={signedIn ? 'Removes rounds from this browser. Synced rounds stay online and download again at the next sync.' : 'Deletes every round in this browser for good. Download a backup first if you might want them.'}>
+        <Button variant="danger" disabled={empty || blocked} onClick={() => setAsking(true)}>
+          Clear history
+        </Button>
+        <p className={`status ${cleared?.ok === false ? 'is-error' : ''}`} role="status">
+          {cleared?.text}
+        </p>
+        {asking && (
+          <ConfirmDialog
+            title="Clear your history?"
+            cancel="Keep it"
+            confirm="Clear history"
+            danger
+            onClose={() => setAsking(false)}
+            onConfirm={() => {
+              clearLocalData()
+                .then(() => setCleared({ text: 'History cleared.', ok: true }))
+                .catch(() => setCleared({ text: 'Your history couldn’t be cleared. Reload the page and try again.', ok: false }))
+                .finally(refresh);
+            }}
+          >
+            {c && `${plural(c.sessions, 'round')} and ${plural(c.attempts, 'problem')} will be removed from this browser.`} {signedIn ? 'Synced rounds will download again.' : 'This can’t be undone.'}
+          </ConfirmDialog>
+        )}
       </Section>
-    </Page>
+    </div>
   );
 }
 
-function Importer({ onDone }: { onDone: (m: { text: string; ok: boolean }) => void }) {
+function Importer({ onDone }: { onDone: (m: Message) => void }) {
   const [over, setOver] = useState(false);
   const file = useRef<HTMLInputElement>(null);
   const run = async (f: File | undefined) => {
     if (!f) return;
     try {
       const r = await importFile(f.name, await f.text());
-      onDone({ text: `Imported ${plural(r.sessions, 'session')} and ${plural(r.attempts, 'problem')}.`, ok: true });
+      if (!r.sessions && !r.attempts) return onDone({ text: 'Nothing new in that file. Its rounds are already here, or it isn’t a backup from this site.', ok: true });
+      onDone({ text: `Imported ${plural(r.sessions, 'round')} and ${plural(r.attempts, 'problem')}.`, ok: true });
     } catch (err) {
-      onDone({ text: `That file couldn’t be imported: ${err instanceof Error ? err.message : String(err)}`, ok: false });
+      onDone({ text: err instanceof Error && !(err instanceof SyntaxError) && err.message.length < 90 ? `Nothing was imported. ${err.message}` : 'Nothing was imported. That file isn’t a backup from this site. Choose a JSON or CSV file you downloaded under Export.', ok: false });
     }
   };
   return (
@@ -172,10 +168,8 @@ function Importer({ onDone }: { onDone: (m: { text: string; ok: boolean }) => vo
         void run(e.dataTransfer.files[0]);
       }}
     >
-      <p className="t2 drop-hint">Drop a JSON or CSV backup here, or</p>
-      <button className="btn btn-small" onClick={() => file.current?.click()}>
-        Choose a backup file
-      </button>
+      <Button onClick={() => file.current?.click()}>Choose a backup file</Button>
+      <p className="drop-hint quiet">or drop one here</p>
       <input
         ref={file}
         type="file"
@@ -196,43 +190,35 @@ function SignedIn({ status, lastSync }: { status: SyncStatus; lastSync: number |
   useEffect(() => {
     void import('../../sync/sync').then((m) => m.currentEmail()).then((e) => e && setEmail(e));
   }, [status]);
-  const state = status.state === 'syncing' ? 'Syncing now' : status.state === 'error' ? `Paused: ${status.message}` : 'Up to date';
+  const [pending, setPending] = useState<number | null>(null);
+  const [leaving, setLeaving] = useState(false);
   return (
     <>
-      <dl className="kv">
-        <div>
-          <dt>Signed in as</dt>
-          <dd>{email}</dd>
-        </div>
-        <div>
-          <dt>Sync</dt>
-          <dd>{state}</dd>
-        </div>
-        <div>
-          <dt>Last synced</dt>
-          <dd className="tnum">{lastSync ? when(lastSync) : 'Not yet'}</dd>
-        </div>
-      </dl>
-      <div className="data-actions">
-        <button className="btn btn-small" disabled={status.state === 'syncing'} onClick={() => requestSync('manual')}>
-          Sync now
-        </button>
-        <button
-          className="link link-quiet"
+      <p>
+        Signed in as <b>{email}</b>.{' '}
+        {status.state === 'syncing' ? 'Syncing now.' : status.state === 'error' ? `Sync is paused: ${status.message}` : lastSync ? `Last synced ${when(lastSync)}.` : 'Not synced yet.'}
+      </p>
+      <div className="actions">
+        <Button disabled={status.state === 'syncing'} onClick={() => requestSync('manual')}>
+          {status.state === 'syncing' ? 'Syncing…' : 'Sync now'}
+        </Button>
+        <Button
+          disabled={leaving}
           onClick={async () => {
+            setLeaving(true);
             const m = await import('../../sync/sync');
-            const pending = await m.prepareSignOut();
-            const warn =
-              pending > 0
-                ? `${plural(pending, 'record')} haven’t uploaded yet (offline?) and will be deleted from this browser. Sign out anyway?`
-                : 'Sign out? Your runs are safe in the cloud and leave this browser until you sign in again.';
-            if (!confirm(warn)) return;
-            await m.signOut();
+            setPending(await m.prepareSignOut());
+            setLeaving(false);
           }}
         >
-          Sign out
-        </button>
+          {leaving ? 'Checking for unsaved rounds…' : 'Sign out'}
+        </Button>
       </div>
+      {pending !== null && (
+        <ConfirmDialog title="Sign out?" cancel="Stay signed in" confirm="Sign out" onClose={() => setPending(null)} onConfirm={() => void import('../../sync/sync').then((m) => m.signOut())}>
+          {pending > 0 ? `${plural(pending, 'record')} haven’t uploaded yet and will be deleted from this browser.` : 'Your rounds are saved online and leave this browser until you sign in again.'}
+        </ConfirmDialog>
+      )}
     </>
   );
 }
@@ -265,16 +251,15 @@ function SignIn() {
           }
         }}
       >
-        <label className="sr-only" htmlFor="signin-email">
+        <label>
           Email
+          <input name="email" className="field" type="email" required autoComplete="email" spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
-        <input id="signin-email" name="email" className="field signin-field" type="email" required autoComplete="email" spellCheck={false} placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-        <button className="btn btn-primary" type="submit" disabled={busy !== null}>
+        <Button variant="primary" type="submit" disabled={busy !== null}>
           {busy === 'email' ? 'Sending…' : 'Email me a sign-in link'}
-        </button>
+        </Button>
       </form>
-      <button
-        className="btn"
+      <Button
         disabled={busy !== null}
         onClick={async () => {
           setErr(null);
@@ -290,11 +275,11 @@ function SignIn() {
         }}
       >
         {busy === 'google' ? 'Opening Google…' : 'Continue with Google'}
-      </button>
-      <p className={`small ${err ? '' : 't2'}`} role="status">
-        {err ?? (sent ? `Sent. Open the link in the email to ${sent} on any device.` : 'Runs you played before signing in are added to your account.')}
+      </Button>
+      <p className={`status ${err ? 'is-error' : ''}`} role="status">
+        {err ?? (sent ? `Sent. Open the link in the email to ${sent} on any device.` : 'Rounds you played before signing in are added to your account.')}
       </p>
-      <p className="small t3 inline-links">
+      <p className="note quiet">
         By signing in you agree to the <RouteLink to="terms">terms</RouteLink> and <RouteLink to="privacy">privacy policy</RouteLink>.
       </p>
     </div>

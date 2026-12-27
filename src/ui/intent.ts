@@ -1,5 +1,7 @@
-/** One-shot hand-off from another page to the Play page ("Start Classic", "Start an adaptive drill"). */
-export type PlayIntent = { start: 'classic' } | { tab: 'drill' | 'focus' | 'custom' | 'classic' };
+import type { FocusSpec } from '../drill/focus';
+
+/** One-shot hand-off from another page to the Play page: start a round, or open one of the modes. */
+export type PlayIntent = { start: 'classic' } | { drill: FocusSpec } | { tab: 'drill' };
 const KEY = 'zt.playIntent';
 export function stashIntent(i: PlayIntent): void {
   sessionStorage.setItem(KEY, JSON.stringify(i));

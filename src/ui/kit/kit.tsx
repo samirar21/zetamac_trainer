@@ -1,52 +1,16 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { InfoTip } from '../components/InfoTip';
-import './pages.css';
 
-export { InfoTip };
+/** Shared building blocks for the reading pages (Progress, Data, legal). Rules: DESIGN.md. */
 
-/** Shared building blocks for the data pages (Progress, Data). Rules: DESIGN.md. */
-
-export function Page({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`page ${className}`}>{children}</div>;
-}
-
-export function PageHead({ title, children, tools }: { title: string; children?: ReactNode; tools?: ReactNode }) {
+export function Section({ title, note, children, id, size = 'h3' }: { title: string; note?: ReactNode; children: ReactNode; id: string; size?: 'h2' | 'h3' }) {
   return (
-    <header className="page-head">
-      <div className="page-title">
-        <h1 className="h1">{title}</h1>
-        {tools && <div className="page-tools">{tools}</div>}
-      </div>
-      {children}
-    </header>
-  );
-}
-
-/** A page section: title (and one short note) in the left rail, content on the right. No container. */
-export function Section({ title, note, info, children, id, wide }: { title: string; note?: ReactNode; info?: ReactNode; children: ReactNode; id?: string; wide?: boolean }) {
-  return (
-    <section className={`sec ${wide ? 'sec-wide' : ''}`} id={id} aria-labelledby={id ? `${id}-h` : undefined}>
-      <div className="sec-rail">
-        <h2 className="h2" id={id ? `${id}-h` : undefined}>
-          {title}
-          {info && <InfoTip label={`About ${title.toLowerCase()}`}>{info}</InfoTip>}
-        </h2>
-        {note && <p className="sec-note">{note}</p>}
-      </div>
+    <section id={id} aria-labelledby={`${id}-h`} data-flow={`s:${id}`}>
+      <h2 className={size} id={`${id}-h`}>
+        {title}
+      </h2>
+      {note && <p className="sec-note">{note}</p>}
       <div className="sec-body">{children}</div>
     </section>
-  );
-}
-
-export function Seg<T extends string | number>({ value, onChange, options, label }: { value: T; onChange: (v: T) => void; options: [T, string][]; label: string }) {
-  return (
-    <div className="seg" role="group" aria-label={label}>
-      {options.map(([v, l]) => (
-        <button key={String(v)} type="button" aria-pressed={value === v} onClick={() => onChange(v)}>
-          {l}
-        </button>
-      ))}
-    </div>
   );
 }
 

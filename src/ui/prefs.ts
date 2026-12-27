@@ -15,6 +15,8 @@ export interface DrillPrefs {
 export interface Prefs {
   custom: GameSettings;
   device: DevicePref;
+  /** With device 'mobile': use the phone's own numeric keyboard instead of the built-in keypad. */
+  phoneKeyboard?: boolean;
   drill: DrillPrefs;
 }
 
@@ -34,6 +36,7 @@ export function loadPrefs(): Prefs {
     return {
       custom: sanitizeSettings({ ...DEFAULTS.custom, ...(p.custom ?? {}) }),
       device: p.device ?? 'auto',
+      phoneKeyboard: p.phoneKeyboard === true && p.device === 'mobile',
       drill: { ...DEFAULTS.drill, ...(p.drill ?? {}) },
     };
   } catch {

@@ -2,7 +2,7 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-/** Preload the two self-hosted fonts (DESIGN.md), so the first paint of the run and the score uses them. */
+/** Preload the self-hosted font, so the first paint already uses it. */
 function preloadFonts(): Plugin {
   return {
     name: 'preload-fonts',
@@ -10,8 +10,26 @@ function preloadFonts(): Plugin {
     transformIndexHtml: {
       order: 'post',
       handler(_html, ctx) {
-        const files = Object.keys(ctx.bundle ?? {}).filter((f) => /(archivo-latin-standard|atkinson-hyperlegible-next-latin-wght)-normal.*\.woff2$/.test(f));
+        const files = Object.keys(ctx.bundle ?? {}).filter((f) => /encode-sans-latin-standard-normal.*\.woff2$/.test(f));
         return files.map((f) => ({ tag: 'link', attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href: `/${f}`, crossorigin: '' }, injectTo: 'head' as const }));
+      },
+    },
+  };
+}
+
+/** Vercel serves 404.html, with a real 404 status, for any address that isn't a page. The app then draws its own message. */
+function notFoundPage(): Plugin {
+  return {
+    name: 'not-found-page',
+    apply: 'build',
+    enforce: 'post',
+    generateBundle: {
+      order: 'post',
+      handler(_opts, bundle) {
+        const index = bundle['index.html'];
+        if (index?.type !== 'asset') return this.error('index.html is missing from the bundle, so 404.html cannot be made');
+        const html = String(index.source).replace(/<title>[^<]*<\/title>/, '<title>Page not found | Zetamac trainer</title>\n    <meta name="robots" content="noindex" />');
+        this.emitFile({ type: 'asset', fileName: '404.html', source: html });
       },
     },
   };
@@ -20,6 +38,7 @@ function preloadFonts(): Plugin {
 export default defineConfig({
   plugins: [
     preloadFonts(),
+    notFoundPage(),
     react(),
     VitePWA({
       registerType: 'prompt',
@@ -28,9 +47,9 @@ export default defineConfig({
       manifest: {
         name: 'Zetamac Trainer',
         short_name: 'Zetamac',
-        description: 'The two-minute Zetamac arithmetic sprint, with every problem timed and drills aimed at your weak spots.',
-        theme_color: '#0a1120',
-        background_color: '#0a1120',
+        description: 'Timed arithmetic at Zetamac’s default settings, with drills built from the problems you’re slow on.',
+        theme_color: '#DCE7EC',
+        background_color: '#DCE7EC',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',
@@ -43,7 +62,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest,woff2}'],
-        globIgnores: ['og.png'],
+        globIgnores: ['og.png', '404.html'],
         navigateFallback: '/index.html',
         // Never cache Supabase API traffic.
         navigateFallbackDenylist: [/^\/auth/, /^\/rest/],

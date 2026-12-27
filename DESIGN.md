@@ -1,131 +1,149 @@
-# Design system: Dial
+# Design system: Timetable
 
-Every UI change in this repo follows this file. If a change needs something this file doesn't cover, add the rule here in the same commit.
+Every UI change in this repo follows this file. If a change needs a rule that isn't here, add it in the same commit.
 
-## Concept
-A chronograph for mental arithmetic. The product has two personalities:
+## Idea
+A printed railway timetable: tinted paper, one dark ink, and one red overprint. Times tables are timetables, so the numbers are the design. The page is quiet and flat; the only loud thing is the times-table heatmap on Progress.
 
-- **The run** is a silent precision instrument. Only the problem and the input exist. Nothing moves except digits.
-- **The debrief** (result, Progress, Data, first impression) is an expensive performance report. The numbers are the hero; everything else is quiet.
-
-Boldness is spent in one place: **numbers**. Chrome is quiet, alignment is precise, colour is meaning.
+If a screen starts to look like a white page with rounded cards and a blue button, it has left the system.
 
 ## Colour
-Dark theme only, built on tokens so a light theme can be added by redefining `:root` values. The background is a midnight dial navy, not neutral black.
+Light only. Every neutral is the same blue-grey hue. Tokens live in `src/ui/styles/tokens.css`; never write a raw colour elsewhere.
 
-| Token | Value | Use | Contrast on `--bg` |
+| Token | Value | Name | Use | On paper |
+|---|---|---|---|---|
+| `--paper` | `#DCE7EC` | Paper | every page background | |
+| `--panel` | `#EDF3F5` | Panel | fields, keypad keys, dialog, text on red | |
+| `--rule` | `#A3B8C4` | Rule | hairlines between rows, empty cells. Never text | 1.6:1 |
+| `--ink-2` | `#435868` | Second ink | secondary text, field borders | 5.9:1 |
+| `--ink` | `#13293A` | Ink | text, headings, secondary buttons, focus ring | 11.9:1 |
+| `--accent` | `#BE2A1B` | Signal red | see below | 4.7:1 |
+| `--accent-deep` | `#98200F` | | anything that deletes | 6.6:1 |
+
+**At rest, red marks the player's own data** (their score, best, times, average line) and, on touch screens, the main action. Also, by the owner's rule: the hover fill of buttons, the hover colour of links, and the underline of the selected tab. Not icons, borders, errors or decoration at rest. Errors are bold ink with words that say what to do.
+
+Text is always at least 4.5:1. `heatScale.test.ts` checks the tokens.
+
+## Type
+One typeface, **Encode Sans** (variable, self-hosted). It has a width axis, so headings and problems use `font-stretch: 88%` at weight 700 or 500, and text uses normal width at 400. Tabular figures everywhere.
+
+| Token | Desktop | Phone | Use |
 |---|---|---|---|
-| `--bg` | `#0a1120` | page background, dial face | — |
-| `--bg-raised` | `#0f1829` | popovers, tooltips, selected segment, focus wells | — |
-| `--bg-sunken` | `#070c18` | number pad keys, inputs | — |
-| `--line` | `#1d2a42` | hairline rules, table rows, chart grid | — |
-| `--line-strong` | `#2b3b5a` | control borders, axis | — |
-| `--line-input` | `#5a6a87` | text-field edges (must be identifiable) | 3.5:1 |
-| `--text` | `#e9eef6` | primary text and numbers | 16.2:1 |
-| `--text-2` | `#9aa7bd` | secondary text, labels | 7.8:1 |
-| `--text-3` | `#7f8ca3` | tertiary text, axis labels, captions | 5.6:1 |
-| `--up` | `#86c8ff` | **improvement and personal bests only** ("blue lume") | 10.5:1 |
-| `--down` | `#ffb35c` | **losing points, stalls, slower only** ("radium amber") | 10.6:1 |
-| `--focus` | `#e9eef6` | focus ring | — |
+| `--t-note` | 15 | 15 | labels, captions, table heads |
+| `--t-body` | 16 | 16 | text, buttons, tables |
+| `--t-lead` | 20 | 18 | the sentence under a page title |
+| `--t-h3` | 28 | 24 | section headings on Progress and Data; time and score |
+| `--t-h2` | 40 | 32 | section headings on the homepage; Times table |
+| `--t-h1` | 56 | 36 | page titles, the first-visit pitch |
+| `--t-hook` | up to 116 | 12% of the width | the pinned hook only |
+| `--t-problem` | 112, larger on tall screens | fits the width | the problem |
+| `--t-score` | 200 | 148 | the result |
 
-Rules:
-- `--up` and `--down` appear **only on data** (numbers, marks, chart series). Never on buttons, borders, backgrounds or decoration.
-- A signal colour is always paired with a non-colour cue: a sign (`+`/`−`), a label, a dash pattern or a position. Blue/amber is safe for protan, deutan and tritan vision; the second cue covers monochrome.
-- The primary button is `--text` filled with `--bg` text. There is no brand-blue button.
-- No gradients, glows, blurs, glass, coloured shadows, grid-paper or radial backgrounds.
+- Nothing under 14px, except the 12px weight-600 column label inside a phone heatmap cell.
+- Running text stays under 75 characters (`--measure`).
+- Two fallback faces in `fonts.css` match the real font's width and height, so nothing moves while it loads. Re-measure them if the font changes.
+- Sentence case. No all-caps, no letter-spaced labels, no italic or coloured word in a headline.
 
-## Typography
-Two families, both self-hosted from `@fontsource` (latin subset), so the PWA works offline.
+## Space and layout
+Spacing: `--s1` 4, `--s2` 8, `--s3` 12, `--s4` 20, `--s5` 32, `--s6` 52, `--s7` 84, `--s8` 136 (phone: `--s7` 68, `--s8` 100). Every margin and gap uses one of these. Space between groups is at least two steps larger than space inside them.
 
-| Role | Family | Settings |
-|---|---|---|
-| Display: scores, numbers, headings, problem text | **Archivo** variable (`wght` 100–900, `wdth` 62–125) | `font-variant-numeric: tabular-nums` always |
-| Text: UI, prose, labels | **Atkinson Hyperlegible Next** variable (`wght` 200–800) | designed so 0/O, 1/l/I and 6/8/9 never get confused |
+- The game sits on the centre axis. Everything else starts on one left edge (`--gutter`), in a 1120px column.
+- Group with space and type. Hairlines separate rows of the same list. There are no cards; a panel exists only for something that floats (the dialog).
+- Corners: cells 2px, controls 4px, dialog 12px. Inner is always smaller than outer. No shadows.
+- Works from 320px wide with no sideways scrolling. Touch targets are at least 44 × 44px, except links inside a sentence.
 
-Scale (px; line heights on the 4px grid):
+## The game
+- First screen: navigation, time and score, the operations that will come up, Start round, one row of modes, then the player's best score and slowest type at `--t-h3` (or the pitch at `--t-h1` on a first visit) and "How it works". It fills `100svh`.
+- During a round there are only four things: time, score, problem, answer. Phones add the keypad, with a Stop key. Page scroll is locked, and everything returns when the round ends.
+- The problem, "=", the answer line, time and score never move. Column widths come from the longest problem the round can produce (`src/ui/shape.ts`), and labels sit above their numbers so a digit more or less shifts nothing.
+- Nothing in `.game` animates or reacts to hover. The hot path writes to the DOM directly, not through React.
+- The answer is a real `<input inputmode="numeric" autocomplete="off">` that keeps focus. Phones use the built-in keypad by default, so nothing can cover the problem; the phone's own keyboard is an option under Input.
+- Keys: Enter starts, or drills the slowest problems on the result. R restarts at any point. Esc stops, then goes back to the start.
+- Answers are never negative, so there is no minus key.
 
-| Token | Size / line | Family, width, weight | Use |
-|---|---|---|---|
-| `--t-hero` | clamp(128, 15vw, 224) / 0.82 | Archivo 125%, 800, −0.03em | result score |
-| `--t-run` | clamp(48, 8.5vw, 104) / 1 | Archivo 100%, 500 | the problem during a run |
-| `--t-d1` | 64 / 64 | Archivo 125%, 800, −0.02em | Progress headline number |
-| `--t-d2` | 40 / 44 | Archivo 112%, 700 | deltas next to the score |
-| `--t-h1` | 32 / 36 | Archivo 100%, 800, −0.02em | page titles |
-| `--t-h2` | 17 / 24 | Archivo 100%, 700 | section titles |
-| `--t-lead` | 17 / 28 | Atkinson 400 | the verdict line, intro sentence |
-| `--t-body` | 15 / 24 | Atkinson 400 | body text, table cells |
-| `--t-small` | 13 / 20 | Atkinson 400 | labels, notes, buttons in toolbars |
-| `--t-micro` | 12 / 16 | Atkinson 400 | axis labels, captions |
+## The result
+In order: score, change from best, the three slowest problems, **Drill these**, Play again, Back to start. Add nothing.
 
-Rules:
-- Every number that changes (timer, score, table cells, heatmap values, axis labels) is tabular.
-- Headline numbers are at least 3× their label; the result score is about 15×.
-- Weights are extremes: 800 for display numbers, 400 for text. 700 only for `--t-h2`, `--t-d2` and buttons.
-- Sentence case everywhere. No all-caps, no letter-spaced eyebrows, no monospace.
-
-## Space, shape, layout
-- **4px grid.** Tokens `--s-1` (4) through `--s-24` (96). No other spacing values.
-- **One radius: `--radius: 4px`** for every corner (buttons, inputs, popovers, keys, heatmap cells). Circles only for data marks (dots). The one derived value: a segment inside a control with 2px padding uses 2px, so the corners stay concentric.
-- **One level of container at most.** Sections are separated by hairlines (`--line`) and space, not boxes. A popover is the only floating surface.
-- Data pages use a left-aligned editorial grid. At ≥1100px, a 3/9 split puts the section title and one-line note on the left and the content on the right. Below that, it stacks.
-- Max content width 1200px; gutters 40px (desktop) / 20px (phone).
-
-## Motion
-Decided by how often a surface is seen.
-
-| Surface | Motion |
-|---|---|
-| The run | **None.** No transitions, no animations, no :hover effects. Problem, input, timer and score change instantly, and nothing moves while you type: the row aligns on a text baseline that never changes (the answer box always holds a zero-width space). Number pad keys use an instant `:active` state. Enforced with `animation: none !important; transition: none !important` on `.game`. |
-| Start screen, Progress, Data | Basic motion, added at the owner's request (Dec 2026), all in `styles/motion.css` and run once on mount: pages and mode panels rise 6px and fade in (180–220ms); Progress and Data sections stagger in by 50ms steps (capped at 280ms); the nav indicator slides to the current page (260ms, transform only); status messages rise in (160ms). Hover raises prominence (fill or underline), never fades text; gated behind `(hover: hover) and (pointer: fine)`. Buttons press to `scale(0.97)` in `--dur-press` and release in `--dur-release` (asymmetric, interruptible transitions). |
-| Charts and first impression | The trend chart draws left to right in time order (`clip-path`, 520ms), then the projection and labels fade in; it redraws when the device filter changes. The result dial's ticks appear at their angle, sweeping the run like a chronograph hand (140–570ms). On a first visit the sample problem types its answer once (no loop). |
-| Popovers and info tooltips | Occasional, so they may move: `opacity` + `scale(0.97 → 1)` in `--dur-pop`, with `transform-origin` at the trigger (top-right for Settings, top-left for info icons). They leave instantly. Info tooltips open after 150ms of hover (intent); focus and click open at once. Chart and heatmap readouts follow the pointer with no animation. |
-| The result screen | Seen after every run (tens a day), so the sequence ends by 300ms: the score lands from `scale(1.03)` (0–180ms), the deltas rise 4px (60–220ms), the breakdown rises 4px (120–300ms). A personal best is rare and earns more: the lume rule sweeps left to right like a chronograph hand (180–420ms). Enter restarts at any point. |
-
-Tokens: `--ease-out: cubic-bezier(0.16, 1, 0.3, 1)`, `--dur-press: 80ms`, `--dur-release: 160ms`, `--dur-hover: 140ms`, `--dur-pop: 150ms`, `--dur-land: 180ms`.
-Never: `ease-in` on UI, bounce or elastic easing, `scale(0)` entrances, `transition: all`, animating layout properties, blur, count-up numbers, scroll-triggered reveals, looping or ambient animation.
-**Reduced motion is gentler, not zero:** movement is dropped and a short opacity fade remains (150ms on the result screen, 100ms on popovers, 120ms on pages and sections); sweeps, draws, the sliding indicator and the typing sample are removed (the sample shows its answer at once). Press and hover feedback have no transition.
-
-## Charts
-- Gridlines and axes: `--line`, 1px. Axis labels `--t-micro`, `--text-3`, tabular.
-- Series: raw points `--text-3` dots; the main series (10-run average) `--text`, 2px; personal best `--up`, 1.5px, dashed 4/3; projection `--text`, dotted 2/4, ending in a hollow ring.
-- Label series directly at their right end. Use a legend only when there are more than three series.
-- Every chart has a text alternative (`role="img"` + `aria-label` with the key numbers) and keyboard-accessible values: focus the chart, then use the arrow keys.
-- Tooltips: `--bg-raised`, 1px `--line-strong` border, radius 4, `--t-small`, tabular. They follow focus as well as hover.
-- No sparkline or gauge unless it plots data that isn't shown anywhere else on the screen.
-
-### Heatmaps
-- The diverging scale is centred on the player's overall median and computed in OKLCH: faster → `--up` hue, slower → `--down` hue, at median → a neutral. Lightness rises with distance from the median, so the scale reads in greyscale too.
-- Clamp at 0.6× / 1.67× the median (log-symmetric).
-- **No data:** a hatched cell with a `--line` hairline border. **Too little data (n < 2):** the same hatch with a dot. Neither may look like "at median".
-- Cell text uses whichever ink (`--bg` or `--text`) contrasts more with the fill, and is set at 19px bold so it counts as large text: every cell reaches at least 3:1 (tested).
-- A legend with numeric ends ("0.9s faster", "2.6s slower") and the centre value.
-- Every cell is focusable (roving tabindex) and shows its tooltip on focus.
+## Times table (the signature)
+- Average seconds printed in every cell, one decimal. Colour is a second reading of the same number, never the only one.
+- Five tints of red, `--heat-1` (fast) to `--heat-5` (slow). Steps are 0.8, 1.05, 1.4 and 1.9 times the player's own median for that operation, rounded to 0.1s so number, colour and key always agree.
+- Unplayed cells are outlined with an en dash, and can still be selected.
+- Every cell is a button that starts a drill. One tab stop; arrow keys move.
+- Columns 13–20, 21–50 and 51–100 are grouped, because single problems that large rarely repeat.
+- Below 900px each times table becomes its own strip, six cells to a row, so cells stay at least 44px.
+- Computed from stored attempts (`src/analytics/timesTable.ts`). It never writes anything.
 
 ## Components
-- **Buttons.** Primary: solid `--text` with `--bg` text, 700, radius 4. Secondary: transparent with a 1px `--line-strong` border. Tertiary: text link with a `--line-strong` underline. Keyboard hints (`Enter`, `Esc`) are plain text at 60% opacity, hidden on touch devices. No arrows or emoji.
-- **Segmented control.** 1px `--line-strong` border. The selected segment is `--bg-raised` with `--text`; the others are `--text-2`. No sliding pill.
-- **Text fields** use `--line-input` for their edge (3:1 against the page). Button and segment borders can stay `--line-strong` because their text labels identify them.
-- **Tables.** Header `--t-micro` `--text-3`, sentence case. Rows are separated by `--line` hairlines. Numbers are right-aligned and tabular. No zebra striping, no hover fills.
-- **Info tooltip.** A small "i" glyph button (SVG) next to a section title holds the methodology text. Open on hover/focus, close on Esc.
-- **Popover** (settings): `--bg-raised`, 1px `--line-strong` border, radius 4, shadow `0 8px 24px rgb(0 0 0 / 0.4)`, which is the only shadow in the system.
-- **Footer.** Two `--t-small` `--text-3` text links (Privacy, Terms), aligned to the page grid, no rule above. Hidden during a run.
-- **Long text** (Privacy, Terms): the 3/9 section grid, body in `--text-2` at 66ch, links in `--text` with a `--line-input` underline.
-- **Empty states.** Show the real layout with dimmed sample marks and say what unlocks it and when ("2 more Classic runs to unlock your projection"), plus a Start Classic action. Never show placeholder dashes.
+- **Buttons:** always `kit/Button.tsx`. Labels say what happens and stay on one line.
+  - `primary`: the main action, and every button that opens a page or starts a round. Taller, with a 2.5px ink outline; hover fills it red like `secondary`. On touch screens, where nothing hovers, it is solid red at rest.
+  - `secondary`: ink outline. Hover fills the whole button red with `--panel` text and icon.
+  - `danger`: deep red outline and text, only for deleting. Hover fills `--accent-deep`.
+  - `choice`: a number that can be on or off, for picking several.
+  - `ReportingButton`: for copy and download. Says "Copied" or "Downloaded" with a check for 2 seconds, or that it failed. All labels share one cell, so the width never changes.
+  - The keypad and the heatmap cells are not buttons in this sense: the keypad belongs to the game, and the cells are data.
+- **Tabs:** always `kit/Tabs.tsx`: main navigation, round types, tables, drill length, practice, input. One soft `--panel` highlight rests behind the selected tab, glides to the tab under the pointer or focus, and glides home. A 2px red underline marks the selection and slides on click. A hidden bold copy of each label keeps widths fixed.
+- **Menus:** always `kit/Menu.tsx`, never a native select. The button is as wide as its longest option.
+- **Links** in text are underlined and turn red on hover.
+- **Tables:** ink rule under the head, hairlines between rows, numbers right-aligned. No stripes.
+- **Score chart:** the player's average is the red line, best is dashed ink, rounds are dots. Labels sit at the line ends; the readout is a line of text below.
+- **Dialog:** only to confirm something that deletes or signs out. The safe answer has focus.
+
+## States
+Every control has hover (pointer devices only), focus (3px ink ring), active and disabled. Every page that reads data has:
+- **Loading:** one quiet sentence in the place the answer will appear.
+- **Empty:** what to do next, plus the button that does it.
+- **Error:** what happened, whether saved rounds are safe, and the next step.
+
+## Motion
+The owner's rules, December 2026. They win over anything older.
+
+**Nothing animates during a round**, and no intro may delay the first Enter or R.
+
+One easing: `--ease`, `cubic-bezier(0.23, 1, 0.32, 1)`. Durations are tokens, with twins in `src/ui/motion.ts` for the parts JavaScript drives:
+
+| Token | ms | Use |
+|---|---|---|
+| `--d-press` | 100 | button press, scale 0.97 |
+| `--d-menu-out` | 100 | menus closing |
+| `--d-panel` | 140 | settings panels fading in |
+| `--d-color` | 150 | colour on buttons, tabs and links |
+| `--d-fade` | 150 | numbers and lists crossfading |
+| `--d-menu` | 160 | menus opening, scale 0.97 to 1 and fade |
+| `--d-tab` | 180 | tab highlight and underline |
+| `--d-data` | 300 | charts, bars, heatmap tints and rows moving to new values |
+
+- Animate `transform` and `opacity`, plus colour on buttons, tabs, links and heatmap cells. The score chart is redrawn frame by frame between data sets. Never `transition: all`.
+- Hover effects only under `(hover: hover) and (pointer: fine)`. Touch gets the press. Keyboard focus shows the same change as hover, plus the ring.
+- Reduced motion keeps colour changes and fades and drops all movement. The hook is fully lit and doesn't pin.
+- No glow, bounce, shine sweep, lift, gradient borders, blur, parallax or loops.
+
+**The hook** is the only text tied to the scroll. It pins for one extra screen; words go from 20% to full opacity one after another with a slight overlap, backwards too, and all are lit before it unpins. Native scrolling, fixed line breaks.
+
+**Scenes** play once per visit, when reached (`useScene`). Each shows what the product does; if a section has nothing to show, it gets no scene.
+
+| Where | What happens |
+|---|---|
+| Pitch, "What a score means" | words rise from behind their baseline |
+| Timed answer | the clock runs to 3.4s and the digits land |
+| Example times table, and the player's own on Progress | cells print from the top left corner |
+| Drill row | problems flap over like a departure board |
+| Score scale | the line draws, then the marker runs from my first score to the player's best, counting |
+| Score chart on Progress | the lines draw from the left |
+| Result | digits roll up to the score in under half a second; a new best also gets a red line swept under it |
+
+**Data changes** (Progress filters). The control shows the new choice at once. The page then follows in the background, straight to the latest choice (`useDeferredValue`). What stays slides, what is new fades in, what left fades out where it stood (`useFlow`). The page never empties, jumps or loses the scroll position (`holdHeight`).
 
 ## Copy
-- Sentence case. Plain and specific. At most one short line under a heading; methodology goes in the info tooltip.
-- No middle-dot meta strings, no "telemetry", no exclamation marks.
-- Pluralise correctly ("1 run", "2 runs").
-- Units directly after numbers: `1.42s`, `+1.9`.
+- Plain, specific, sentence case. "Start round", not "Get started".
+- No em dashes, hype, jokes, or text that explains an obvious control.
+- A "round" is one game. "Classic" is the default Zetamac settings; only Classic rounds count toward the best score.
+- Sample numbers are always labelled as an example.
+- The About text on the homepage is the owner's. Never edit it.
 
-## Banned
-These are defaults, not choices:
-- **Fonts:** Inter, Roboto, Arial, `system-ui` as the brand face, Space Grotesk, and monospace as a "technical" costume.
-- **Visual effects:** gradient text, purple/blue/cyan glows, grid-pattern backgrounds, glassmorphism, glowing buttons.
-- **Labels and decoration:** tracked-out all-caps eyebrow labels, decorative status dots, middle-dot meta strings, arrows on buttons.
-- **Section numbering** (unless the content really is a sequence).
-- **Containers:** cards everywhere, cards inside cards, rows of identical equal-size KPI cards.
-- **Motion:** blur-up entrances, entrances that replay on every update or scroll, hover animations on every card, bounce or elastic easing, `transition: all`, any animation in the run.
-- **Data graphics:** decorative charts or sparklines that don't plot real data.
-- **Icons:** emoji as icons.
-- Swapping any of these for the next most common default (cream + serif + terracotta, near-black + acid green).
+## Never
+- Near-black with one bright accent; cream with serif and terracotta or green; purple or blue gradients.
+- Inter, Roboto, Geist, Space Grotesk, Instrument Serif, or all-monospace.
+- Badges above headlines, 01/02/03 markers, stat banners, status dots, emoji icons, arrows on buttons.
+- Icon-topped card grids, cards in cards, coloured card edges, one radius and shadow on everything.
+- Glows, glass, grain, a generic fade-up on every section.
+- Made-up testimonials, user counts or stats.

@@ -1,16 +1,22 @@
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { PlayPage } from './pages/PlayPage';
-import { hrefOf, navigate, useRoute, type Route } from './router';
+import { NotFoundPage } from './pages/NotFoundPage';
+import { PAGES, hrefOf, navigate, preload, useRoute, type Route } from './router';
+import { Button } from './kit/Button';
+import { Tabs } from './kit/Tabs';
 import { loadPrefs, savePrefs, type Prefs } from './prefs';
 import { AccountLink } from './components/AccountLink';
 import { RouteLink } from './components/RouteLink';
+import { FailureBoundary } from './components/Failure';
 import { requestSync } from '../sync/scheduler';
 import { applyUpdate, onUpdateAvailable, updateAvailable } from '../pwa';
 
 // Heavy pages are split out so the play screen loads (and runs) with the smallest possible bundle.
-const DashboardPage = lazy(() => import('./pages/DashboardPage'));
-const DataPage = lazy(() => import('./pages/DataPage'));
-const LegalPage = lazy(() => import('./pages/LegalPage'));
+const DashboardPage = lazy(PAGES.dashboard);
+const DataPage = lazy(PAGES.data);
+const LegalPage = lazy(PAGES.legal);
+
+const NAV = (['play', 'dashboard', 'data'] as const).map((id) => ({ id, label: { play: 'Play', dashboard: 'Progress', data: 'Data' }[id], href: hrefOf(id) }));
 
 export function App() {
   const route = useRoute();
@@ -36,9 +42,9 @@ export function App() {
   // Warm the Progress and Data chunks once the browser is idle, so they open instantly. Skipped mid-run.
   useEffect(() => {
     const warm = () => {
-      if (document.querySelector('.game')) return;
-      void import('./pages/DashboardPage');
-      void import('./pages/DataPage');
+      if (document.documentElement.classList.contains('is-playing')) return;
+      preload('dashboard');
+      preload('data');
     };
     const hasIdle = 'requestIdleCallback' in window;
     const id = hasIdle ? window.requestIdleCallback(warm, { timeout: 3000 }) : window.setTimeout(warm, 1500);
@@ -54,59 +60,47 @@ export function App() {
     document.title = TITLES[route];
   }, [route]);
 
-  // Active-page indicator: one bar that slides to the current link (transform only).
-  const links = useRef<HTMLDivElement>(null);
-  const [ind, setInd] = useState<{ x: number; w: number; ready: boolean } | null>(null);
-  useLayoutEffect(() => {
-    const measure = () => {
-      const el = links.current?.querySelector<HTMLElement>('[aria-current="page"]');
-      if (!el) return setInd(null); // Privacy and Terms aren't in the nav
-      const cs = getComputedStyle(el);
-      const pl = parseFloat(cs.paddingLeft);
-      const w = el.clientWidth - pl - parseFloat(cs.paddingRight);
-      setInd((p) => ({ x: el.offsetLeft + pl, w, ready: p !== null }));
-    };
-    measure();
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
-  }, [route, running]);
+  // The wordmark and Play link also leave a result: remount the game on its first screen.
+  const [visit, setVisit] = useState(0);
+  useEffect(() => {
+    const on = () => setVisit((v) => v + 1);
+    window.addEventListener('zt:ready', on);
+    return () => window.removeEventListener('zt:ready', on);
+  }, []);
 
   return (
-    <div className={`app ${running ? 'running' : ''} route-${route}`}>
+    <div className="app">
       {!running && (
-        <a className="skip" href="#main">
-          Skip to content
-        </a>
-      )}
-      {!running && (
-        <nav className="nav" aria-label="Main">
-          <a className="wordmark" href="/" onClick={link('play')} aria-label="Zetamac trainer, play" translate="no">
-            <b>zetamac</b>
-            <span> trainer</span>
+        <>
+          <a className="skip" href="#main">
+            Skip to content
           </a>
-          <div className="nav-links" ref={links}>
-            <NavLink r="play" cur={route}>Play</NavLink>
-            <NavLink r="dashboard" cur={route}>Progress</NavLink>
-            <NavLink r="data" cur={route}>Data</NavLink>
-            {ind && <span className={`nav-ind ${ind.ready ? 'is-ready' : ''}`} style={{ transform: `translateX(${ind.x}px) scaleX(${ind.w / 100})` }} aria-hidden="true" />}
-          </div>
-          <div className="nav-end">
+          <header className="nav">
+            <RouteLink to="play" className="wordmark">
+              <span translate="no">
+                zetamac<span className="wordmark-end"> trainer</span>
+              </span>
+            </RouteLink>
             {hasUpdate && (
-              <button className="nav-update" onClick={applyUpdate} title="A new version is ready">
-                Update
-              </button>
+              <Button size="row" onClick={applyUpdate}>
+                Update app
+              </Button>
             )}
+            <Tabs kind="nav" label="Pages" items={NAV} value={NAV.some((n) => n.id === route) ? (route as (typeof NAV)[number]['id']) : null} onSelect={navigate} onIntent={preload} />
             <AccountLink />
-          </div>
-        </nav>
+          </header>
+        </>
       )}
       <main className="main" id="main" tabIndex={-1}>
-        {route === 'play' && <PlayPage prefs={prefs} setPrefs={setPrefs} onRunningChange={setRunning} onRunSaved={onRunSaved} />}
-        <Suspense fallback={null}>
-          {route === 'dashboard' && <DashboardPage />}
-          {route === 'data' && <DataPage />}
-          {(route === 'privacy' || route === 'terms') && <LegalPage key={route} doc={route} />}
-        </Suspense>
+        <FailureBoundary key={route}>
+          {route === 'play' && <PlayPage key={visit} prefs={prefs} setPrefs={setPrefs} onRunningChange={setRunning} onRunSaved={onRunSaved} />}
+          {route === 'missing' && <NotFoundPage />}
+          <Suspense fallback={<p className="page quiet">Loading…</p>}>
+            {route === 'dashboard' && <DashboardPage />}
+            {route === 'data' && <DataPage />}
+            {(route === 'privacy' || route === 'terms') && <LegalPage doc={route} />}
+          </Suspense>
+        </FailureBoundary>
       </main>
       {!running && (
         <footer className="foot">
@@ -119,25 +113,10 @@ export function App() {
 }
 
 const TITLES: Record<Route, string> = {
-  play: 'Zetamac trainer: arithmetic sprints with analytics',
-  dashboard: 'Progress – Zetamac trainer',
-  data: 'Data – Zetamac trainer',
-  privacy: 'Privacy – Zetamac trainer',
-  terms: 'Terms – Zetamac trainer',
+  play: 'Zetamac trainer: timed arithmetic practice',
+  dashboard: 'Progress | Zetamac trainer',
+  data: 'Data | Zetamac trainer',
+  privacy: 'Privacy | Zetamac trainer',
+  terms: 'Terms | Zetamac trainer',
+  missing: 'Page not found | Zetamac trainer',
 };
-
-function link(r: Route) {
-  return (e: React.MouseEvent) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-    e.preventDefault();
-    navigate(r);
-  };
-}
-
-function NavLink({ r, cur, children }: { r: Route; cur: Route; children: React.ReactNode }) {
-  return (
-    <a href={hrefOf(r)} onClick={link(r)} className="navlink" aria-current={r === cur ? 'page' : undefined}>
-      {children}
-    </a>
-  );
-}

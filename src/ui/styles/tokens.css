@@ -1,54 +1,70 @@
-/* Design tokens. Source of truth: DESIGN.md. A light theme = a second set of these values. */
+/* Design tokens. Source of truth: DESIGN.md (direction "Timetable"). No raw colours or sizes elsewhere. */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  /* colour */
-  --bg: #0a1120;
-  --bg-raised: #0f1829;
-  --bg-sunken: #070c18;
-  --line: #1d2a42;
-  --line-strong: #2b3b5a;
-  --line-input: #5a6a87; /* text-field edges: 3:1 against the page (WCAG 1.4.11) */
-  --text: #e9eef6;
-  --text-2: #9aa7bd;
-  --text-3: #7f8ca3;
-  --up: #86c8ff;    /* improvement, personal bests: data only */
-  --down: #ffb35c;  /* losing points, stalls, slower: data only */
-  --focus: #e9eef6;
-  --press: rgb(233 238 246 / 0.08);
+  /* colour: one blue-grey hue for every neutral, one red */
+  --paper: #DCE7EC;
+  --panel: #EDF3F5;
+  --rule: #A3B8C4;
+  --ink-2: #435868;
+  --ink: #13293A;
+  --accent: #BE2A1B;       /* the player's own data, and any button under the pointer */
+  --accent-deep: #98200F;  /* anything that deletes */
 
-  /* type */
-  --font-display: 'Archivo', 'Helvetica Neue', Helvetica, sans-serif;
-  --font-text: 'Atkinson Hyperlegible Next', 'Helvetica Neue', Helvetica, sans-serif;
-  --t-hero: clamp(128px, 15vw, 224px);
-  --t-run: clamp(48px, 8.5vw, 104px);
-  --t-d1: 64px;
-  --t-d2: 40px;
-  --t-h1: 32px;
-  --t-h2: 17px;
-  --t-lead: 17px;
-  --t-body: 15px;
-  --t-small: 13px;
-  --t-micro: 12px;
+  /* times-table tints of the accent, fast to slow */
+  --heat-1: #EDF3F5;
+  --heat-2: #F2D6D0;
+  --heat-3: #E9AFA4;
+  --heat-4: #BE2A1B;
+  --heat-5: #7F170D;
 
-  /* space: 4px grid */
-  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px;
-  --s-8: 32px; --s-10: 40px; --s-12: 48px; --s-14: 56px; --s-16: 64px; --s-20: 80px; --s-24: 96px;
-  --gutter: 40px;
-  --max: 1200px;
+  /* type: one family, two settings */
+  --font-text: 'Encode Sans', 'Encode text fallback', sans-serif;
+  --font-display: 'Encode Sans', 'Encode display fallback', sans-serif;
+  --narrow: 88%;           /* font-stretch for headings and problems */
+  --t-note: 15px;
+  --t-body: 16px;
+  --t-lead: 20px;
+  --t-h3: 28px;
+  --t-h2: 40px;
+  --t-h1: 56px;
+  --t-problem: 112px;
+  --t-score: 200px;
 
-  /* shape */
-  --radius: 4px;
-  --shadow-pop: 0 8px 24px rgb(0 0 0 / 0.4);
+  /* space: each step is about 1.6 times the last */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 20px; --s5: 32px; --s6: 52px; --s7: 84px; --s8: 136px;
 
-  /* motion */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-press: 80ms;    /* press in: responds immediately */
-  --dur-release: 160ms; /* release: settles back a little slower (asymmetric) */
-  --dur-hover: 140ms;
-  --dur-pop: 150ms;     /* popovers and info tooltips, from their trigger */
-  --dur-land: 180ms;    /* result screen: seen tens of times a day, so short */
+  /* the shared left edge */
+  --col: 1120px;
+  --gutter: max(32px, calc(50vw - var(--col) / 2));
+  --measure: 62ch;
+
+  /* shape: smaller inside larger */
+  --r-cell: 2px;
+  --r-control: 4px;
+  --r-panel: 12px;
+
+  /* motion. Twins in motion.ts for the parts JavaScript drives. */
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --d-press: 100ms;       /* button press */
+  --d-menu-out: 100ms;    /* menus close faster than they open */
+  --d-panel: 140ms;       /* settings panels */
+  --d-color: 150ms;       /* colour on buttons and tabs */
+  --d-fade: 150ms;        /* numbers and lists crossfade */
+  --d-menu: 160ms;        /* menus open */
+  --d-tab: 180ms;         /* tab highlight and underline */
+  --d-data: 300ms;        /* charts and rows move to new values */
+  --t-hook: min(8.4vw, 12svh, 116px);
+
+  --tap: 44px;
+  --nav: 64px;
 }
 @media (max-width: 640px) {
-  :root { --gutter: 20px; }
+  :root {
+    --gutter: 20px;
+    --t-h1: 36px; --t-h2: 32px; --t-h3: 24px; --t-lead: 18px; --t-score: 148px;
+    --s7: 68px; --s8: 100px;
+    --nav: 56px;
+    --t-hook: min(12vw, 7.4svh);
+  }
 }

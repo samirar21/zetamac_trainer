@@ -2,6 +2,8 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
+    // The colour test reads the real tokens; by default Vitest replaces CSS files with an empty string.
+    css: { include: [/tokens\.css/] },
     environment: 'node',
     include: ['src/**/*.test.ts'],
     // Headroom for slow, shared CI/Vercel build machines (2 cores).

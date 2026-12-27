@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bucketHeatmap, fullHeatmap, opBreakdown, projectScore, scoreTrend, slowestFacts } from '../dashboard';
+import { bucketHeatmap, opBreakdown, projectScore, scoreTrend, slowestFacts } from '../dashboard';
 import { classicShare } from '../classicDist';
 import { simulateSessions } from '../../testing/simulate';
 import { buildReport } from '../report';
@@ -45,14 +45,11 @@ describe('dashboard on a simulated player', () => {
     expect(t[9].avg10).toBeCloseTo(sessions.slice(0, 10).reduce((a, s) => a + s.score, 0) / 10);
   });
 
-  it('heatmaps are 11 × 4 and 11 × 19 and show the ×7 row slower', () => {
+  it('the range grid is 11 × 4 and shows the ×7 row slower', () => {
     const b = bucketHeatmap(attempts, 'mul');
     expect(b).toHaveLength(11);
     expect(b[0]).toHaveLength(4);
     expect(b[5][1].median).toBeGreaterThan(b[1][1].median); // ×7 vs ×3, b 13–20
-    const f = fullHeatmap(attempts, 'mul');
-    expect(f[0]).toHaveLength(19);
-    expect(f[5][6].n).toBe(f[6][5].n); // 7×8 and 8×7 merged symmetrically
   });
 
   it('op breakdown, slowest facts and report', () => {
