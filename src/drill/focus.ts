@@ -18,6 +18,9 @@ export const ADD_FEATURES: { key: keyof typeof addFeatures; label: string }[] = 
   { key: 'oneDigit', label: '1-digit operand' },
 ];
 
+/** Types a drill can be started on from elsewhere, not offered as a choice under Focus. */
+const MORE_LABELS: Record<string, string> = { noCarry: 'no carry', noBorrow: 'no borrow' };
+
 export const SUB_FEATURES: { key: keyof typeof subFeatures; label: string }[] = [
   { key: 'borrow', label: 'borrow' },
   { key: 'bothOver50', label: 'subtrahend & result > 50' },
@@ -25,6 +28,9 @@ export const SUB_FEATURES: { key: keyof typeof subFeatures; label: string }[] = 
   { key: 'fromRound', label: 'from a round number' },
   { key: 'oneDigit', label: '1-digit operand' },
 ];
+
+/** The label stored with a Focus round. */
+export const focusLabel = (spec: FocusSpec) => `focus: ${describeFocus(spec)}`;
 
 /** All (op, a, b) pairs matching a spec, within Classic ranges. */
 export function focusPool(spec: FocusSpec): Pair[] {
@@ -63,7 +69,7 @@ export function describeFocus(spec: FocusSpec): string {
     return `${f} with ${spec.op === 'mul' ? 'other factor' : 'quotient'} ${spec.bMin}–${spec.bMax}`;
   }
   const list = spec.op === 'add' ? ADD_FEATURES : SUB_FEATURES;
-  const names = spec.features.map((f) => list.find((x) => x.key === f)?.label ?? f);
+  const names = spec.features.map((f) => list.find((x) => x.key === f)?.label ?? MORE_LABELS[f] ?? f);
   return `${spec.op === 'add' ? 'Addition' : 'Subtraction'}${names.length ? ': ' + names.join(' + ') : ' (all)'}`;
 }
 

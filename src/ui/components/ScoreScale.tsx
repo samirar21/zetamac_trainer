@@ -14,7 +14,7 @@ const END = 125;
 const at = (n: number) => ({ '--p': Math.min(n, END) / END }) as CSSProperties;
 
 /**
- * Score ranges on one ruled line. On the first look the line draws itself, then the marker runs from my first
+ * Score ranges as one thick bar in five steps of blue. On the first look the bar draws itself, then the marker runs from my first
  * score to the player's best, counting as it goes. With no best yet, my first score slides into place; its number
  * is a fact, so it never counts.
  */
@@ -42,9 +42,13 @@ export function ScoreScale({ best }: { best: number | null }) {
   return (
     <div ref={ref} className={`is-${scene}`}>
       <div className="scale" aria-hidden="true">
-        <div className="scale-line" />
+        <div className="scale-bar">
+          {BANDS.map((b, i) => (
+            <i key={b.from} style={{ flexGrow: (BANDS[i + 1]?.from ?? END) - b.from }} />
+          ))}
+        </div>
         {BANDS.map((b) => (
-          <div key={b.from} className={`scale-band ${b.from ? '' : 'is-zero'}`} style={at(b.from)}>
+          <div key={b.from} className="scale-band" style={at(b.from)}>
             <b>{b.range}</b>
             <span className="quiet">{b.name}</span>
           </div>

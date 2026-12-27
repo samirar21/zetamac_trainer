@@ -2,26 +2,29 @@ import { CLASSIC_SETTINGS, cloneSettings } from '../core/settings';
 import type { DeviceType, Mode } from '../core/types';
 import type { Attempt } from '../core/types';
 import { computeWeakness, type WeaknessResult } from '../analytics/weakness';
+import { slowTypes, type SlowType } from '../analytics/slowest';
 import { recentAttempts } from '../logging/repo';
 import { buildDrillPlan, DrillSource, poolSampler, weaknessSampler } from './drillSource';
-import { describeFocus, focusPool, poolFactKeys, type FocusSpec } from './focus';
+import { focusLabel, focusPool, poolFactKeys, type FocusSpec } from './focus';
 import { loadDueReviews } from './reviewStore';
 import type { DrillPrefs } from '../ui/prefs';
 
-export const WEAKNESS_WINDOW = 3000;
+/** Problems looked at. The same as Progress shows by default, so both name the same types. */
+export const HISTORY_WINDOW = 2000;
 
-/** Load recent history for weakness scoring, preferring this device's data once there is enough of it. */
+/** Recent problems on this device, or on every device until this one has enough to rank. */
 export async function loadHistory(device: DeviceType): Promise<Attempt[]> {
-  const all = await recentAttempts(WEAKNESS_WINDOW * 2);
+  const all = await recentAttempts(HISTORY_WINDOW * 2);
   const mine = all.filter((a) => a.device === device);
-  return (mine.length >= 200 ? mine : all).slice(-WEAKNESS_WINDOW);
+  const recent = mine.slice(-HISTORY_WINDOW);
+  return slowTypes(recent).types.length ? recent : all.slice(-HISTORY_WINDOW);
 }
 
-export function resolveTarget(history: Attempt[], prefs: DrillPrefs): { base: WeaknessResult; targetMs: number } {
-  const base = computeWeakness(history);
-  const median = Number.isFinite(base.globalMedianMs) ? base.globalMedianMs : 3000;
+export function resolveTarget(history: Attempt[], prefs: DrillPrefs): { overallMs: number; types: SlowType[]; targetMs: number } {
+  const slow = slowTypes(history);
+  const median = Number.isFinite(slow.overallMs) ? slow.overallMs : 3000;
   const targetMs = prefs.targetMs ?? Math.round(median * prefs.targetFactor);
-  return { base, targetMs };
+  return { ...slow, targetMs };
 }
 
 export interface PreparedDrill {
@@ -36,7 +39,8 @@ export interface PreparedDrill {
 
 export async function prepareDrill(device: DeviceType, prefs: DrillPrefs, focus: FocusSpec | null): Promise<PreparedDrill> {
   const history = await loadHistory(device);
-  const { targetMs } = resolveTarget(history, prefs);
+  const slow = resolveTarget(history, prefs);
+  const { targetMs } = slow;
   const before = computeWeakness(history, { targetMs });
   const slowMs = Math.max(targetMs * 1.5, 1200);
   let source: DrillSource;
@@ -47,9 +51,9 @@ export async function prepareDrill(device: DeviceType, prefs: DrillPrefs, focus:
     const keys = poolFactKeys(pool);
     reviews = reviews.filter((r) => keys.has(r.key));
     source = new DrillSource(poolSampler(pool), { weakShare: 1, factShare: 0, slowMs });
-    label = `focus: ${describeFocus(focus)}`;
+    label = focusLabel(focus);
   } else {
-    const plan = buildDrillPlan(before);
+    const plan = buildDrillPlan(slow, before);
     source = new DrillSource(weaknessSampler(plan, 0.25), { weakShare: 0.7, factShare: 0.25, slowMs });
     label = 'drill';
   }

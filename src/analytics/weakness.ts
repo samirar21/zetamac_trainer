@@ -208,14 +208,3 @@ export function computeWeakness(attempts: readonly Attempt[], opts: Partial<Weak
     facts: all.filter((e) => e.kind === 'fact'),
   };
 }
-
-/** Weakness for a key with no data: inherit from the nearest ancestor that has data. */
-export function weaknessOf(res: WeaknessResult, key: string): number {
-  let k: string | null = key;
-  while (k) {
-    const e = res.byKey.get(k);
-    if (e) return e.weakness;
-    k = parentKey(k);
-  }
-  return 1;
-}

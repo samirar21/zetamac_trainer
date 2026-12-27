@@ -1,7 +1,7 @@
 import type { FocusSpec } from './focus';
 
 const FEATURE_OF: Record<string, string> = {
-  carry: 'carry', 'double-carry': 'doubleCarry', 'both>50': 'bothOver50', cross100: 'cross100',
+  carry: 'carry', 'no-carry': 'noCarry', 'no-borrow': 'noBorrow', 'double-carry': 'doubleCarry', 'both>50': 'bothOver50', cross100: 'cross100',
   'ones-make-10': 'onesMake10', '1-digit': 'oneDigit', borrow: 'borrow', 'from-round': 'fromRound',
 };
 

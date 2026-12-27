@@ -1,5 +1,6 @@
 import { useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { FACTORS, RANGES, type TimesCell, type TimesTable as Table } from '../../analytics/timesTable';
+import { MIN_ANSWERS } from '../../analytics/stats';
 import { drillFor } from '../../drill/around';
 import type { FocusSpec } from '../../drill/focus';
 import { heatStep, printed } from './heatScale';
@@ -18,8 +19,6 @@ interface Props {
 }
 
 const dash = (k: string) => k.replace('-', '\u2013');
-/** Answers a cell needs before its time means much. */
-const SURE = 3;
 interface Item {
   id: string;
   /** Column label used on phones, where the header row is hidden. */
@@ -79,7 +78,7 @@ export function TimesTable({ table, op, limits, onDrill, label, rows = FACTORS, 
         type="button"
         data-rc={`${r}-${c}`}
         style={{ '--i': r + c } as CSSProperties}
-        className={`h${it.cell.n ? heatStep(it.cell.avgMs, limits) : 0}c ${it.cell.n < SURE ? 'is-few' : ''}`}
+        className={`h${it.cell.n ? heatStep(it.cell.avgMs, limits) : 0}c ${it.cell.n < MIN_ANSWERS ? 'is-few' : ''}`}
         tabIndex={cur[0] === r && cur[1] === c ? 0 : -1}
         aria-label={`${say(it)}. Start a drill.`}
         onClick={() => onDrill(it.spec())}
@@ -162,7 +161,7 @@ export function TimesKey({ limits }: { limits: readonly number[] }) {
       </p>
       <p className="tt-key">
         <i className="is-few" />
-        Dashed: fewer than {SURE} answers
+        Dashed: fewer than {MIN_ANSWERS} answers
       </p>
     </div>
   );

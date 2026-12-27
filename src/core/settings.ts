@@ -81,6 +81,17 @@ export function settingsProblems(s: GameSettings): Partial<Record<SettingsField,
   return out;
 }
 
+/** Whether two rounds would ask the same things for the same time. Ranges of operations that are off don't matter. */
+export function sameRound(a: GameSettings, b: GameSettings): boolean {
+  const eq = (x: Range, y: Range) => x.min === y.min && x.max === y.max;
+  return (
+    a.durationSec === b.durationSec &&
+    (Object.keys(a.ops) as Op[]).every((o) => a.ops[o] === b.ops[o]) &&
+    (!(a.ops.add || a.ops.sub) || (eq(a.addA, b.addA) && eq(a.addB, b.addB))) &&
+    (!(a.ops.mul || a.ops.div) || (eq(a.mulA, b.mulA) && eq(a.mulB, b.mulB)))
+  );
+}
+
 export function isClassicSettings(s: GameSettings): boolean {
   const c = CLASSIC_SETTINGS;
   const eq = (x: Range, y: Range) => x.min === y.min && x.max === y.max;

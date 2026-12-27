@@ -67,6 +67,7 @@ const FAINT = 0.2;
 
 /**
  * Lights the words of `ref` ([data-w]) from faint to full as the reader scrolls through a pinned section.
+ * --lit goes from 0 to 1 with it, for words that change colour as they light.
  * Tied to the scroll position, so it runs backwards too. Every word is lit before the section unpins.
  */
 export function useInk(ref: RefObject<HTMLElement | null>) {
@@ -90,7 +91,10 @@ export function useInk(ref: RefObject<HTMLElement | null>) {
       words.forEach((w, i) => {
         const o = FAINT + (1 - FAINT) * Math.min(1, Math.max(0, (head - i) / spread));
         const v = Math.round(o * 100) / 100;
-        if (v !== lit[i]) w.style.opacity = String((lit[i] = v));
+        if (v === lit[i]) return;
+        lit[i] = v;
+        w.style.opacity = String(v);
+        w.style.setProperty('--lit', `${Math.round(((v - FAINT) / (1 - FAINT)) * 100)}%`);
       });
     };
     const ask = () => (raf ||= requestAnimationFrame(draw));
@@ -101,7 +105,7 @@ export function useInk(ref: RefObject<HTMLElement | null>) {
       cancelAnimationFrame(raf);
       window.removeEventListener('scroll', ask);
       window.removeEventListener('resize', ask);
-      words.forEach((w) => (w.style.opacity = ''));
+      words.forEach((w) => w.removeAttribute('style'));
     };
   }, [ref]);
 }

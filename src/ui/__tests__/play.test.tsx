@@ -5,6 +5,8 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
 import { ScoreScale } from '../components/ScoreScale';
+import { db } from '../../logging/db';
+import { simulateSessions } from '../../testing/simulate';
 
 vi.mock('../../pwa', () => ({ updateAvailable: () => false, onUpdateAvailable: () => () => undefined, applyUpdate: () => undefined }));
 
@@ -43,6 +45,17 @@ const render = async (node: React.ReactNode) => {
   root = createRoot(host);
   await act(async () => root.render(node));
 };
+/** Waits for a check to pass. The check runs outside act(): one that throws inside it would discard pending updates. */
+const until = async (check: () => void) => {
+  for (let i = 0; ; i++) {
+    await act(async () => void (await new Promise((r) => setTimeout(r, 10))));
+    try {
+      return check();
+    } catch (e) {
+      if (i > 200) throw e;
+    }
+  }
+};
 const button = (name: string) => [...host.querySelectorAll('button')].find((b) => b.textContent?.includes(name))!;
 const click = (el: HTMLElement) => act(async () => (el.focus(), el.click()));
 const enter = (el: Element = document.activeElement!) => act(async () => void el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })));
@@ -60,7 +73,7 @@ describe('Enter', () => {
     await render(<App />);
     await click(button(tab));
     await enter();
-    await vi.waitFor(() => act(async () => expect(playing()).toBe(true)));
+    await until(() => expect(playing()).toBe(true));
   });
   it('starts from a Custom field, only while the settings are valid', async () => {
     await render(<App />);
@@ -185,4 +198,55 @@ describe('score scale', () => {
     expect(parseFloat(seen[0])).toBeCloseTo(-18.4); // starts at 0 on the line
     expect(parseFloat(seen.at(-1)!)).toBeCloseTo(0);
   });
+});
+
+describe('scoreboard', () => {
+  const cells = () => Object.fromEntries([...host.querySelectorAll('.meter > div')].map((d) => [d.querySelector('dt')!.textContent, d.querySelector('dd')!.textContent]));
+  const history = async () => {
+    const { attempts, sessions } = simulateSessions(6, { seed: 8 });
+    await db.attempts.bulkPut(attempts.map((a) => ({ ...a, synced: 1 as const })));
+    await db.sessions.bulkPut(sessions.map((s) => ({ ...s, synced: 1 as const })));
+    return Math.max(...sessions.map((s) => s.score));
+  };
+  const empty = async () => void (await Promise.all([db.attempts.clear(), db.sessions.clear()]));
+  beforeEach(empty); // earlier tests played rounds
+  afterEach(empty);
+
+  it('a first visit sees the full headline and dashes; a round hides everything but time and score', async () => {
+    await render(<App />);
+    expect(host.querySelector('h1')!.textContent).toBe('A 2-minute mental math test that finds what you’re slow on.');
+    expect(host.querySelector('.headline p')!.textContent).toBe('Based on Zetamac, the arithmetic speed test popular with quant trading applicants.');
+    expect(cells()).toEqual({ Seconds: '120', Best: '–', 'Slowest on': '–', Score: '0' });
+    await click(start());
+    expect(Object.keys(cells())).toEqual(['Seconds', 'Score']);
+    expect(host.querySelector('.headline')).toBeNull();
+  });
+  it('a returning player sees the compact headline, and Best follows the round type', async () => {
+    const best = await history();
+    await render(<App />);
+    await until(() => expect(cells().Best).toBe(String(best)));
+    expect(host.querySelector('.headline.is-compact p')).toBeNull();
+    await click(button('Custom'));
+    expect(cells().Best).toBe('–');
+  });
+  it('names the same type as Drill, and starts its drill', async () => {
+    await history();
+    await render(<App />);
+    await until(() => expect(host.querySelector('.meter-drill')).not.toBeNull());
+    const name = host.querySelector('.meter-drill')!.textContent!;
+    await click(button('Drill'));
+    await until(() => expect(host.querySelector('.panel-more')?.textContent).toContain('Aimed at'));
+    expect(host.querySelector('.panel-more')!.textContent!.replace(', answers', ' with answers')).toContain(`Aimed at ${name}`);
+    await click(host.querySelector<HTMLElement>('.meter-drill')!);
+    await until(() => expect(playing()).toBe(true));
+  });
+});
+
+it('the About text is the owner’s, word for word', async () => {
+  await render(<App />);
+  expect([...host.querySelectorAll('.story-text p')].map((p) => p.textContent)).toEqual([
+    'I kept seeing quant finance and computer research demons flex their 120+ Zetamac scores, and I had no idea what a Zetamac score even was.',
+    'So I opened it, scored a 23 on my first go, and had to pull out a calculator for 56 × 12. Turns out there are genuinely levels to this.',
+    "Now I do 15 minutes as a brain warmup before I start homework, play the Krillion, or check my inbox. I built this version to find the problems I'm slow on and drill them until I'm not.",
+  ]);
 });

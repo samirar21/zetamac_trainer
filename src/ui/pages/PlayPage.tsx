@@ -12,7 +12,7 @@ import { Ready, type Tab } from '../components/Ready';
 import { HomeBelow } from '../components/HomeBelow';
 import { makeLaunch, type DrillLaunch } from '../components/DrillSetup';
 import { resolveDevice, type Prefs } from '../prefs';
-import { loadStanding, type Standing } from '../standing';
+import { bestOf, loadStanding, type Standing } from '../standing';
 import { openPhoneKeyboard } from '../keyboard';
 import { shapeOfSettings } from '../shape';
 import { takeIntent } from '../intent';
@@ -145,7 +145,8 @@ export function PlayPage({ prefs, setPrefs, onRunningChange, onRunSaved }: Props
   const ended = phase.kind === 'end' ? phase : null;
   // The round that just ended may still be on its way to the database.
   const justScored = ended && !ended.aborted && ended.result.session.mode === 'classic' ? ended.result.session.score : null;
-  const best = justScored === null ? (standing?.best ?? null) : Math.max(justScored, standing?.best ?? 0);
+  const stored = standing && bestOf(standing.finished, { mode: 'classic' });
+  const best = justScored === null ? stored : Math.max(justScored, stored ?? 0);
 
   return (
     <>
@@ -160,6 +161,7 @@ export function PlayPage({ prefs, setPrefs, onRunningChange, onRunSaved }: Props
           device={device}
           standing={standing}
           first={first}
+          onDrill={drillNow}
           onStart={(t, focus) => {
             if (t === 'classic') void start(classicConfig);
             else if (t === 'custom') void start(() => customConfig(prefs.custom));

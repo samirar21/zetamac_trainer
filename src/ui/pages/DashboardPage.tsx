@@ -7,7 +7,7 @@ import { timesTable } from '../../analytics/timesTable';
 import { hintFor } from '../../analytics/hints';
 import { buildReport } from '../../analytics/report';
 import { ADDSUB_NAMES, plainLabel } from '../../analytics/verdict';
-import { median } from '../../analytics/stats';
+import { MIN_ANSWERS, median } from '../../analytics/stats';
 import { focusPresetFor } from '../../drill/preset';
 import { drillFor, factName } from '../../drill/around';
 import type { FocusSpec } from '../../drill/focus';
@@ -97,7 +97,7 @@ export default function DashboardPage() {
       projected: projectScore(recentClassic)?.projectedScore,
       opps: proj ? leafOpportunities(proj).slice(0, 6) : [],
       slow: slowestFacts(attempts, 2, 6),
-      addsub: categoryStats(attempts).filter((r) => ADDSUB_NAMES[r.key] && r.nTimed >= 5).sort((a, b) => b.median - a.median),
+      addsub: categoryStats(attempts).filter((r) => ADDSUB_NAMES[r.key] && r.nTimed >= MIN_ANSWERS).sort((a, b) => b.median - a.median),
     };
   }, [raw, view.device, view.mode, view.windowN]);
 
@@ -334,7 +334,7 @@ export default function DashboardPage() {
                 </tbody>
               </table>
             ) : (
-              <p data-flow="addsub:none">Each type needs five solved problems before it is listed. Play another round.</p>
+              <p data-flow="addsub:none">Each type needs three solved problems before it is listed. Play another round.</p>
             )}
           </Section>
         </>

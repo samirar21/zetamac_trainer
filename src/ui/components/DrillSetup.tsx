@@ -2,9 +2,9 @@ import { Button } from '../kit/Button';
 import { Menu } from '../kit/Menu';
 import { Tabs } from '../kit/Tabs';
 import { useEffect, useMemo, useState } from 'react';
-import { categoryLabel, isLeafCategory } from '../../core/categories';
+import { categoryLabel } from '../../core/categories';
 import type { DeviceType } from '../../core/types';
-import type { WeaknessResult } from '../../analytics/weakness';
+import type { SlowType } from '../../analytics/slowest';
 import type { RunConfig } from './GameScreen';
 import { drillSettings, loadHistory, prepareDrill, resolveTarget, type PreparedDrill } from '../../drill/launch';
 import { ADD_FEATURES, SUB_FEATURES, focusPool, type FocusSpec } from '../../drill/focus';
@@ -54,15 +54,14 @@ interface Props {
 }
 
 export function DrillSetup({ kind, prefs, setPrefs, device, onFocus }: Props) {
-  const [weak, setWeak] = useState<{ w: WeaknessResult; targetMs: number; n: number; slowKeys: string[] } | null>(null);
+  const [weak, setWeak] = useState<{ overallMs: number; types: SlowType[]; targetMs: number; n: number; slowKeys: string[] } | null>(null);
   const d = prefs.drill;
 
   useEffect(() => {
     let live = true;
     void loadHistory(device)
       .then((h) => {
-        const { base, targetMs } = resolveTarget(h, d);
-        if (live) setWeak({ w: base, targetMs, n: h.length, slowKeys: slowestFacts(h, 2, 25).map((f) => f.key) });
+        if (live) setWeak({ ...resolveTarget(h, d), n: h.length, slowKeys: slowestFacts(h, 2, 25).map((f) => f.key) });
       })
       .catch(() => undefined); // no history: the drill still works, it just isn't aimed yet
     return () => {
@@ -71,8 +70,8 @@ export function DrillSetup({ kind, prefs, setPrefs, device, onFocus }: Props) {
   }, [device, d]);
 
   const setDrill = (patch: Partial<typeof d>) => setPrefs({ ...prefs, drill: { ...d, ...patch } });
-  const median = weak?.w.globalMedianMs;
-  const top = weak ? weak.w.categories.filter((c) => isLeafCategory(c.key) && c.n >= 2).slice(0, 3) : [];
+  const median = weak?.overallMs;
+  const top = weak ? weak.types.slice(0, 3) : [];
 
   return (
     <>

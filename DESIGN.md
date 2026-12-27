@@ -37,8 +37,8 @@ One typeface, **Encode Sans** (variable, self-hosted). It has a width axis, so h
 | `--t-body` | 16 | 16 | text, buttons, tables |
 | `--t-lead` | 20 | 18 | the sentence under a page title |
 | `--t-h3` | 28 | 24 | section headings on Progress and Data; time and score |
-| `--t-h2` | 40 | 32 | section headings on the homepage; Times table |
-| `--t-h1` | 56 | 36 | page titles, the first-visit pitch |
+| `--t-h2` | 40 | 32 | section headings on the homepage; the headline; Times table |
+| `--t-h1` | 56 | 36 | page titles |
 | `--t-hook` | up to 116 | 12% of the width | the pinned hook only |
 | `--t-problem` | 112, larger on tall screens | fits the width | the problem |
 | `--t-score` | 200 | 148 | the result |
@@ -58,7 +58,10 @@ Spacing: `--s1` 4, `--s2` 8, `--s3` 12, `--s4` 20, `--s5` 32, `--s6` 52, `--s7` 
 - Works from 320px wide with no sideways scrolling. Touch targets are at least 44 × 44px, except links inside a sentence.
 
 ## The game
-- First screen: navigation, time and score, the operations that will come up, Start round, one row with the round types and, set apart from them, the Input menu, then the player's best score and slowest type at `--t-h3` (or the pitch at `--t-h1` on a first visit) and "How it works". It fills `100svh`.
+- First screen: navigation, the headline, the scoreboard, the operations that will come up, Start round, then one row with the round types and, set apart from them, the Input menu. It fills `100svh`, and everything down to Start fits without scrolling at 1440 × 900 and 375 × 667.
+- **Headline:** "A 2-minute mental math test that finds what you’re slow on." at `--t-h2` with the Zetamac line under it on a first visit; one quiet line at `--t-lead` for returning players; gone during a round. It sits in the space kept free above the scoreboard, so on a wide screen a round starts without the scoreboard or the problem moving.
+- **Scoreboard:** Seconds, Best, Slowest on, Score; 2 by 2 on phones. Best is orange and belongs to the round Start would play: Classic, these exact Custom settings, or a drill of the same kind and length. Slowest on is the top of the shared ranking and starts its one-minute drill. Either is an en dash when there is nothing to show. During a round only Seconds and Score remain.
+- **"Slowest" has one definition** (`src/analytics/slowest.ts`): plain median time, at least 3 correct answers, slower than the player's overall median. Never rank types another way.
 - During a round there are only four things: time, score, problem, answer. Phones add the keypad, with a Stop key. Every other layout has a Stop button under the problem wherever there is a touch screen, so a round can always be stopped by touch. Page scroll is locked, and everything returns when the round ends.
 - The problem, "=", the answer line, time and score never move. Column widths come from the longest problem the round can produce (`src/ui/shape.ts`), and labels sit above their numbers so a digit more or less shifts nothing.
 - Nothing in `.game` animates or reacts to hover. The hot path writes to the DOM directly, not through React.
@@ -79,6 +82,11 @@ In order: score, change from best (after a stopped round: "Score not saved. Your
 - Columns 13–20, 21–50 and 51–100 are grouped, because single problems that large rarely repeat.
 - Below 900px each times table becomes its own strip, six cells to a row, so cells stay at least 44px.
 - Computed from stored attempts (`src/analytics/timesTable.ts`). It never writes anything.
+
+## The homepage below the game
+- The example times table has a band to itself, at the full content width with large cells.
+- **Score scale:** one thick bar in five steps of `--data`, dark to light, with the ranges under it at `--t-h3`. A marker is a pin through the bar. My first score, 23, is `--text`; orange is only the player's own best. Phones turn the bar upright.
+- **About:** two columns, "About" and a very large 23 on the left, the owner's text at 24px (22px on phones) on the right, stacked on phones.
 
 ## Components
 - **Buttons:** always `kit/Button.tsx`. Labels say what happens and stay on one line.
@@ -125,17 +133,17 @@ One easing: `--ease`, `cubic-bezier(0.23, 1, 0.32, 1)`. The one exception is the
 - Reduced motion keeps colour changes and fades and drops all movement: buttons fill in place instead of being swept. The hook is fully lit and doesn't pin.
 - No glow, bounce, shine, lift, gradient borders, blur, parallax or loops.
 
-**The hook** is the only text tied to the scroll. It pins for one extra screen; words go from 20% to full opacity one after another with a slight overlap, backwards too, and all are lit before it unpins. Native scrolling, fixed line breaks.
+**The hook** is the only text tied to the scroll. It pins for one extra screen; words go from 20% to full opacity one after another with a slight overlap, backwards too, and all are lit before it unpins. The first sentence lights in `--text`; the second turns orange as it lights. Native scrolling, fixed line breaks.
 
 **Scenes** play once per visit, as soon as a tenth of them is on screen (`useScene`), so nothing visible waits blank. Each shows what the product does; if a section has nothing to show, it gets no scene.
 
 | Where | What happens |
 |---|---|
-| Pitch, "What a score means" | words rise from behind their baseline |
+| "What a score means" | words rise from behind their baseline |
 | Timed answer | the clock runs to 3.4s and the digits land |
 | Example times table, and the player's own on Progress | cells print from the top left corner |
 | Drill row | problems flap over like a departure board |
-| Score scale | the line draws, then the marker runs from my first score to the player's best, counting. With no best yet the marker slides to 23, and reads 23 from its first frame |
+| Score scale | the bar draws, then the marker runs from my first score to the player's best, counting. With no best yet the marker slides to 23, and reads 23 from its first frame |
 | Score chart on Progress | the lines draw from the left |
 | Result | digits roll up to the score in under half a second; a new best also gets an orange line swept under it |
 
