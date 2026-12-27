@@ -8,8 +8,8 @@
   --rule: #A3B8C4;
   --ink-2: #435868;
   --ink: #13293A;
-  --accent: #BE2A1B;       /* the main action, and the player's own data */
-  --accent-deep: #98200F;  /* the main action hovered; anything that deletes */
+  --accent: #BE2A1B;       /* the player's own data, and any button under the pointer */
+  --accent-deep: #98200F;  /* anything that deletes */
 
   /* times-table tints of the accent, fast to slow */
   --heat-1: #EDF3F5;

@@ -18,9 +18,9 @@ Light only. Every neutral is the same blue-grey hue. Tokens live in `src/ui/styl
 | `--ink-2` | `#435868` | Second ink | secondary text, field borders | 5.9:1 |
 | `--ink` | `#13293A` | Ink | text, headings, secondary buttons, focus ring | 11.9:1 |
 | `--accent` | `#BE2A1B` | Signal red | see below | 4.7:1 |
-| `--accent-deep` | `#98200F` | | hover of the main button; anything that deletes | 6.6:1 |
+| `--accent-deep` | `#98200F` | | anything that deletes | 6.6:1 |
 
-**Red marks two things only: the main action on the screen, and the player's own data** (their score, best, times, average line). Also, by the owner's rule: the hover fill of buttons, the hover colour of links, and the underline of the selected tab. Not icons, borders, errors or decoration at rest. Errors are bold ink with words that say what to do.
+**At rest, red marks the player's own data** (their score, best, times, average line) and, on touch screens, the main action. Also, by the owner's rule: the hover fill of buttons, the hover colour of links, and the underline of the selected tab. Not icons, borders, errors or decoration at rest. Errors are bold ink with words that say what to do.
 
 Text is always at least 4.5:1. `heatScale.test.ts` checks the tokens.
 
@@ -75,7 +75,7 @@ In order: score, change from best, the three slowest problems, **Drill these**, 
 
 ## Components
 - **Buttons:** always `kit/Button.tsx`. Labels say what happens and stay on one line.
-  - `primary`: solid red, one per view. Hover goes to `--accent-deep`.
+  - `primary`: the main action, and every button that opens a page or starts a round. Taller, with a 2.5px ink outline; hover fills it red like `secondary`. On touch screens, where nothing hovers, it is solid red at rest.
   - `secondary`: ink outline. Hover fills the whole button red with `--panel` text and icon.
   - `danger`: deep red outline and text, only for deleting. Hover fills `--accent-deep`.
   - `choice`: a number that can be on or off, for picking several.

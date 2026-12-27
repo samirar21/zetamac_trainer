@@ -78,7 +78,7 @@ export function App() {
           <header className="nav">
             <RouteLink to="play" className="wordmark">
               <span translate="no">
-                Zetamac<span className="wordmark-end"> trainer</span>
+                zetamac<span className="wordmark-end"> trainer</span>
               </span>
             </RouteLink>
             {hasUpdate && (

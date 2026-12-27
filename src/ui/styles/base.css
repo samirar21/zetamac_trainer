@@ -47,11 +47,14 @@ a { color: inherit; }
 
 /* Hover, and the same for keyboard focus (which also gets the ring). */
 @media (hover: hover) and (pointer: fine) {
-  .btn:hover { background-color: var(--accent); border-color: var(--accent); color: var(--panel); }
-  .btn-primary:hover, .btn-danger:hover { background-color: var(--accent-deep); border-color: var(--accent-deep); color: var(--panel); }
+  /* With a pointer, main buttons rest as a heavy outline and fill like the others. Touch has no hover, so there
+     they stay solid. */
+  .btn-primary { border-width: 2.5px; border-color: var(--ink); background-color: transparent; color: var(--ink); }
+  .btn:hover, .btn-primary:hover { background-color: var(--accent); border-color: var(--accent); color: var(--panel); }
+  .btn-danger:hover { background-color: var(--accent-deep); border-color: var(--accent-deep); color: var(--panel); }
 }
-.btn:focus-visible { background-color: var(--accent); border-color: var(--accent); color: var(--panel); }
-.btn-primary:focus-visible, .btn-danger:focus-visible { background-color: var(--accent-deep); border-color: var(--accent-deep); color: var(--panel); }
+.btn:focus-visible, .btn-primary:focus-visible { background-color: var(--accent); border-color: var(--accent); color: var(--panel); }
+.btn-danger:focus-visible { background-color: var(--accent-deep); border-color: var(--accent-deep); color: var(--panel); }
 .btn:disabled { cursor: not-allowed; background-color: transparent; border-color: var(--rule); color: var(--ink-2); }
 @media (prefers-reduced-motion: no-preference) {
   .btn { transition: background-color var(--d-color) var(--ease), border-color var(--d-color) var(--ease), color var(--d-color) var(--ease), transform var(--d-press) var(--ease); }
