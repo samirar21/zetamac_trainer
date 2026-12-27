@@ -11,29 +11,34 @@ export const ease = (t: number) => 1 - (1 - t) ** 4;
 
 const played = new Set<string>();
 
+/** The share of a section that has to be on screen before it plays (of the screen, for a section taller than it). */
+const SEEN = 0.1;
+
 /**
  * Plays a scene once per visit, when it scrolls into view. 'wait' = not seen yet, 'play' = running,
  * 'done' = show the final state with no animation (already played, or reduced motion).
- * `reach`: how far up the screen its top must come first, as a share of the height.
+ * It starts as soon as a tenth of it is visible, so nothing on screen stays blank while it waits.
  */
-export function useScene<T extends HTMLElement>(id: string, reach = 0.22): [RefObject<T | null>, 'wait' | 'play' | 'done'] {
+export function useScene<T extends HTMLElement>(id: string): [RefObject<T | null>, 'wait' | 'play' | 'done'] {
   const ref = useRef<T>(null);
   const [state, setState] = useState<'wait' | 'play' | 'done'>(() => (played.has(id) || calm() ? 'done' : 'wait'));
   useEffect(() => {
-    if (state !== 'wait' || !ref.current) return;
+    const el = ref.current;
+    if (state !== 'wait' || !el) return;
+    const seen = SEEN * Math.min(1, window.innerHeight / (el.offsetHeight || 1));
     const io = new IntersectionObserver(
       ([e]) => {
         const passed = e.boundingClientRect.bottom < 0;
-        if (!e.isIntersecting && !passed) return;
+        if (e.intersectionRatio < seen * 0.99 && !passed) return;
         played.add(id);
         setState(passed ? 'done' : 'play');
         io.disconnect();
       },
-      { rootMargin: `0px 0px -${Math.round(reach * 100)}% 0px` },
+      { threshold: seen },
     );
-    io.observe(ref.current);
+    io.observe(el);
     return () => io.disconnect();
-  }, [id, state, reach]);
+  }, [id, state]);
   return [ref, state];
 }
 

@@ -42,8 +42,42 @@ export function sanitizeSettings(s: GameSettings): GameSettings {
   // Division by zero must be impossible: the divisor range starts at 1.
   out.mulA = fixRange(out.mulA, 1);
   out.mulB = fixRange(out.mulB, 0);
-  out.durationSec = Math.min(3600, Math.max(5, Math.round(out.durationSec || 120)));
+  out.durationSec = Math.min(MAX_SEC, Math.max(MIN_SEC, Math.round(out.durationSec || 120)));
   if (enabledOps(out).length === 0) out.ops.add = true;
+  return out;
+}
+
+export const MIN_SEC = 5;
+export const MAX_SEC = 3600;
+/** Where a problem with the settings is shown. */
+export type SettingsField = 'ops' | 'addA' | 'addB' | 'mulA' | 'mulB' | 'durationSec';
+
+function rangeProblem(r: Range, floor: number): string | null {
+  if (![r.min, r.max].every(Number.isInteger)) return 'Enter two whole numbers.';
+  if (Math.min(r.min, r.max) < floor) return `Use ${floor} or more.`;
+  return r.min > r.max ? 'Put the smaller number first.' : null;
+}
+
+/**
+ * What is wrong with settings as typed, by field. Empty means sanitizeSettings would change nothing the round
+ * uses, so it plays exactly what the form shows. Ranges of operations that are off don't matter.
+ */
+export function settingsProblems(s: GameSettings): Partial<Record<SettingsField, string>> {
+  const out: Partial<Record<SettingsField, string>> = {};
+  const put = (k: SettingsField, text: string | null) => {
+    if (text) out[k] = text;
+  };
+  if (enabledOps(s).length === 0) out.ops = 'Choose at least one operation.';
+  if (s.ops.add || s.ops.sub) {
+    put('addA', rangeProblem(s.addA, 0));
+    put('addB', rangeProblem(s.addB, 0));
+  }
+  if (s.ops.mul || s.ops.div) {
+    put('mulA', rangeProblem(s.mulA, 1));
+    put('mulB', rangeProblem(s.mulB, 0));
+  }
+  const sec = s.durationSec;
+  if (!Number.isInteger(sec) || sec < MIN_SEC || sec > MAX_SEC) out.durationSec = `Enter a length from ${MIN_SEC} to ${MAX_SEC.toLocaleString('en-US')} seconds.`;
   return out;
 }
 

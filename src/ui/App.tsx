@@ -34,6 +34,15 @@ export function App() {
     savePrefs(p);
   }, []);
 
+  // A link to a section (/#how): the browser looked for it before the page was drawn, so go there now. Once per
+  // load only; the address keeps its hash, and coming back from a round must not jump.
+  useEffect(() => {
+    const el = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (!el) return;
+    el.scrollIntoView();
+    el.focus({ preventScroll: true });
+  }, []);
+
   // Background sync on load; never during a run.
   useEffect(() => {
     requestSync('load');

@@ -15,10 +15,11 @@ const at = (n: number) => ({ '--p': Math.min(n, END) / END }) as CSSProperties;
 
 /**
  * Score ranges on one ruled line. On the first look the line draws itself, then the marker runs from my first
- * score to the player's best, counting as it goes (or up to my first score when there is no best yet).
+ * score to the player's best, counting as it goes. With no best yet, my first score slides into place; its number
+ * is a fact, so it never counts.
  */
 export function ScoreScale({ best }: { best: number | null }) {
-  const [ref, scene] = useScene<HTMLDivElement>('scale', 0.4);
+  const [ref, scene] = useScene<HTMLDivElement>('scale');
   const runner = useRef<HTMLDivElement>(null);
   const count = useRef<HTMLElement>(null);
   const trail = useRef<HTMLDivElement>(null);
@@ -35,7 +36,7 @@ export function ScoreScale({ best }: { best: number | null }) {
   const flips = best === null || best < FIRST_SCORE || best > END - 15;
   const mine = (
     <>
-      <b ref={best === null ? count : undefined}>{FIRST_SCORE}</b>my first score
+      <b>{FIRST_SCORE}</b>my first score
     </>
   );
   return (

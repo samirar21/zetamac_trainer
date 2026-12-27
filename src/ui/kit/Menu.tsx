@@ -8,13 +8,16 @@ interface Props<T> {
   onChange: (v: T) => void;
   /** Label is shown next to the control by the caller. */
   hideLabel?: boolean;
+  /** What the choice affects, shown under the options. */
+  note?: string;
+  className?: string;
 }
 
 /**
  * One choice from a short list. The list grows from its button and closes faster than it opens. The button
  * shows the new choice at once, whatever the page still has to work out.
  */
-export function Menu<T extends string | number>({ label, value, options, onChange, hideLabel }: Props<T>) {
+export function Menu<T extends string | number>({ label, value, options, onChange, hideLabel, note, className = '' }: Props<T>) {
   const id = useId();
   const [state, setState] = useState<'shut' | 'open' | 'closing'>('shut');
   const [active, setActive] = useState(0);
@@ -65,7 +68,7 @@ export function Menu<T extends string | number>({ label, value, options, onChang
   };
 
   return (
-    <div className="menu" ref={root}>
+    <div className={`menu ${className}`} ref={root}>
       <span id={`${id}-l`} className={hideLabel ? 'sr-only' : 'menu-label'}>
         {label}
       </span>
@@ -95,18 +98,25 @@ export function Menu<T extends string | number>({ label, value, options, onChang
         </svg>
       </Button>
       {state !== 'shut' && (
-        <ul ref={list} className="menu-list" data-closing={state === 'closing' || undefined} role="listbox" tabIndex={-1} aria-labelledby={`${id}-l`} aria-activedescendant={`${id}-${active}`} onKeyDown={onKey}>
-          {options.map(([v, l], i) => (
-            <li key={v} id={`${id}-${i}`} role="option" aria-selected={i === selected} data-active={i === active || undefined} onPointerMove={() => setActive(i)} onClick={() => choose(i)}>
-              {l}
-              {i === selected && (
-                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-                  <path d="M2.5 8.5l3.5 3.5 7.500-8" fill="none" stroke="currentColor" strokeWidth="2.25" />
-                </svg>
-              )}
-            </li>
-          ))}
-        </ul>
+        <div className="menu-list" data-closing={state === 'closing' || undefined}>
+          <ul ref={list} role="listbox" tabIndex={-1} aria-labelledby={`${id}-l`} aria-describedby={note && `${id}-n`} aria-activedescendant={`${id}-${active}`} onKeyDown={onKey}>
+            {options.map(([v, l], i) => (
+              <li key={v} id={`${id}-${i}`} role="option" aria-selected={i === selected} data-active={i === active || undefined} onPointerMove={() => setActive(i)} onClick={() => choose(i)}>
+                {l}
+                {i === selected && (
+                  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                    <path d="M2.5 8.5l3.5 3.5 7.500-8" fill="none" stroke="currentColor" strokeWidth="2.25" />
+                  </svg>
+                )}
+              </li>
+            ))}
+          </ul>
+          {note && (
+            <p id={`${id}-n`} className="note quiet">
+              {note}
+            </p>
+          )}
+        </div>
       )}
     </div>
   );

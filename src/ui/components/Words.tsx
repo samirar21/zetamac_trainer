@@ -17,8 +17,8 @@ export function Words({ text }: { text: string }) {
 }
 
 /** Large text whose words rise into place from behind their own baseline, once. */
-export function Rise({ id, text, reach }: { id: string; text: string; reach?: number }) {
-  const [ref, scene] = useScene<HTMLSpanElement>(`rise:${id}`, reach);
+export function Rise({ id, text }: { id: string; text: string }) {
+  const [ref, scene] = useScene<HTMLSpanElement>(`rise:${id}`);
   return (
     <span ref={ref} className={`rise is-${scene}`}>
       {split(text).map((w, i) => (

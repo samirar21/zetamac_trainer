@@ -1,7 +1,7 @@
 import { Button } from '../kit/Button';
 import { Tabs } from '../kit/Tabs';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CLASSIC_SETTINGS, sanitizeSettings } from '../../core/settings';
+import { CLASSIC_SETTINGS, sanitizeSettings, settingsProblems } from '../../core/settings';
 import { OPS, OP_SYMBOL, type DeviceType, type Op } from '../../core/types';
 import { focusPool, type FocusSpec } from '../../drill/focus';
 import { Board } from './Board';
@@ -20,7 +20,6 @@ const TABS = [
   { id: 'custom', label: 'Custom' },
   { id: 'drill', label: 'Drill' },
   { id: 'focus', label: 'Focus' },
-  { id: 'input', label: 'Input' },
 ] as const;
 
 interface Props {
@@ -35,16 +34,27 @@ interface Props {
   onStart: (tab: Tab, focus: FocusSpec | null) => void;
 }
 
+/**
+ * Whether Enter means "start" where the focus is. Yes on the page itself, on the round type already chosen
+ * (a click leaves the focus there), and in a Custom field. Any other control keeps its own Enter.
+ */
+export function enterStarts(target: EventTarget | null): boolean {
+  const t = target instanceof Element ? target : null;
+  if (t?.closest('.ready-modes [data-on]')) return true;
+  if (t?.matches('input') && t.closest('[data-panel="custom"]')) return true;
+  return !t?.closest('input, select, textarea, button, a, [role="listbox"]') && window.scrollY <= window.innerHeight / 2;
+}
+
 /** The first screen: the game, waiting for Enter. */
 export function Ready({ tab, setTab, prefs, setPrefs, device, standing, first, onStart }: Props) {
   const [focus, setFocus] = useState<FocusSpec | null>(null);
-  const [input, setInput] = useState(false);
   const custom = useMemo(() => sanitizeSettings(prefs.custom), [prefs.custom]);
   const pool = useMemo(() => (focus ? focusPool(focus) : []), [focus]);
-  const blocked = tab === 'focus' && pool.length === 0;
+  const wrong = useMemo(() => settingsProblems(prefs.custom), [prefs.custom]);
+  const blocked = (tab === 'focus' && pool.length === 0) || (tab === 'custom' && Object.keys(wrong).length > 0);
 
-  const ops: Op[] = tab === 'custom' ? OPS.filter((o) => custom.ops[o]) : tab === 'focus' ? OPS.filter((o) => pool.some((p) => p.op === o)) : [...OPS];
-  const seconds = tab === 'classic' ? CLASSIC_SETTINGS.durationSec : tab === 'custom' ? custom.durationSec : prefs.drill.durationSec;
+  const ops: Op[] = tab === 'custom' ? OPS.filter((o) => prefs.custom.ops[o]) : tab === 'focus' ? OPS.filter((o) => pool.some((p) => p.op === o)) : [...OPS];
+  const seconds = tab === 'classic' ? CLASSIC_SETTINGS.durationSec : tab === 'custom' ? (wrong.durationSec ? '–' : custom.durationSec) : prefs.drill.durationSec;
 
   const go = () => {
     if (!blocked) onStart(tab, focus);
@@ -53,9 +63,7 @@ export function Ready({ tab, setTab, prefs, setPrefs, device, standing, first, o
   goRef.current = go;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Enter' || e.repeat || e.metaKey || e.ctrlKey || e.altKey || window.scrollY > window.innerHeight / 2) return;
-      const t = e.target as HTMLElement | null;
-      if (t && /^(INPUT|SELECT|TEXTAREA|BUTTON|A)$/.test(t.tagName)) return;
+      if (e.key !== 'Enter' || e.defaultPrevented || e.repeat || e.metaKey || e.ctrlKey || e.altKey || !enterStarts(e.target)) return;
       e.preventDefault();
       goRef.current();
     };
@@ -82,15 +90,12 @@ export function Ready({ tab, setTab, prefs, setPrefs, device, standing, first, o
             Start round
           </Button>
         </div>
-        <Tabs className="ready-modes" label="Round type" items={TABS} value={input ? 'input' : tab} onSelect={(t) => (t === 'input' ? setInput(true) : (setInput(false), setTab(t)))} />
-        {input && (
-          <div className="ready-panel" key="input">
-            <InputChoice prefs={prefs} setPrefs={setPrefs} />
-          </div>
-        )}
-        {/* Kept while Input is open: it holds what the round will ask. */}
+        <div className="ready-controls">
+          <Tabs className="ready-modes" label="Round type" items={TABS} value={tab} onSelect={setTab} />
+          <InputChoice prefs={prefs} setPrefs={setPrefs} />
+        </div>
         {tab !== 'classic' && (
-          <div className="ready-panel" key={tab} hidden={input}>
+          <div className="ready-panel" key={tab} data-panel={tab}>
             {tab === 'custom' ? (
               <SettingsPanel value={prefs.custom} onChange={(c) => setPrefs({ ...prefs, custom: c })} />
             ) : (
@@ -102,7 +107,7 @@ export function Ready({ tab, setTab, prefs, setPrefs, device, standing, first, o
       <div className="first-foot">
         {first ? (
           <p className="pitch">
-            <Rise id="pitch" reach={0} text="Timed arithmetic that finds the problems you’re slow on." />
+            <Rise id="pitch" text="Timed arithmetic that finds the problems you’re slow on." />
           </p>
         ) : (
           <p className="standing"><span>{standing && <StandingLine s={standing} />}</span></p>

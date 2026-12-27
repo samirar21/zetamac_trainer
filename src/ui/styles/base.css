@@ -60,6 +60,7 @@ a { color: inherit; }
   .btn { transition: background-color var(--d-color) var(--ease), border-color var(--d-color) var(--ease), color var(--d-color) var(--ease), transform var(--d-press) var(--ease); }
   .btn:active:not(:disabled) { transform: scale(0.97); }
 }
+@media not (any-pointer: coarse) { .touch-only { display: none; } }
 @media (hover: none) and (pointer: coarse) { .keys-only, .btn kbd { display: none; } }
 
 /* Labels that report back: all of them share one cell, so the width never changes. */
@@ -94,9 +95,11 @@ a { color: inherit; }
 .menu-btn { justify-content: space-between; padding: 0 var(--s3); font-weight: 500; }
 .menu-value { justify-items: start; }
 .menu-list {
-  position: absolute; z-index: 5; left: 0; top: calc(100% + 4px); min-width: 100%; margin: 0; padding: var(--s1); list-style: none;
-  border: 1.5px solid var(--ink); border-radius: var(--r-panel); background: var(--panel); outline: none; transform-origin: 24px 0;
+  position: absolute; z-index: 5; left: 0; top: calc(100% + 4px); min-width: 100%; padding: var(--s1);
+  border: 1.5px solid var(--ink); border-radius: var(--r-panel); background: var(--panel); transform-origin: 24px 0;
 }
+.menu-list ul { outline: none; }
+.menu-list .note { width: 0; min-width: 100%; margin-top: var(--s1); padding: var(--s2) var(--s3); border-top: 1px solid var(--rule); }
 .menu-list li { display: flex; align-items: center; gap: var(--s4); min-height: var(--tap); padding: 0 var(--s3); border-radius: calc(var(--r-panel) - var(--s1)); cursor: pointer; white-space: nowrap; }
 .menu-list [data-active] { background: var(--paper); }
 .menu-list [aria-selected='true'] { font-weight: 700; }
@@ -125,6 +128,7 @@ div.swap > .swap-out { right: 0; white-space: normal; }
   min-height: var(--tap); padding: 0 var(--s3); border: 1.5px solid var(--ink-2); border-radius: var(--r-control);
   background: var(--panel); color: var(--ink); font-size: 16px; /* 16px keeps iOS from zooming in */
 }
+.field[aria-invalid] { border: 3px solid var(--ink); }
 .field::placeholder { color: var(--ink-2); }
 .field-num { width: 76px; text-align: right; appearance: textfield; -moz-appearance: textfield; }
 .field-num::-webkit-inner-spin-button, .field-num::-webkit-outer-spin-button { appearance: none; margin: 0; }

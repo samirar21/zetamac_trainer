@@ -5,7 +5,7 @@ export default defineConfig({
     // The colour test reads the real tokens; by default Vitest replaces CSS files with an empty string.
     css: { include: [/tokens\.css/] },
     environment: 'node',
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.{ts,tsx}'],
     // Headroom for slow, shared CI/Vercel build machines (2 cores).
     testTimeout: 20_000,
   },

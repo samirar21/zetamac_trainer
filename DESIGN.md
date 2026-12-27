@@ -53,16 +53,18 @@ Spacing: `--s1` 4, `--s2` 8, `--s3` 12, `--s4` 20, `--s5` 32, `--s6` 52, `--s7` 
 - Works from 320px wide with no sideways scrolling. Touch targets are at least 44 × 44px, except links inside a sentence.
 
 ## The game
-- First screen: navigation, time and score, the operations that will come up, Start round, one row of modes, then the player's best score and slowest type at `--t-h3` (or the pitch at `--t-h1` on a first visit) and "How it works". It fills `100svh`.
-- During a round there are only four things: time, score, problem, answer. Phones add the keypad, with a Stop key. Page scroll is locked, and everything returns when the round ends.
+- First screen: navigation, time and score, the operations that will come up, Start round, one row with the round types and, set apart from them, the Input menu, then the player's best score and slowest type at `--t-h3` (or the pitch at `--t-h1` on a first visit) and "How it works". It fills `100svh`.
+- During a round there are only four things: time, score, problem, answer. Phones add the keypad, with a Stop key. Every other layout has a Stop button under the problem wherever there is a touch screen, so a round can always be stopped by touch. Page scroll is locked, and everything returns when the round ends.
 - The problem, "=", the answer line, time and score never move. Column widths come from the longest problem the round can produce (`src/ui/shape.ts`), and labels sit above their numbers so a digit more or less shifts nothing.
 - Nothing in `.game` animates or reacts to hover. The hot path writes to the DOM directly, not through React.
 - The answer is a real `<input inputmode="numeric" autocomplete="off">` that keeps focus. Phones use the built-in keypad by default, so nothing can cover the problem; the phone's own keyboard is an option under Input.
-- Keys: Enter starts, or drills the slowest problems on the result. R restarts at any point. Esc stops, then goes back to the start.
+- The round type is always marked in its row. Settings that apply to every type, such as Input, are never tabs in that row.
+- Custom plays exactly what its form shows. Anything it couldn't play gets a message under the field, a 3px field border, and a disabled Start until it's fixed (`settingsProblems` in `src/core/settings.ts`). Nothing is corrected silently.
+- Keys: Enter starts from the page, from the selected round type, and from a Custom field when the settings are valid. Any other focused button or link keeps its own Enter. On the result, Enter drills the slowest problems. R restarts at any point. Esc stops, then goes back to the start.
 - Answers are never negative, so there is no minus key.
 
 ## The result
-In order: score, change from best, the three slowest problems, **Drill these**, Play again, Back to start. Add nothing.
+In order: score, change from best (after a stopped round: "Score not saved. Your answer times still count."), the three slowest problems, **Drill these**, Play again, Back to start. Add nothing.
 
 ## Times table (the signature)
 - Average seconds printed in every cell, one decimal. Colour is a second reading of the same number, never the only one.
@@ -81,8 +83,8 @@ In order: score, change from best, the three slowest problems, **Drill these**, 
   - `choice`: a number that can be on or off, for picking several.
   - `ReportingButton`: for copy and download. Says "Copied" or "Downloaded" with a check for 2 seconds, or that it failed. All labels share one cell, so the width never changes.
   - The keypad and the heatmap cells are not buttons in this sense: the keypad belongs to the game, and the cells are data.
-- **Tabs:** always `kit/Tabs.tsx`: main navigation, round types, tables, drill length, practice, input. One soft `--panel` highlight rests behind the selected tab, glides to the tab under the pointer or focus, and glides home. A 2px red underline marks the selection and slides on click. A hidden bold copy of each label keeps widths fixed.
-- **Menus:** always `kit/Menu.tsx`, never a native select. The button is as wide as its longest option.
+- **Tabs:** always `kit/Tabs.tsx`: main navigation, round types, tables, drill length, practice. One soft `--panel` highlight rests behind the selected tab, glides to the tab under the pointer or focus, and glides home. A 2px red underline marks the selection and slides on click. A hidden bold copy of each label keeps widths fixed.
+- **Menus:** always `kit/Menu.tsx`, never a native select. The button is as wide as its longest option. A note under the options says what the choice affects, when that isn't obvious.
 - **Links** in text are underlined and turn red on hover.
 - **Tables:** ink rule under the head, hairlines between rows, numbers right-aligned. No stripes.
 - **Score chart:** the player's average is the red line, best is dashed ink, rounds are dots. Labels sit at the line ends; the readout is a line of text below.
@@ -119,7 +121,7 @@ One easing: `--ease`, `cubic-bezier(0.23, 1, 0.32, 1)`. Durations are tokens, wi
 
 **The hook** is the only text tied to the scroll. It pins for one extra screen; words go from 20% to full opacity one after another with a slight overlap, backwards too, and all are lit before it unpins. Native scrolling, fixed line breaks.
 
-**Scenes** play once per visit, when reached (`useScene`). Each shows what the product does; if a section has nothing to show, it gets no scene.
+**Scenes** play once per visit, as soon as a tenth of them is on screen (`useScene`), so nothing visible waits blank. Each shows what the product does; if a section has nothing to show, it gets no scene.
 
 | Where | What happens |
 |---|---|
@@ -127,7 +129,7 @@ One easing: `--ease`, `cubic-bezier(0.23, 1, 0.32, 1)`. Durations are tokens, wi
 | Timed answer | the clock runs to 3.4s and the digits land |
 | Example times table, and the player's own on Progress | cells print from the top left corner |
 | Drill row | problems flap over like a departure board |
-| Score scale | the line draws, then the marker runs from my first score to the player's best, counting |
+| Score scale | the line draws, then the marker runs from my first score to the player's best, counting. With no best yet the marker slides to 23, and reads 23 from its first frame |
 | Score chart on Progress | the lines draw from the left |
 | Result | digits roll up to the score in under half a second; a new best also gets a red line swept under it |
 
