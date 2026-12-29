@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { calm } from '../motion';
 import { categoryLabel } from '../../core/categories';
 import { classicScores } from '../../logging/repo';
-import { computeWeakness } from '../../analytics/weakness';
 import { slowestProblems } from '../../analytics/runSummary';
 import { plainLabel } from '../../analytics/verdict';
 import { summarizeDrill, type DrillSummary } from '../../drill/summary';
@@ -75,8 +74,7 @@ export function EndScreen({ result, aborted, drill, onRestart, onReady, onDrill 
     const cur = drill?.current;
     if (!cur) return;
     void saveCarryOver(cur.source.queue.carryOver()).catch(() => undefined);
-    const after = computeWeakness([...cur.history, ...attempts].slice(-3000), { targetMs: cur.targetMs });
-    setDrillSummary(summarizeDrill(attempts, cur.before, after));
+    setDrillSummary(summarizeDrill(attempts, cur.history, cur.targetMs));
   }, [drill, attempts]);
 
   const newBest = classic && !aborted && typeof prior === 'number' && session.score > prior;

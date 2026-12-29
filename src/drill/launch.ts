@@ -1,7 +1,7 @@
 import { CLASSIC_SETTINGS, cloneSettings } from '../core/settings';
 import type { DeviceType, Mode } from '../core/types';
 import type { Attempt } from '../core/types';
-import { computeWeakness, type WeaknessResult } from '../analytics/weakness';
+import { computeWeakness } from '../analytics/weakness';
 import { slowTypes, type SlowType } from '../analytics/slowest';
 import { recentAttempts } from '../logging/repo';
 import { buildDrillPlan, DrillSource, poolSampler, weaknessSampler } from './drillSource';
@@ -31,8 +31,8 @@ export interface PreparedDrill {
   mode: Mode;
   label: string;
   source: DrillSource;
+  /** The attempts before this drill. */
   history: Attempt[];
-  before: WeaknessResult;
   targetMs: number;
   durationSec: number;
 }
@@ -41,7 +41,6 @@ export async function prepareDrill(device: DeviceType, prefs: DrillPrefs, focus:
   const history = await loadHistory(device);
   const slow = resolveTarget(history, prefs);
   const { targetMs } = slow;
-  const before = computeWeakness(history, { targetMs });
   const slowMs = Math.max(targetMs * 1.5, 1200);
   let source: DrillSource;
   let label: string;
@@ -53,12 +52,12 @@ export async function prepareDrill(device: DeviceType, prefs: DrillPrefs, focus:
     source = new DrillSource(poolSampler(pool), { weakShare: 1, factShare: 0, slowMs });
     label = focusLabel(focus);
   } else {
-    const plan = buildDrillPlan(slow, before);
+    const plan = buildDrillPlan(slow, computeWeakness(history, { targetMs }));
     source = new DrillSource(weaknessSampler(plan, 0.25), { weakShare: 0.7, factShare: 0.25, slowMs });
     label = 'drill';
   }
   source.queue.seed(reviews);
-  return { mode: focus ? 'focus' : 'drill', label, source, history, before, targetMs, durationSec: prefs.durationSec };
+  return { mode: focus ? 'focus' : 'drill', label, source, history, targetMs, durationSec: prefs.durationSec };
 }
 
 export function drillSettings(durationSec: number) {

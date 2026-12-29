@@ -152,12 +152,6 @@ export function categoryLabel(key: string): string {
   return key;
 }
 
-/** The op a category key belongs to. */
-export function categoryOp(key: string): Op | null {
-  const m = /^(?:op:)?(add|sub|mul|div)/.exec(key);
-  return m ? (m[1] as Op) : null;
-}
-
 /** "Leaf" categories used for drill sampling and the points-left-on-the-table ranking (no op-level rollups). */
 export function isLeafCategory(key: string): boolean {
   if (key.startsWith('op:')) return false;
