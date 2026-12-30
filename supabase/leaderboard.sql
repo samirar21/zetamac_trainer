@@ -40,6 +40,87 @@ alter table public.leaderboard_rounds enable row level security;
 revoke all on public.players from public, anon, authenticated;
 revoke all on public.leaderboard_rounds from public, anon, authenticated;
 
+-- ---------- Usernames nobody should have to read ----------
+-- The words the filter looks for. Look for what you want to change under Table Editor → name_words.
+--   anywhere  blocked wherever it appears, also inside a longer word
+--   whole     blocked only as a word of its own ("ass" but not "class"), with or without an s
+--   allow     harmless words that contain a blocked one ("cocktail")
+-- Running this file again adds missing words but keeps your changes: to stop blocking a word, set it to allow
+-- instead of deleting it.
+create table if not exists public.name_words (
+  word  text primary key check (word ~ '^[a-z0-9_]{2,}$'),
+  rule  text not null check (rule in ('anywhere', 'whole', 'allow'))
+);
+alter table public.name_words enable row level security;
+revoke all on public.name_words from public, anon, authenticated;
+
+insert into public.name_words (word, rule)
+select unnest(string_to_array(l.words, ' ')), l.rule
+from (values
+  -- Slurs and hate
+  ('anywhere', 'nigger nigga niggr faggot wetback towelhead raghead tranny shemale retard hitler neonazi siegheil whitepower 1488 beaner'),
+  ('whole', 'nig niga fag faggy chink spic spick kike gook coon paki jap negro nazi heil kkk lesbo homo spastic spaz'),
+  -- Violence and self-harm
+  ('anywhere', 'rapist killyourself killurself pedophil paedophil molest incest'),
+  ('whole', 'rape raped raper raping kys suicide pedo paedo'),
+  -- Sexual
+  ('anywhere', 'porn penis vagina pussy dildo blowjob handjob rimjob boobs boobies titties orgasm masturbat clitoris ballsack nutsack testicl scrotum deepthroat creampie gangbang bukkake fellatio cunnilingus buttplug hentai jizz cumshot cumslut cumlord cumdump cumbucket cameltoe upskirt dick cock slut whore prostitut jerkoff jackoff'),
+  ('whole', 'sex sexy sexual anal anus tit titty boob cum clit semen sperm milf orgy horny erection boner nude naked bdsm fetish vulva labia thot hoe pr0n'),
+  -- Swearing
+  ('anywhere', 'fuck phuck fvck motherf shit bitch biatch cunt cvnt twat asshole arsehole asswipe dumbass fatass jackass badass bastard wank bollock butthole douche'),
+  ('whole', 'fuk fuc fck fuq fukin sht shyt ass azz arse btch piss pissed prick stfu mofo'),
+  -- Other languages
+  ('anywhere', 'pendejo mierda maricon chingar hijodeputa putain scheisse arschloch hurensohn fotze vaffanculo stronzo kurwa blyat pizda chutiya bhenchod behenchod madarchod'),
+  ('whole', 'puta puto cabron verga culo merde cazzo cyka'),
+  -- Harmless words that contain one of the above
+  ('allow', 'cocktail cockpit cockroach cockatoo cockatiel cockatric cockney cockle cockerel cockade cockcrow cockspur cockup peacock hancock hitchcock babcock woodcock adcock alcock shuttlecock stopcock gamecock weathercock poppycock ballcock spatchcock acock lecock glasscock haycock cockburn cockrell cockayne cockapoo cockamam cockateel'),
+  ('allow', 'dickens dickson dickinson dickey dickerson dickie dickman dickin dicker dickory benedick riddick reddick braddick maverdick mobydick dick_van_dyke'),
+  ('allow', 'scunthorpe therapist saltwater sweetwater twater swank swanky pussycat pussywillow pussyfoot retardant shitake shiitake shittim shittah shitzu mishit lipshitz openis homo_sapiens medick poorn whittler'),
+  -- Two words or names in a row, like SmashIt, OrbitChaser and MattWatts
+  ('allow', 'pushit rushit mashit cashit dashit wishit twatch twatson mattwat scottwat brettwat princess sincest orbitch rabbitch sluth'),
+  -- Names from India, Japan and Thailand
+  ('allow', 'ashita ishita ushita oshita rshita kshita akshit ikshit kshiti arshit nishit shital shitole yoshit toshit hoshit siriporn somporn supaporn wanporn pornchai pornthip pornpimol')
+) as l (rule, words)
+on conflict (word) do nothing;
+
+-- Whether a username contains one of them, also when it is disguised: f_u_c_k, fuuuck, sh1t, BigDick.
+create or replace function public.username_blocked(p_username text) returns boolean
+language sql stable
+set search_path = ''
+as $$
+  with spaced as (
+    -- A capital starts a new word, so BigDick is read as big_dick.
+    select f.name from (values
+      (lower(p_username)),
+      (lower(regexp_replace(p_username, '([a-z0-9])([A-Z])', '\1_\2', 'g')))
+    ) f (name)
+  ),
+  forms as (
+    select name from spaced
+    union
+    -- Digits read as the letters they look like. A 1 can be an i or an l. Plain numbers stay: 455 isn't a word.
+    select (
+      select string_agg(case when t.part ~ '[a-z]' then translate(t.part, '01345789', m.letters) else t.part end, '_' order by t.place)
+      from regexp_split_to_table(s.name, '_') with ordinality t (part, place)
+    )
+    from spaced s, (values ('oieastbg'), ('oleastbg')) m (letters)
+  ),
+  allowed as (
+    select string_agg(w.word, '|') as words from public.name_words w where w.rule = 'allow'
+  ),
+  cleaned as (
+    select regexp_replace(f.name, coalesce(a.words, '^$'), '.', 'g') as name from forms f, allowed a
+  )
+  select exists (
+    select 1 from cleaned c, public.name_words w
+    where
+      -- Every letter may be repeated.
+      (w.rule = 'anywhere' and c.name ~ regexp_replace(w.word, '(.)', '\1\1*', 'g'))
+      -- Spread out with underscores: only from the start of a word to the end of one, so push_it is fine.
+      or (w.rule <> 'allow' and c.name ~ ('(^|[_0-9])' || regexp_replace(w.word, '(.)', '\1[\1_]*', 'g') || '[s_]*($|[_0-9])'))
+  );
+$$;
+
 -- ---------- Count the caller's new rounds ----------
 -- Anyone signed in can write whatever they like into their own sessions and attempts, so a round only counts if
 -- its problems add up to its score. The limits are loose on purpose: an honest round must always pass.
@@ -177,6 +258,10 @@ begin
   ) then
     raise exception 'username_reserved';
   end if;
+  -- The same message on purpose: it doesn't say which word was found.
+  if public.username_blocked(p_username) then
+    raise exception 'username_reserved';
+  end if;
 
   -- One join at a time per person, so a double click can't collide with itself.
   perform pg_advisory_xact_lock(hashtextextended('join_leaderboard:' || me::text, 0));
@@ -270,6 +355,7 @@ $$;
 
 -- ---------- Who may call what ----------
 -- Supabase lets everyone call new functions, so take that away before giving out what is needed.
+revoke all on function public.username_blocked(text) from public, anon, authenticated;
 revoke all on function public.leaderboard(text, text) from public, anon, authenticated;
 revoke all on function public.my_player() from public, anon, authenticated;
 revoke all on function public.join_leaderboard(text) from public, anon, authenticated;
@@ -283,6 +369,10 @@ grant execute on function public.post_rounds() to authenticated;
 
 -- If this file changed since the last run, look at everyone's uncounted rounds again.
 update public.players set checked_at = null where checked_at is not null;
+
+-- Names chosen before a word was on the list get a neutral one. The players keep their rounds and can pick another.
+update public.players set username = 'player_' || floor(random() * 90000000 + 10000000)::int
+where username is not null and public.username_blocked(username);
 
 -- Tell the API about the new functions right away.
 notify pgrst, 'reload schema';
@@ -301,3 +391,10 @@ notify pgrst, 'reload schema';
 --   where lower(username) = lower('their_name');
 --
 -- If they just pick a rude name again, hide them.
+--
+-- Block another word (or allow one, with 'allow'). Then run this whole file again, to rename anyone who has it:
+--   insert into public.name_words (word, rule) values ('the_word', 'anywhere')
+--   on conflict (word) do update set rule = excluded.rule;
+--
+-- See whether a name would be blocked:
+--   select public.username_blocked('some_name');

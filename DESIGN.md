@@ -99,6 +99,7 @@ In order: score, change from best (after a stopped round: "Score not saved. Your
 - Next band: This week or All time, Keyboard or Phone, both `kit/Tabs`, kept in the address. It opens on This week and on the device in use. Each tab only ever shows its own answer.
 - A `.tbl` straight on the band: rank, player, score, date. No medals, avatars or colours for the top places. The player's own row is orange and says "(you)". Below the top 100 it comes after a break that names the ranks left out, if any. Their rank is also in one line above the table, so nobody has to scroll for it.
 - Joining says what becomes public before the button. Username errors appear in place of the rule under the field, with a 3px border.
+- One quiet line under the list says how to report a username, when someone else is on it. A username the filter refuses gets the same message as a reserved one, and never says which word was found.
 - Nothing about it appears on the homepage, during a round or on the result.
 
 ## The homepage below the game

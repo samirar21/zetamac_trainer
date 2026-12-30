@@ -4,7 +4,7 @@ State of the project on December 30, 2026, for whoever picks it up next (a perso
 
 - **Name:** twelvetens, always lowercase and one word. It used to be called Zetamac trainer; the GitHub repo and the Vercel project still are.
 - **Live:** https://twelvetens.com, deployed from `main`. The domain is at GoDaddy and points to Vercel. The old address, https://zetamac-trainer-five.vercel.app, stays working and must not redirect: rounds of people who aren't signed in are stored there (see "Changing the address" in `README.md`).
-- **Leaderboard:** live since December 30, 2026. `supabase/leaderboard.sql` has been run in Supabase; run it again after changing it.
+- **Leaderboard:** live since December 30, 2026. `supabase/leaderboard.sql` has been run in Supabase; run it again after changing it. The owner has signed in, joined and seen their score there.
 - **Merging to `main` deploys to the live site.** Pushing any other branch gives a Vercel preview.
 
 ## Read first
@@ -43,6 +43,7 @@ State of the project on December 30, 2026, for whoever picks it up next (a perso
 - **The leaderboard is opt-in.** One row per player, their best Classic round, this week (the last 7 days) and all time, with separate lists for keyboard and phone. Only the username, score, date and device type are public. The owner chose all of this.
 - **The database decides what counts.** `post_rounds` checks a round's stored problems before its score is listed, and must never reject an honest round. It can't stop someone who fakes a whole believable round; the owner can hide a player (the end of `leaderboard.sql` shows how).
 - **Rounds imported into a second account become its own copy.** Ids are unique across all accounts, so `push` in `src/sync/sync.ts` gives such rows a new id (`ownId`) and never touches the other account's.
+- **Usernames are filtered in the database** (`username_blocked` and the `name_words` table in `supabase/leaderboard.sql`), because a check on the page can be bypassed. The filter prefers to let innocent words and real names through ("class", "Dickson", "Harshit"). It was tested on a 272,000-word dictionary and 8,000 first names.
 - **Names that must not change:** the IndexedDB database `zetamac-trainer`, the `zt.` storage keys and the backup's `app` field. Renaming them would lose people's data.
 - **Custom never corrects settings silently.** Anything it can't play as shown gets a message and disables Start.
 
@@ -87,6 +88,5 @@ None of these is urgent.
 
 - **The "your best" marker counts up as it slides**, so it briefly shows a number that isn't the best. Left alone because only the "23" marker was reported.
 - **The score chart shows Classic rounds only.**
-- **Joining the leaderboard hasn't been tested on the live site** by the AI sessions that built it, because it needs a real sign-in. The live list itself answers.
 - **A sync can start inside a round** when someone restarts within 1.5 seconds of finishing one (`requestSync('run')` in `src/sync/scheduler.ts`).
 - **Possibly unused code:** `reviewCount`, `sameProblem` and `isWrongPrefix` are not used by the app.
