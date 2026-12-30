@@ -40,6 +40,15 @@ export interface AttemptDbRow {
   inserted_at?: string;
 }
 
+/**
+ * The id of an account's own copy of a row that another account already has. Always the same for the same two ids,
+ * so importing a backup twice, or on two devices, doesn't make two copies. Mixes in the account's id digit by digit,
+ * except for the two that say what kind of UUID it is.
+ */
+export function ownId(id: string, userId: string): string {
+  return id.replace(/[0-9a-f]/gi, (c, i: number) => (i === 14 || i === 19 ? c : (parseInt(c, 16) ^ parseInt(userId[i], 16)).toString(16)));
+}
+
 const iso = (t: number) => new Date(t).toISOString();
 const ms = (s: string) => Date.parse(s);
 

@@ -123,7 +123,7 @@ The anon key is designed to be public; RLS is what protects your data. Never put
 
 **How sync works:**
 - It runs in the background on page load, about 1.5 s after each run, when the browser comes back online, and when you press **Sync now**.
-- Local rows not yet uploaded are upserted (rows never change once written, so duplicates are ignored).
+- Local rows not yet uploaded are upserted (rows never change once written, so duplicates are ignored). If an imported round already belongs to another account, this account uploads its own copy under a new id.
 - New rows from other devices are pulled incrementally using an `inserted_at` cursor.
 - Anything you recorded before signing in is uploaded the first time you sign in.
 

@@ -3,8 +3,8 @@
 State of the project on December 30, 2026, for whoever picks it up next (a person or an AI session).
 
 - **Name:** twelvetens, always lowercase and one word. It used to be called Zetamac trainer; the GitHub repo and the Vercel project still are.
-- **Live:** https://zetamac-trainer-five.vercel.app, deployed from `main`. The owner is going to buy a domain: follow "Changing the address" in `README.md`.
-- **Leaderboard:** works once `supabase/leaderboard.sql` has been run in Supabase. Until then its page says it isn't available yet.
+- **Live:** https://zetamac-trainer-five.vercel.app, deployed from `main`. The owner has bought twelvetens.com (at GoDaddy), but it isn't connected to Vercel yet: follow "Changing the address" in `README.md`.
+- **Leaderboard:** live since December 30, 2026. `supabase/leaderboard.sql` has been run in Supabase; run it again after changing it.
 - **Merging to `main` deploys to the live site.** Pushing any other branch gives a Vercel preview.
 
 ## Read first
@@ -42,6 +42,7 @@ State of the project on December 30, 2026, for whoever picks it up next (a perso
 - **Gradients are allowed only between section bands.** The owner asked for this after first ruling gradients out.
 - **The leaderboard is opt-in.** One row per player, their best Classic round, this week (the last 7 days) and all time, with separate lists for keyboard and phone. Only the username, score, date and device type are public. The owner chose all of this.
 - **The database decides what counts.** `post_rounds` checks a round's stored problems before its score is listed, and must never reject an honest round. It can't stop someone who fakes a whole believable round; the owner can hide a player (the end of `leaderboard.sql` shows how).
+- **Rounds imported into a second account become its own copy.** Ids are unique across all accounts, so `push` in `src/sync/sync.ts` gives such rows a new id (`ownId`) and never touches the other account's.
 - **Names that must not change:** the IndexedDB database `zetamac-trainer`, the `zt.` storage keys and the backup's `app` field. Renaming them would lose people's data.
 - **Custom never corrects settings silently.** Anything it can't play as shown gets a message and disables Start.
 
@@ -86,7 +87,6 @@ None of these is urgent.
 
 - **The "your best" marker counts up as it slides**, so it briefly shows a number that isn't the best. Left alone because only the "23" marker was reported.
 - **The score chart shows Classic rounds only.**
-- **The leaderboard hasn't run against the real Supabase project.** The SQL was tested on a local PostgreSQL 16 and the page against faked answers.
+- **Joining the leaderboard hasn't been tested on the live site** by the AI sessions that built it, because it needs a real sign-in. The live list itself answers.
 - **A sync can start inside a round** when someone restarts within 1.5 seconds of finishing one (`requestSync('run')` in `src/sync/scheduler.ts`).
-- **Rounds that belong to another account are dropped silently.** Importing a backup and then signing in with a different email than the one it came from marks those rounds as synced, though the server ignored them (`push` in `src/sync/sync.ts`). Signing out then clears them. Fix: check which ids the account can read before marking them.
 - **Possibly unused code:** `reviewCount`, `sameProblem` and `isWrongPrefix` are not used by the app.
