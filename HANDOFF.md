@@ -88,4 +88,5 @@ None of these is urgent.
 - **The score chart shows Classic rounds only.**
 - **The leaderboard hasn't run against the real Supabase project.** The SQL was tested on a local PostgreSQL 16 and the page against faked answers.
 - **A sync can start inside a round** when someone restarts within 1.5 seconds of finishing one (`requestSync('run')` in `src/sync/scheduler.ts`).
+- **Rounds that belong to another account are dropped silently.** Importing a backup and then signing in with a different email than the one it came from marks those rounds as synced, though the server ignored them (`push` in `src/sync/sync.ts`). Signing out then clears them. Fix: check which ids the account can read before marking them.
 - **Possibly unused code:** `reviewCount`, `sameProblem` and `isWrongPrefix` are not used by the app.

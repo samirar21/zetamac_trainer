@@ -31,6 +31,8 @@ const RAISED: Record<string, Trouble> = { username_taken: 'taken', username_inva
 
 export function troubleOf(e: { code?: string; message?: string }): Trouble {
   if (e.code === 'PGRST202') return 'missing';
+  // The database refuses these functions to anyone signed out (42501); the others are a sign-in that ran out.
+  if (e.code === '42501' || e.code === 'PGRST301' || e.code === 'PGRST303') return 'signed-out';
   const raised = RAISED[e.message?.trim() ?? ''];
   if (raised) return raised;
   return navigator.onLine ? 'other' : 'offline';

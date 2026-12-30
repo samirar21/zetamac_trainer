@@ -46,6 +46,7 @@ it('names what went wrong', () => {
   expect(m.troubleOf({ code: 'PGRST202', message: 'Could not find the function' })).toBe('missing');
   expect(m.troubleOf({ code: 'P0001', message: 'username_taken' })).toBe('taken');
   expect(m.troubleOf({ code: 'P0001', message: 'not_signed_in' })).toBe('signed-out');
+  expect(m.troubleOf({ code: '42501', message: 'permission denied for function leave_leaderboard' })).toBe('signed-out');
   expect(m.troubleOf({ message: 'TypeError: Failed to fetch' })).toBe('other');
 });
 

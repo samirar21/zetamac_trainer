@@ -144,17 +144,17 @@ It never reloads the page during a round or an import.
 
 ### 5. Changing the address
 **Rounds don't move to a new address by themselves.** The browser stores them separately for each address, so anyone who isn't signed in starts from zero on the new one. Before switching, open the old address in each browser you play in and do one of these:
-- Sign in, and wait until the navigation says "Synced" and the Data page shows nothing left to upload. Then sign in on the new address.
-- Download the JSON backup on the Data page, then import it on the new address.
+- Sign in, and wait until the navigation says "Synced" and the Data page shows nothing left to upload. Then sign in on the new address **with the same email**. This moves rounds, but not settings or the problems waiting to come back in a drill.
+- Download the JSON backup on the Data page, then import it on the new address. This also moves the waiting problems. If you have an account, sign in with the same email there too.
 
 Then:
 1. Buy the domain.
 2. **Vercel → your project → Settings → Domains**: add it, and set the DNS records Vercel shows you.
-3. **Vercel → Settings → Environment Variables**: set `VITE_SITE_URL` to the new address, e.g. `https://example.com`. If Vercel redirects between `www` and the plain domain, use the one people end up on. Then redeploy.
+3. **Vercel → Settings → Environment Variables**: set `VITE_SITE_URL` to the new address, e.g. `https://example.com`. If Vercel redirects between `www` and the plain domain, use the one people end up on, here and in the next steps. Then redeploy.
 4. **Supabase → Authentication → URL Configuration**: change **Site URL** to the new address and add `https://example.com/**` to **Redirect URLs**. Keep the old entry for now.
 5. **Google sign-in**: add the new address to the client's **Authorized JavaScript origins**. The redirect URI stays the same.
 
-Keep the old address working for a while instead of redirecting it right away. Once it redirects, people can no longer open it to sign in or download their rounds. Apps installed from the old address also stay on it, so install again from the new one.
+**Don't redirect the old address.** A browser that has been there before keeps opening the saved copy of the app and can never update it again, and a new browser can't reach the old address at all. Leave it working, so people can still sign in or download their rounds. Apps installed from the old address also stay on it, so install again from the new one.
 
 ---
 
