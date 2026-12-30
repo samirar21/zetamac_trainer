@@ -3,7 +3,7 @@
 State of the project on December 30, 2026, for whoever picks it up next (a person or an AI session).
 
 - **Name:** twelvetens, always lowercase and one word. It used to be called Zetamac trainer; the GitHub repo and the Vercel project still are.
-- **Live:** https://zetamac-trainer-five.vercel.app, deployed from `main`. The owner has bought twelvetens.com (at GoDaddy), but it isn't connected to Vercel yet: follow "Changing the address" in `README.md`.
+- **Live:** https://twelvetens.com, deployed from `main`. The domain is at GoDaddy and points to Vercel. The old address, https://zetamac-trainer-five.vercel.app, stays working and must not redirect: rounds of people who aren't signed in are stored there (see "Changing the address" in `README.md`).
 - **Leaderboard:** live since December 30, 2026. `supabase/leaderboard.sql` has been run in Supabase; run it again after changing it.
 - **Merging to `main` deploys to the live site.** Pushing any other branch gives a Vercel preview.
 
