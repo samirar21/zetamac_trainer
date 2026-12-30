@@ -1,9 +1,10 @@
 # Handoff
 
-State of the project on December 29, 2026, for whoever picks it up next (a person or an AI session).
+State of the project on December 30, 2026, for whoever picks it up next (a person or an AI session).
 
-- **Live:** https://zetamac-trainer-five.vercel.app, deployed from `main` at `35e0601`.
-- **Open work:** none. No open pull requests. 108 tests pass.
+- **Name:** twelvetens, always lowercase and one word. It used to be called Zetamac trainer; the GitHub repo and the Vercel project still are.
+- **Live:** https://zetamac-trainer-five.vercel.app, deployed from `main`. The owner is going to buy a domain: follow "Changing the address" in `README.md`.
+- **Leaderboard:** works once `supabase/leaderboard.sql` has been run in Supabase. Until then its page says it isn't available yet.
 - **Merging to `main` deploys to the live site.** Pushing any other branch gives a Vercel preview.
 
 ## Read first
@@ -26,14 +27,11 @@ State of the project on December 29, 2026, for whoever picks it up next (a perso
 
 ## What was just done
 
-[PR 2](https://github.com/samirar21/zetamac_trainer/pull/2) and [PR 3](https://github.com/samirar21/zetamac_trainer/pull/3):
-
-1. **Bugs:** Enter after choosing a mode, silent Custom errors, Input as its own control, `/#how`, a Stop button in every touch layout, stopped-round text, the "23" marker, sections that stayed blank.
-2. **Look:** dark navy and orange, one button component, new heatmap colors, softly fading section bands.
-3. **Play:** headline, four-part scoreboard, larger example table, segmented score bar, two-column About.
-4. **Progress and Data:** large statement, interactive score chart, shared bar rows, large stats, loading layouts.
-
-Storage, sync, import and export code did not change.
+1. **Renamed to twelvetens:** wordmark, icon ("12" over "10"), titles, link preview, installed app name, legal pages.
+2. **Leaderboard:** its page, joining with a username, and the database functions behind it.
+3. **Updates reach open tabs**, without ever reloading during a round, a result or an import (`src/updates.ts`).
+4. **Bugs:** "Faster than before" after a drill now compares two plain medians. The browser's Back button during a round no longer leaves a page without navigation.
+5. **Cleanup:** unused code and stale docs.
 
 ## Decisions worth knowing
 
@@ -42,6 +40,9 @@ Storage, sync, import and export code did not change.
 - **Drill's target time** now only decides which answers are slow enough to repeat. It no longer changes which types come up.
 - **Orange means "act here" or "this is you".** One solid orange button per screen. On the result screen that is "Drill these".
 - **Gradients are allowed only between section bands.** The owner asked for this after first ruling gradients out.
+- **The leaderboard is opt-in.** One row per player, their best Classic round, this week (the last 7 days) and all time, with separate lists for keyboard and phone. Only the username, score, date and device type are public. The owner chose all of this.
+- **The database decides what counts.** `post_rounds` checks a round's stored problems before its score is listed, and must never reject an honest round. It can't stop someone who fakes a whole believable round; the owner can hide a player (the end of `leaderboard.sql` shows how).
+- **Names that must not change:** the IndexedDB database `zetamac-trainer`, the `zt.` storage keys and the backup's `app` field. Renaming them would lose people's data.
 - **Custom never corrects settings silently.** Anything it can't play as shown gets a message and disables Start.
 
 ## Where things are
@@ -56,6 +57,9 @@ Storage, sync, import and export code did not change.
 | Score tiers | `src/ui/tiers.ts` |
 | Custom validation | `settingsProblems` in `src/core/settings.ts` |
 | What a drill asks | `src/drill/drillSource.ts`, `launch.ts` |
+| Leaderboard | `src/ui/pages/LeaderboardPage.tsx`, `src/sync/leaderboard.ts`, `supabase/leaderboard.sql` |
+| When an open tab updates | `src/updates.ts` |
+| Site address | `VITE_SITE_URL` |
 | Section fades | end of `src/ui/styles/shell.css` |
 | Loading layouts | `src/ui/components/PageShell.tsx` |
 
@@ -80,10 +84,8 @@ Vercel runs both, so a failing test blocks the deploy.
 
 None of these is urgent.
 
-- **Old version after a deploy.** The service worker shows the previous version for about 3 seconds on the first visit, and a tab left open doesn't update until it is reloaded. Having open tabs check for updates would fix the second part (`src/pwa.ts`).
-- **"Faster than before" after a drill compares unlike numbers.** `src/drill/summary.ts` compares the drill's plain median with a blended estimate from `src/analytics/weakness.ts`. Comparing two plain medians would be consistent.
 - **The "your best" marker counts up as it slides**, so it briefly shows a number that isn't the best. Left alone because only the "23" marker was reported.
 - **The score chart shows Classic rounds only.**
-- **The link preview image** (`public/og.png`) has the new colors but the older headline "Find the problems you're slow on".
-- **Stale documentation.** In `README.md`: the "update ↻" link is now an "Update app" button, and the daily routine still mentions a "focus →" link, "Export report" and graduated categories. In `DESIGN.md`: the `--line` row still says it is used for band edges.
-- **Unused code:** `buildVerdict`, `summarizeRun`, `isClassicSettings`, `poolOps` and `categoryOp` are not used by the app.
+- **The leaderboard hasn't run against the real Supabase project.** The SQL was tested on a local PostgreSQL 16 and the page against faked answers.
+- **A sync can start inside a round** when someone restarts within 1.5 seconds of finishing one (`requestSync('run')` in `src/sync/scheduler.ts`).
+- **Possibly unused code:** `reviewCount`, `sameProblem` and `isWrongPrefix` are not used by the app.

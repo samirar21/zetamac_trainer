@@ -7,20 +7,21 @@
 .skip:focus { transform: none; }
 
 .nav { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); height: var(--nav); flex: none; padding: 0 var(--gutter); }
-.nav .wordmark { display: inline-flex; align-items: center; min-height: var(--tap); margin-right: auto; color: var(--text); font-weight: 700; font-size: 18px; text-decoration: none; white-space: nowrap; }
+.nav .wordmark { display: inline-flex; align-items: center; min-height: var(--tap); margin-right: auto; color: var(--text); font-weight: 400; font-size: 18px; text-decoration: none; white-space: nowrap; }
 .nav-account a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--text); font-weight: 600; white-space: nowrap; text-underline-offset: 5px; }
 .nav .wordmark, .nav-account a, .foot a { transition: color var(--d-color) var(--ease); }
 @media (any-hover: hover) { .nav .wordmark:hover, .nav-account a:hover, .foot a:hover { color: var(--orange); } }
 .nav .wordmark:focus-visible, .nav-account a:focus-visible, .foot a:focus-visible { color: var(--orange); }
-@media (max-width: 520px) {
-  .nav { gap: var(--s1); }
-  .nav .tabs { flex-wrap: nowrap; }
-  .nav .tab { padding: 0 6px; }
+@media (max-width: 800px) { .nav { gap: var(--s3); } .nav .tab { padding: 0 var(--s1); } } /* still room for "Update app" */
+/* Phones: the name and the account on one row, the pages on a second one, sharing its width. */
+@media (max-width: 700px) {
+  .nav { flex-wrap: wrap; align-content: center; gap: 0 var(--s2); }
+  .nav .tabs { order: 1; flex: 1 0 100%; flex-wrap: nowrap; }
+  .nav .tab { flex: 1 0 auto; max-width: 132px; }
   .nav .btn-row { padding: 0 var(--s2); }
-  .wordmark-end { display: none; }
 }
-/* The smallest phones: Play already leads home. */
-@media (max-width: 359px) { .nav .wordmark { display: none; } .nav { justify-content: space-between; } }
+/* No room for all three on the smallest phones. Data is one tap away, an update isn't. */
+@media (max-width: 359px) { .nav > .btn ~ .nav-account { display: none; } }
 
 .foot { border-top: 1px solid var(--line); display: flex; gap: var(--s5); padding: var(--s5) var(--gutter); font-size: var(--t-note); }
 .foot a { display: inline-flex; align-items: center; min-height: var(--tap); min-width: var(--tap); color: var(--text-2); text-decoration: none; }

@@ -1,4 +1,4 @@
-/* Progress, Data, Privacy and Terms. */
+/* Progress, Leaderboard, Data, Privacy and Terms. */
 /* useFlow.ts moves things itself; the browser's own scroll adjustment would fight it. */
 .page { overflow-anchor: none; position: relative; padding: var(--s5) var(--gutter) var(--s7); }
 .page > section, .two > section { position: relative; }
@@ -174,6 +174,47 @@
   .rows li { align-items: flex-start; flex-direction: column; gap: var(--s2); }
   .signin-form label { max-width: none; }
   .signin-form .btn, .signin > .btn { width: 100%; }
+}
+
+/* ---------- Leaderboard ---------- */
+.lb-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: var(--s5) var(--s6); align-items: start; }
+/* The list follows closely: it is what most people came for. */
+.bands > .lb-head { padding-bottom: var(--s4); }
+.lb-you { display: grid; gap: var(--s3); align-content: start; justify-items: start; }
+.lb-you.hold { min-height: 200px; }
+.lb-you .h3:focus { outline: none; }
+.lb-you .actions { margin-top: var(--s2); }
+.lb-form { display: grid; gap: var(--s1); width: 100%; }
+.lb-form label { color: var(--text-2); font-size: var(--t-note); }
+.lb-form .field { width: 100%; max-width: 360px; }
+.lb-form .is-error { font-weight: 600; }
+.lb-form .actions { margin-top: var(--s3); }
+.lb-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s2) var(--s5); }
+.lb-tabs { width: 180px; height: var(--tap); }
+.lb-place { min-height: 1.5em; margin-top: var(--s4); }
+.lb, .lb-outline, .lb-note { margin-top: var(--s4); }
+.lb td { font-size: 18px; }
+.lb .lb-rank { width: 88px; }
+.lb .lb-name { overflow-wrap: anywhere; }
+.lb .lb-score { width: 120px; font-weight: 700; }
+.lb .lb-date { width: 180px; font-weight: 400; font-size: var(--t-body); }
+.lb tr:not(.own) :is(.lb-rank, .lb-date) { color: var(--text-2); }
+/* A clear break before the player's own place, when it is below the ones listed. */
+.lb .lb-gap td { height: var(--s7); border-bottom-color: var(--border); color: var(--text-2); font-size: var(--t-note); }
+.lb-outline { display: grid; gap: var(--s1); }
+.lb-outline .hold { height: 44px; border-radius: var(--r-control); }
+.lb-note { display: grid; gap: var(--s4); justify-items: start; }
+@media (max-width: 1000px) { .lb-head { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .lb td { font-size: var(--t-body); }
+  .lb :is(th, td) + :is(th, td) { padding-left: var(--s3); }
+  .lb :is(.lb-rank, .lb-score, .lb-date) { width: 1%; white-space: nowrap; }
+  .lb .lb-date { font-size: var(--t-note); }
+  .lb-bar { gap: var(--s1); }
+  .lb-bar .tab { padding: 0 var(--s2); }
+  .lb-you .actions { gap: var(--s3); }
+  .lb-you .btn-primary { width: 100%; }
+  .lb-tabs { width: 128px; }
 }
 
 /* ---------- Privacy and Terms ---------- */

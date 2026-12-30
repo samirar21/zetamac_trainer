@@ -1,10 +1,11 @@
-# Zetamac Trainer
+# twelvetens
 
-A Zetamac clone with per-problem analytics and adaptive drills. **Classic** mode uses exactly Zetamac's default settings, so scores are comparable with zetamac.com. On top of that, every problem you answer is logged, your weak spots are found, and drills are generated to target them.
+A timed arithmetic trainer based on Zetamac. The name is the round: twelve tens are 120 seconds. **Classic** mode uses exactly Zetamac's default settings, so scores are comparable with zetamac.com. On top of that, every problem you answer is logged, your weak spots are found, and drills are generated to target them.
 
 - Vite + React + TypeScript single-page app; static hosting on Vercel
 - Offline-first: every attempt is written to IndexedDB (Dexie) first, and there are no network calls during a run
 - Optional Supabase sync (magic link or Google sign-in, Postgres with row-level security)
+- Optional public leaderboard for signed-in players who join
 - Installable as a PWA and works offline
 - Keyboard and numpad on desktop; a large on-screen number pad on phones
 
@@ -42,29 +43,28 @@ Session id, mode, device type, timestamp, operation, operands, answer, `timeToFi
 Timing uses `performance.now()`. The play screen writes straight to the DOM; React doesn't re-render per keystroke. Attempts are buffered in memory and written to IndexedDB in batches when the browser is idle.
 
 ### Device type
-The app auto-detects a touch-only device as `mobile` and shows the built-in keypad. You can override this under Input on the first screen, or switch to the phone's own keyboard there. Every log row carries the device, and the dashboard filters by it, because phone and keyboard scores aren't comparable.
+The app auto-detects a touch-only device as `mobile` and shows the built-in keypad. You can override this under Input on the first screen, or switch to the phone's own keyboard there. Every log row carries the device, and Progress filters by it, because phone and keyboard scores aren't comparable.
 
 ---
 
 ## Progress
 
-- **Score trend:** each Classic run, with a rolling 10-run average, your personal best and the score tiers. Show the last 10, the last 30 or all of them. Point at a round (or drag a finger, or use the arrow keys) to read it; select it to see its problems and drill the slowest three. Can be filtered by device.
-- **Operation breakdown:** median, p90, error rate, hesitation and execution time for +, −, ×, ÷.
-- **Times table:** your average time for every multiplication (or division) from 2 to 12, printed in each cell, with larger numbers grouped as 13–20, 21–50 and 51–100. 7×8 and 8×7 count as the same problem; for ÷, rows are divisors and columns are answers. Orange is slower, relative to your own median. Select a cell to drill that problem, its division forms and its neighbors for one minute.
-- **Addition/subtraction categories:** carry vs no carry, double carry, borrow vs no borrow, both operands > 50, crosses 100, ones digits sum to 10, subtracting from a round number, 1-digit operand.
-- **Slowest problems:** specific facts seen at least twice, ranked by average time.
-- **Hesitation vs execution:** splits time to first key from typing time, per operation.
-- **Projected score:** `120 s ÷ mean time per problem`, averaged over the four operations. It uses capped means rather than medians, because solve times are right-skewed and medians would overestimate your score.
-- **Points left on the table:** for each category, how many Classic points you'd gain if its median dropped to your overall median, weighted by how often that category appears in Classic. Exact shares come from enumerating the whole Classic problem space.
-- **Strategy hints:** a one-line technique for each weak category. Hints are shown only on the dashboard, never on the play screen.
+- **Summary:** your average over the last 10 Classic rounds and your best, in one sentence at the top.
+- **Times table:** your average time for every multiplication (or division) from 2 to 12, printed in each cell, with larger numbers grouped as 13–20, 21–50 and 51–100. 7×8 and 8×7 count as the same problem; for ÷, rows are divisors and columns are answers. Orange is slower, relative to your own median. Select a cell to drill that problem, its reverse forms and its neighbors for one minute.
+- **Scores:** each finished Classic round, with a 10-round average, your best so far and the score tiers. With more than 10 rounds you can show the last 10, the last 30 or all of them. Point at a round (or drag a finger, or use the arrow keys) to read it; select it to see its problems and drill the slowest three.
+- **Projected score:** the sentence under the chart. It is 120 seconds divided by your average time per problem over the four operations, from your last 600 Classic problems. It uses capped means rather than medians, because solve times are right-skewed and medians would overestimate your score.
+- **Where you lose points:** up to six types, with the Classic points you'd gain if each one's median dropped to your overall median, weighted by how often the type comes up in Classic. Exact shares come from enumerating the whole Classic problem space. Each row has a **Drill** button and, for most types, a one-line technique. These hints are shown only here, never on the play screen.
+- **Slowest problems:** up to six single problems seen at least twice, by average time.
+- **Operations:** median time for +, −, × and ÷, split into thinking (time to the first key) and typing, with the share of problems that had a mistake.
+- **Addition and subtraction:** median time by type, against your overall median: with and without a carry, two carries, with and without borrowing, both numbers over 50, crossing 100, ones that make 10, one-digit numbers, and subtracting from a round number.
 
-Filters: device, problems from (all modes or Classic only), and window (last 500 / 2,000 problems or all time).
+Filters: **Played with** (keyboard, phone or both), **Problems** (last 500, last 2,000 or all) and **Rounds** (all rounds or Classic only). **Copy report** is in the same row.
 
 ## What "slowest" means
 
 One ranking (`src/analytics/slowest.ts`) decides what you're slowest on. The scoreboard, drills and the copied report all use it:
 
-- plain median time to a correct answer, over your last 2,000 problems on this device
+- plain median time to a correct answer, over your last 2,000 problems on this device (on all your devices until this one has enough to rank; the report uses the last 3,000)
 - only types with at least 3 correct answers
 - only types slower than your overall median
 
@@ -72,18 +72,18 @@ Mistakes have no extra penalty, because the time spent fixing them is already co
 
 In a drill, 70% of problems are weak ones: mostly drawn from these types (the slower, the more often), and a quarter from single problems known to be slow. The rest are Classic. Until there is anything to rank, a drill is plain Classic.
 
-**Target time:** your overall median by default, or 90%, 80% or 70% of it, or a fixed number of milliseconds.
+**Target time:** your overall median by default, or 90%, 80% or 70% of it, or a fixed number of milliseconds. It decides which answers are slow enough to repeat, not which types come up.
 
-**Spaced repetition:** a fact you miss, or answer slower than 1.5× the target, comes back after 3 problems. If you then get it right, it comes back after 10, then after 30. After that it carries over to your next drill session, and then 1, 3 and 7 days later before retiring. Facts still pending when a session ends are due at the start of the next one.
+**Spaced repetition:** a fact you miss, or answer slower than 1.5× the target (1.2 s at the least), comes back after 3 problems. If you then get it right, it comes back after 10, then after 30. After that it carries over to your next drill session, and then 1, 3 and 7 days later before retiring. Facts still pending when a session ends are due at the start of the next one.
 
-**Post-drill summary:** shows which categories got at least 5% faster than their pre-drill estimate, and which ones are still above target.
+**After a drill:** the result shows the drill's median time, the target, and up to two types that got faster. A type is named when its median in the drill is at least 5% below its median before the drill, with at least 3 correct answers on both sides.
 
 ## Export
 
-- **Export report** (Dashboard) copies a plain-text summary of about 130 lines to the clipboard. It includes your score trend, operation stats, projected score with the categories worth the most points, slowest types, add/sub categories, bucketed heatmaps, the slowest 25 facts, and hesitation stats. Paste it into Claude and ask for a training plan.
-- **Data & sync** page:
-  - Full JSON backup, plus attempts and sessions as CSV.
-  - Import of JSON or CSV. Imports merge by id and never duplicate or overwrite anything.
+- **Copy report** (Progress) copies a plain-text summary to the clipboard, for the device chosen under **Played with**. It includes your score trend, operation stats, projected score with the types worth the most points, slowest types, addition and subtraction types, times tables with grouped numbers, the 25 slowest problems, and thinking against typing time. Paste it into Claude and ask for a training plan.
+- **Data** page:
+  - Full backup as JSON, plus problems and rounds as CSV.
+  - Import of a JSON or CSV file you downloaded here. Rounds and problems you already have are kept as they are and never duplicated.
 
 ---
 
@@ -100,22 +100,24 @@ The repo is `samirar21/zetamac_trainer`. Vercel deploys production from `main`, 
 ### 3. Supabase (cloud sync, optional)
 1. Create a project at <https://supabase.com/dashboard> (free tier). Pick a region near you and save the database password somewhere safe; the app doesn't need it.
 2. **SQL Editor → New query**: paste all of [`supabase/schema.sql`](supabase/schema.sql) and click **Run**. It creates the `sessions` and `attempts` tables, the indexes, and row-level-security policies so each signed-in user can read and write only their own rows. Signed-out (anonymous) requests get nothing. It's safe to re-run.
-3. **Authentication → URL Configuration**:
+3. **Leaderboard** (optional): once `schema.sql` has run, open another new query, paste all of [`supabase/leaderboard.sql`](supabase/leaderboard.sql) and click **Run**. It needs the tables from step 2, and sign-in has to work, because only signed-in players can join. It doesn't change any saved rounds, and it's safe to re-run. The end of the file has short commands for hiding a player or replacing a rude name.
+4. **Authentication → URL Configuration**:
    - **Site URL**: your own production address from Vercel → Overview → Domains, e.g. `https://<your-site>.vercel.app`
    - **Redirect URLs**: add `https://<your-site>.vercel.app/**` and `http://localhost:5173/**`. If you want sign-in to work on preview deployments, also add `https://*-<your-vercel-team>.vercel.app/**`.
    - Only list addresses you control: any site on this list can receive your users' sign-ins.
-4. **Email magic link** is enabled by default (Authentication → Providers → Email). The built-in email sender is limited to a few emails per hour **for the whole project**, so on a public site with several users, sign-ins will start failing. Fix: Authentication → Emails → **SMTP Settings** → enable custom SMTP (e.g. a free Resend or Brevo account), and raise the limit under Authentication → Rate Limits.
-5. **Google sign-in** (optional). The button is already in the app; until this is done it tells people to use the email link.
+5. **Email magic link** is enabled by default (Authentication → Providers → Email). The built-in email sender is limited to a few emails per hour **for the whole project**, so on a public site with several users, sign-ins will start failing. Fix: Authentication → Emails → **SMTP Settings** → enable custom SMTP (e.g. a free Resend or Brevo account), and raise the limit under Authentication → Rate Limits.
+6. **Google sign-in** (optional). The button is already in the app; until this is done it tells people to use the email link.
    1. [Google Auth Platform](https://console.cloud.google.com/auth/overview): create or pick a project, click **Get started**, enter an app name and support email, and choose **External**.
    2. [Audience](https://console.cloud.google.com/auth/audience): click **Publish app**. While it is in "Testing", only listed test users can sign in.
    3. [Clients](https://console.cloud.google.com/auth/clients) → **Create client** → **Web application**. Authorized JavaScript origin: `https://<your-site>.vercel.app`. Authorized redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback`. Copy the client ID and secret before closing the dialog.
    4. Supabase → Authentication → Sign In / Providers → **Google**: enable it, paste the client ID and secret, save. No redeploy needed.
-6. **Project Settings → API**: copy the **Project URL** and the **anon public** key.
-7. **Vercel → your project → Settings → Environment Variables**: add both of these for Production, Preview and Development:
+7. **Project Settings → API**: copy the **Project URL** and the **anon public** key.
+8. **Vercel → your project → Settings → Environment Variables**: add these for Production, Preview and Development:
    - `VITE_SUPABASE_URL` = the Project URL
    - `VITE_SUPABASE_ANON_KEY` = the anon public key
    - `VITE_CONTACT_EMAIL` = the contact address to show on the Privacy and Terms pages (public; optional)
-8. Redeploy: Vercel → Deployments → ⋯ → Redeploy. Vite reads env vars at build time, so a redeploy is required.
+   - `VITE_SITE_URL` = the site's public address, used in link previews and for search engines (optional; the default is `https://zetamac-trainer-five.vercel.app`)
+9. Redeploy: Vercel → Deployments → ⋯ → Redeploy. Vite reads env vars at build time, so a redeploy is required.
 
 The anon key is designed to be public; RLS is what protects your data. Never put the **service_role** key in the app or in any `VITE_` variable.
 
@@ -125,12 +127,34 @@ The anon key is designed to be public; RLS is what protects your data. Never put
 - New rows from other devices are pulled incrementally using an `inserted_at` cursor.
 - Anything you recorded before signing in is uploaded the first time you sign in.
 
-**Multiple users / shared devices:** every account's data is private (RLS). The browser cache belongs to one account at a time: signing out uploads what it can, then clears that account's runs from the browser. If a different account signs in on a browser that still holds someone else's runs, that cache is wiped first, so runs are never uploaded to, or shown under, the wrong account. Guest runs (played while signed out) are added to whichever account signs in next.
+**Multiple users / shared devices:** every account's data is private (RLS), apart from the username and scores of players who join the leaderboard. The browser cache belongs to one account at a time: signing out uploads what it can, then clears that account's runs from the browser. If a different account signs in on a browser that still holds someone else's runs, that cache is wiped first, so runs are never uploaded to, or shown under, the wrong account. Guest runs (played while signed out) are added to whichever account signs in next.
 
 ### 4. PWA
 On a phone, open the site and choose **Share → Add to Home Screen** (iOS) or **Install app** (Android/Chrome). On desktop, use the install icon in the address bar.
 
-The service worker caches the whole app, so it loads instantly and works offline. When a new version is deployed, an **update ↻** link appears in the nav bar. The nav is hidden during runs, so an update can never reload the page mid-run.
+The service worker caches the whole app, so it loads instantly and works offline.
+
+An open tab looks for a new version when you come back to it, when the connection returns, and every hour, but at most once every 10 minutes and never during a round. A new version is applied:
+- just after the page loads, if you haven't pressed anything yet
+- when you move to another page
+- while the tab is in the background, unless it shows a result or a form you have used
+- when you press **Update app**, the button that appears in the navigation
+
+It never reloads the page during a round or an import.
+
+### 5. Changing the address
+**Rounds don't move to a new address by themselves.** The browser stores them separately for each address, so anyone who isn't signed in starts from zero on the new one. Before switching, open the old address in each browser you play in and do one of these:
+- Sign in, and wait until the navigation says "Synced" and the Data page shows nothing left to upload. Then sign in on the new address.
+- Download the JSON backup on the Data page, then import it on the new address.
+
+Then:
+1. Buy the domain.
+2. **Vercel → your project → Settings → Domains**: add it, and set the DNS records Vercel shows you.
+3. **Vercel → Settings → Environment Variables**: set `VITE_SITE_URL` to the new address, e.g. `https://example.com`. If Vercel redirects between `www` and the plain domain, use the one people end up on. Then redeploy.
+4. **Supabase → Authentication → URL Configuration**: change **Site URL** to the new address and add `https://example.com/**` to **Redirect URLs**. Keep the old entry for now.
+5. **Google sign-in**: add the new address to the client's **Authorized JavaScript origins**. The redirect URI stays the same.
+
+Keep the old address working for a while instead of redirecting it right away. Once it redirects, people can no longer open it to sign in or download their rounds. Apps installed from the old address also stay on it, so install again from the new one.
 
 ---
 
@@ -148,7 +172,11 @@ src/
   io/          JSON/CSV export & import
   ui/          React pages/components; charts are hand-rolled SVG/HTML (no chart library)
   testing/     synthetic player used by tests
-supabase/schema.sql
+  pwa.ts       service worker registration
+  updates.ts   when to look for a new version and when to reload into it
+supabase/
+  schema.sql       tables and row-level security for sync
+  leaderboard.sql  the public leaderboard
 ```
 
 Tests (`npm test`) cover:
@@ -161,6 +189,7 @@ Tests (`npm test`) cover:
 - spaced repetition, drill targeting and focus pools
 - dashboard math, including that the projection lands within 15% of the simulated player's actual scores
 - CSV and Supabase row round-trips
+- looking for a new version, and when the page may reload
 
 ---
 
@@ -168,12 +197,12 @@ Tests (`npm test`) cover:
 
 1. **2 Classic runs:** your baseline for the day. Don't stop mid-run.
 2. **5-minute Drill:** the adaptive mix and spaced reviews of yesterday's misses.
-3. **Optional 2-minute Focus** on the top row of *Points left on the table* (use its **focus →** link).
+3. **Optional 1-minute drill** of the top row under **Where you lose points** on Progress (use its **Drill** button).
 4. **2 Classic runs** to finish. Compare them with the first two.
 
 Weekly:
-- Check the dashboard trend, filtered to your main device.
-- Read the hints for the top three categories.
-- Paste **Export report** into Claude for a fresh plan.
+- Check your scores on Progress, filtered to your main device.
+- Read the hints for the top three types under **Where you lose points**.
+- Use **Copy report** and paste it into Claude for a fresh plan.
 
-Once most categories have graduated, lower the graduation target (90% → 80% of median) to keep pushing toward leaderboard speed.
+When drills start to feel easy, set a faster **Target time** under Drill (90%, then 80% of your median). More of your answers then count as slow and come back.

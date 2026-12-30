@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { plural } from '../kit/kit';
 
 /**
- * Progress and Data while their code or their numbers are still on the way: the title, the statement and the
+ * Progress, Leaderboard and Data while their code or their numbers are still on the way: the title, the statement and the
  * bands are already where they will be, so nothing jumps when the real page takes over.
  */
 export function ProgressShell() {
@@ -21,6 +21,47 @@ export function ProgressShell() {
       <section aria-hidden="true">
         <div className="hold hold-chart" />
       </section>
+    </div>
+  );
+}
+
+export function LeaderboardShell() {
+  return (
+    <div className="page bands" aria-busy="true">
+      <LeaderboardHead>
+        <div className="hold lb-you" aria-hidden="true" />
+      </LeaderboardHead>
+      <section aria-hidden="true">
+        <div className="lb-bar">
+          <div className="hold lb-tabs" />
+          <div className="hold lb-tabs" />
+        </div>
+        <ListOutline />
+      </section>
+    </div>
+  );
+}
+
+/** What the page is, and next to it the player's own part. */
+export function LeaderboardHead({ children }: { children: ReactNode }) {
+  return (
+    <header className="lb-head">
+      <div>
+        <h1 className="h1">Leaderboard</h1>
+        <p className="lead page-lead">Each player’s best 2-minute Classic round. Keyboard and phone rounds have separate lists.</p>
+      </div>
+      {children}
+    </header>
+  );
+}
+
+/** Rows of a list that is still on its way. */
+export function ListOutline() {
+  return (
+    <div className="lb-outline" aria-hidden="true">
+      {Array.from({ length: 10 }, (_, i) => (
+        <div key={i} className="hold" />
+      ))}
     </div>
   );
 }
