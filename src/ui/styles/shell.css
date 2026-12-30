@@ -6,7 +6,7 @@
 .skip { position: fixed; left: var(--s4); top: var(--s2); z-index: 10; padding: var(--s3) var(--s4); border-radius: var(--r-control); background: var(--text); color: var(--bg); font-weight: 700; transform: translateY(-300%); }
 .skip:focus { transform: none; }
 
-.nav { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); height: var(--nav); flex: none; padding: 0 var(--gutter); }
+.nav { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); min-height: var(--nav); flex: none; padding: 0 var(--gutter); }
 .nav .wordmark { display: inline-flex; align-items: center; min-height: var(--tap); margin-right: auto; color: var(--text); font-weight: 400; font-size: 18px; text-decoration: none; white-space: nowrap; }
 .nav-account a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--text); font-weight: 600; white-space: nowrap; text-underline-offset: 5px; }
 .nav .wordmark, .nav-account a, .foot a { transition: color var(--d-color) var(--ease); }
@@ -16,8 +16,8 @@
 /* Phones: the name and the account on one row, the pages on a second one, sharing its width. */
 @media (max-width: 700px) {
   .nav { flex-wrap: wrap; align-content: center; gap: 0 var(--s2); }
-  .nav .tabs { order: 1; flex: 1 0 100%; flex-wrap: nowrap; }
-  .nav .tab { flex: 1 0 auto; max-width: 132px; }
+  .nav .tabs { order: 1; flex: 1 0 100%; }
+  .nav .tab { flex: 1 0 auto; max-width: 8.25em; } /* in em, and free to wrap, for people who enlarge the text */
   .nav .btn-row { padding: 0 var(--s2); }
 }
 /* No room for all three on the smallest phones. Data is one tap away, an update isn't. */

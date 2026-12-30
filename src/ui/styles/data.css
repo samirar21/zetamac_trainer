@@ -181,7 +181,10 @@
 /* The list follows closely: it is what most people came for. */
 .bands > .lb-head { padding-bottom: var(--s4); }
 .lb-you { display: grid; gap: var(--s3); align-content: start; justify-items: start; }
-.lb-you.hold { min-height: 200px; }
+/* As tall as what was here last time (components/PageShell.tsx), first on wide screens, then on phones. */
+.lb-you.hold { min-height: 192px; }
+.lb-you.hold[data-was='join'] { min-height: 360px; }
+.lb-you.hold[data-was='in'] { min-height: 176px; }
 .lb-you .h3:focus { outline: none; }
 .lb-you .actions { margin-top: var(--s2); }
 .lb-form { display: grid; gap: var(--s1); width: 100%; }
@@ -215,6 +218,9 @@
   .lb-you .actions { gap: var(--s3); }
   .lb-you .btn-primary { width: 100%; }
   .lb-tabs { width: 128px; }
+  .lb-you.hold { min-height: 211px; }
+  .lb-you.hold[data-was='join'] { min-height: 379px; }
+  .lb-you.hold[data-was='in'] { min-height: 171px; }
 }
 
 /* ---------- Privacy and Terms ---------- */

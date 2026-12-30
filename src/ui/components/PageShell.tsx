@@ -29,7 +29,7 @@ export function LeaderboardShell() {
   return (
     <div className="page bands" aria-busy="true">
       <LeaderboardHead>
-        <div className="hold lb-you" aria-hidden="true" />
+        <YouOutline />
       </LeaderboardHead>
       <section aria-hidden="true">
         <div className="lb-bar">
@@ -53,6 +53,13 @@ export function LeaderboardHead({ children }: { children: ReactNode }) {
       {children}
     </header>
   );
+}
+
+/** What the player's own part was last time, so its outline has the right height and the list below doesn't jump. */
+const YOU = 'zt.leaderboardBox';
+export const rememberYou = (was: 'out' | 'join' | 'in') => localStorage.setItem(YOU, was);
+export function YouOutline() {
+  return <div className="hold lb-you" data-was={localStorage.getItem(YOU) ?? undefined} aria-hidden="true" />;
 }
 
 /** Rows of a list that is still on its way. */

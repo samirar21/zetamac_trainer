@@ -6,7 +6,7 @@ import { onSyncStatus, syncConfigured } from '../../sync/scheduler';
 import { useKeepPage } from '../../updates';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { Contact } from '../components/Contact';
-import { LeaderboardHead, ListOutline } from '../components/PageShell';
+import { LeaderboardHead, ListOutline, YouOutline, rememberYou } from '../components/PageShell';
 import { fmtDay } from '../format';
 import { stashIntent } from '../intent';
 import { Button, ButtonLink } from '../kit/Button';
@@ -58,6 +58,8 @@ export default function LeaderboardPage() {
   const [lists, setLists] = useState<Record<string, Answer>>({});
   const [missing, setMissing] = useState(!syncConfigured);
   const [turn, setTurn] = useState(0);
+  /** The message and its button stay until the new answer is here, so the button keeps the focus. */
+  const [retrying, setRetrying] = useState(false);
   const reload = useCallback(() => setTurn((t) => t + 1), []);
 
   // Who is here. A player's uploaded rounds are counted before any list is read.
@@ -82,7 +84,11 @@ export default function LeaderboardPage() {
   useEffect(() => {
     if (missing) return;
     let live = true;
-    const set = (a: Answer) => live && setLists((all) => ({ ...all, [key]: a }));
+    const set = (a: Answer) => {
+      if (!live) return;
+      setRetrying(false);
+      setLists((all) => ({ ...all, [key]: a }));
+    };
     opened.current
       .then(() => places(device, range))
       .then(set)
@@ -205,11 +211,11 @@ export default function LeaderboardPage() {
             <p className="lead">{failed === 'offline' ? 'You’re offline, so the rankings can’t be shown. Your saved rounds are not affected.' : 'The rankings couldn’t be loaded. Your saved rounds are not affected.'}</p>
             <Button
               onClick={() => {
-                setLists({});
+                setRetrying(true);
                 reload();
               }}
             >
-              Try again
+              {retrying ? 'Trying…' : 'Try again'}
             </Button>
           </div>
         ) : (
@@ -230,7 +236,8 @@ function NoRound({ device, range }: { device: DeviceType; range: Range }) {
 
 function List({ rows, caption }: { rows: Place[]; caption: string }) {
   const last = rows[rows.length - 1];
-  const apart = last.isMe && last.rank > TOP ? last : null;
+  // Right after the top 100 there is nothing to skip, so no break.
+  const apart = last.isMe && last.rank > TOP + 1 ? last : null;
   const row = (r: Place) => (
     <tr key={r.username} className={r.isMe ? 'own' : undefined}>
       <td className="lb-rank">{r.rank.toLocaleString()}</td>
@@ -261,7 +268,7 @@ function List({ rows, caption }: { rows: Place[]; caption: string }) {
       {apart && (
         <tbody>
           <tr className="lb-gap">
-            <td colSpan={4}>{apart.rank > TOP + 1 && `Ranks ${TOP + 1} to ${(apart.rank - 1).toLocaleString()} aren’t shown`}</td>
+            <td colSpan={4}>{apart.rank === TOP + 2 ? `Rank ${TOP + 1} isn’t shown` : `Ranks ${TOP + 1} to ${(apart.rank - 1).toLocaleString()} aren’t shown`}</td>
           </tr>
           {row(apart)}
         </tbody>
@@ -283,6 +290,7 @@ const SAY: Record<Exclude<Trouble, 'missing'>, string> = {
 /** The player's own part: how to join, or their name and how to leave. */
 function You({ who, signInError, onChange, onSignedOut }: { who: Exclude<Who, 'failed'> | undefined; signInError: string | null; onChange: (p: Player | null) => void; onSignedOut: () => void }) {
   const head = useRef<HTMLHeadingElement>(null);
+  const leaveButton = useRef<HTMLButtonElement>(null);
   const [renaming, setRenaming] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -295,7 +303,16 @@ function You({ who, signInError, onChange, onSignedOut }: { who: Exclude<Who, 'f
     requestAnimationFrame(() => head.current?.focus());
   };
 
-  if (!who) return <div className="hold lb-you" aria-hidden="true" />;
+  // Leaving failed: the button was disabled meanwhile, which drops the focus.
+  useEffect(() => {
+    if (error && !busy) leaveButton.current?.focus();
+  }, [error, busy]);
+  const kind = !who ? null : who === 'out' ? 'out' : who.player ? 'in' : 'join';
+  useEffect(() => {
+    if (kind) rememberYou(kind);
+  }, [kind]);
+
+  if (!who) return <YouOutline />;
   const box = (title: string, children: ReactNode) => (
     <div className="box lb-you">
       <h2 className="h3" ref={head} tabIndex={-1}>
@@ -360,7 +377,7 @@ function You({ who, signInError, onChange, onSignedOut }: { who: Exclude<Who, 'f
           <Button disabled={busy} onClick={() => (setError(''), setRenaming(true))}>
             Change username
           </Button>
-          <Button disabled={busy} onClick={() => (setError(''), setLeaving(true))}>
+          <Button ref={leaveButton} disabled={busy} onClick={() => (setError(''), setLeaving(true))}>
             {busy ? 'Leaving…' : 'Leave'}
           </Button>
         </div>

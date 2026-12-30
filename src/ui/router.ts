@@ -14,6 +14,8 @@ function current(): Route {
 }
 
 export function navigate(r: Route, query = ''): void {
+  // The focus would stay on the link, and Enter belongs to a focused link: on the game it should start a round.
+  if (r === 'play') document.getElementById('main')?.focus({ preventScroll: true });
   if (current() === r) {
     // Already here: the game goes back to its first screen, other pages to the top.
     window.scrollTo(0, 0);

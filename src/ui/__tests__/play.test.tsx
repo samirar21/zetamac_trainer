@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
 import { ScoreScale } from '../components/ScoreScale';
 import { db } from '../../logging/db';
+import { roundSaved } from '../../logging/logger';
 import { simulateSessions } from '../../testing/simulate';
 
 /** Every observer the page made, so a test can say how much of an element is on screen. */
@@ -76,6 +77,31 @@ it('brings the navigation back when the browser goes back in the middle of a rou
   await act(async () => history.back());
   await until(() => expect(playing()).toBe(false));
   expect(host.querySelector('.nav')).not.toBeNull();
+});
+
+it('keeps the answers of a round left with the browser’s Back button', async () => {
+  history.replaceState(null, '', '/privacy');
+  history.pushState(null, '', '/');
+  await render(<App />);
+  await enter();
+  await until(() => expect(playing()).toBe(true));
+  const before = await db.attempts.count();
+  const [, a, op, b] = host.querySelector('.prob-text')!.textContent!.match(/(\d+) (.) (\d+)/)!;
+  const answer = String({ '+': +a + +b, '−': +a - +b, '×': +a * +b, '÷': +a / +b }[op]);
+  for (const key of answer) await act(async () => void window.dispatchEvent(new KeyboardEvent('keydown', { key })));
+  await act(async () => history.back());
+  await until(() => expect(playing()).toBe(false));
+  await roundSaved();
+  expect(await db.attempts.count()).toBe(before + 2); // the solved one and the one on screen
+  expect((await db.sessions.toArray()).at(-1)).toMatchObject({ aborted: true, score: 1 });
+});
+
+it('starts a round with Enter after going to Play from another page', async () => {
+  history.replaceState(null, '', '/privacy');
+  await render(<App />);
+  await click(host.querySelector<HTMLElement>('.nav [data-tab="play"]')!);
+  await enter();
+  await until(() => expect(playing()).toBe(true));
 });
 
 describe('Enter', () => {

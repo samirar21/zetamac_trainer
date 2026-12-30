@@ -74,7 +74,7 @@ Spacing: `--s1` 4, `--s2` 8, `--s3` 12, `--s4` 20, `--s5` 32, `--s6` 52, `--s7` 
 - The answer is a real `<input inputmode="numeric" autocomplete="off">` that keeps focus. Phones use the built-in keypad by default, so nothing can cover the problem; the phone's own keyboard is an option under Input.
 - The round type is always marked in its row. Settings that apply to every type, such as Input, are never tabs in that row.
 - Custom plays exactly what its form shows. Anything it couldn't play gets a message under the field, a 3px field border, and a disabled Start until it's fixed (`settingsProblems` in `src/core/settings.ts`). Nothing is corrected silently.
-- Keys: Enter starts from the page, from the selected round type, and from a Custom field when the settings are valid. Any other focused button or link keeps its own Enter. On the result, Enter drills the slowest problems. R restarts at any point. Esc stops, then goes back to the start.
+- Keys: Enter starts from the page, from the selected round type, and from a Custom field when the settings are valid. Any other focused button or link keeps its own Enter, so going to Play moves the focus from the link to the page. On the result, Enter drills the slowest problems. R restarts at any point. Esc stops, then goes back to the start.
 - Answers are never negative, so there is no minus key.
 
 ## The result
@@ -97,7 +97,7 @@ In order: score, change from best (after a stopped round: "Score not saved. Your
 ## Leaderboard
 - The page head has the title and one line saying what counts, and beside it a `.box` with the player's own part: sign in, join, or their username with Change username and Leave. On phones the box comes before the list.
 - Next band: This week or All time, Keyboard or Phone, both `kit/Tabs`, kept in the address. It opens on This week and on the device in use. Each tab only ever shows its own answer.
-- A `.tbl` straight on the band: rank, player, score, date. No medals, avatars or colours for the top places. The player's own row is orange and says "(you)". Below the top 100 it comes after a break that names the ranks left out. Their rank is also in one line above the table, so nobody has to scroll for it.
+- A `.tbl` straight on the band: rank, player, score, date. No medals, avatars or colours for the top places. The player's own row is orange and says "(you)". Below the top 100 it comes after a break that names the ranks left out, if any. Their rank is also in one line above the table, so nobody has to scroll for it.
 - Joining says what becomes public before the button. Username errors appear in place of the rule under the field, with a 3px border.
 - Nothing about it appears on the homepage, during a round or on the result.
 
