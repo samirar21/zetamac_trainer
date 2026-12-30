@@ -1,33 +1,14 @@
 import { registerSW } from 'virtual:pwa-register';
+import { updateFound, watchForUpdates, watchPage } from './updates';
 
-type Listener = () => void;
-let apply: ((reload?: boolean) => Promise<void>) | null = null;
-const listeners = new Set<Listener>();
-
-/**
- * Register the service worker (offline + instant load). A new version is applied by App when it is
- * safe (never mid-run), or via the "update" link in the nav, which is hidden during runs.
- */
+/** Register the service worker (offline and instant load) and keep open tabs up to date. When to reload: updates.ts. */
 export function registerPwa(): void {
   if (!('serviceWorker' in navigator) || import.meta.env.DEV) return;
-  const update = registerSW({
+  watchPage();
+  registerSW({
     immediate: true,
-    onNeedRefresh() {
-      apply = update;
-      listeners.forEach((l) => l());
-    },
+    onNeedRefresh: updateFound,
+    onNeedReload: () => undefined, // by default every open tab reloads at once, even one in the middle of a round
+    onRegisteredSW: (_url, registration) => registration && watchForUpdates(registration),
   });
-}
-
-export function updateAvailable(): boolean {
-  return apply !== null;
-}
-
-export function onUpdateAvailable(l: Listener): () => void {
-  listeners.add(l);
-  return () => listeners.delete(l);
-}
-
-export function applyUpdate(): void {
-  void apply?.(true);
 }

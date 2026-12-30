@@ -8,8 +8,6 @@ import { ScoreScale } from '../components/ScoreScale';
 import { db } from '../../logging/db';
 import { simulateSessions } from '../../testing/simulate';
 
-vi.mock('../../pwa', () => ({ updateAvailable: () => false, onUpdateAvailable: () => () => undefined, applyUpdate: () => undefined }));
-
 /** Every observer the page made, so a test can say how much of an element is on screen. */
 let observers: { cb: IntersectionObserverCallback; el: Element | null; options?: IntersectionObserverInit }[] = [];
 let root: Root;
@@ -67,6 +65,18 @@ const type = (el: HTMLInputElement, v: string) =>
 const playing = () => !!host.querySelector('.game');
 const field = (name: string) => host.querySelector<HTMLInputElement>(`[aria-label="${name}"]`)!;
 const start = () => host.querySelector<HTMLButtonElement>('#start-round')!;
+
+it('brings the navigation back when the browser goes back in the middle of a round', async () => {
+  history.replaceState(null, '', '/privacy');
+  history.pushState(null, '', '/');
+  await render(<App />);
+  await enter();
+  await until(() => expect(playing()).toBe(true));
+  expect(host.querySelector('.nav')).toBeNull();
+  await act(async () => history.back());
+  await until(() => expect(playing()).toBe(false));
+  expect(host.querySelector('.nav')).not.toBeNull();
+});
 
 describe('Enter', () => {
   it.each(['Classic', 'Custom', 'Drill', 'Focus'])('starts a round after clicking %s', async (tab) => {
