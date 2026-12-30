@@ -62,6 +62,7 @@ State of the project on December 30, 2026, for whoever picks it up next (a perso
 | Leaderboard | `src/ui/pages/LeaderboardPage.tsx`, `src/sync/leaderboard.ts`, `supabase/leaderboard.sql` |
 | When an open tab updates | `src/updates.ts` |
 | Site address | `VITE_SITE_URL` |
+| Contact address | `src/ui/contact.ts` (the site's own mailbox, never the owner's personal one) |
 | Section fades | end of `src/ui/styles/shell.css` |
 | Loading layouts | `src/ui/components/PageShell.tsx` |
 

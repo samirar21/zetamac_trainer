@@ -1,4 +1,3 @@
-import { CONTACT_EMAIL } from '../contact';
 import { Contact } from '../components/Contact';
 import { RouteLink } from '../components/RouteLink';
 import { Section } from '../kit/kit';
@@ -79,8 +78,7 @@ function Privacy() {
           On the <RouteLink to="data">Data page</RouteLink> you can download everything the app has saved, or clear it from your browser. Signing out also removes your rounds from that browser. Neither takes you off the leaderboard: leave it on its own page.
         </p>
         <p>
-          Synced data is kept until you ask for it to be deleted. To delete your account and everything stored with it, contact <Contact />
-          {CONTACT_EMAIL ? ' from the address you sign in with' : ''}.
+          Synced data is kept until you ask for it to be deleted. To delete your account and everything stored with it, contact <Contact /> from the address you sign in with.
         </p>
       </Section>
 
