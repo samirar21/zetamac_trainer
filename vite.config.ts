@@ -2,7 +2,7 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-const DEFAULT_SITE_URL = 'https://zetamac-trainer-five.vercel.app';
+const DEFAULT_SITE_URL = 'https://twelvetens.com';
 
 /** The public address, without a trailing slash. "twelvetens.com" and "https://twelvetens.com/" both work. */
 export function siteUrl(value: string | undefined): string {

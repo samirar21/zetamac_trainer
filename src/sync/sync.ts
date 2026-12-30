@@ -3,7 +3,7 @@ import { claimLocalData, clearLocalData, unsyncedCount } from '../logging/owners
 import { returnPath } from './authReturn';
 import { googleEnabled, supabase } from './client';
 import { postAfterSync } from './leaderboard';
-import { attemptFromDb, attemptToDb, sessionFromDb, sessionToDb, type AttemptDbRow, type SessionDbRow } from './mapping';
+import { attemptFromDb, attemptToDb, ownId, sessionFromDb, sessionToDb, type AttemptDbRow, type SessionDbRow } from './mapping';
 import { getSyncStatus, requestSync, setSyncStatus } from './scheduler';
 
 const PUSH_CHUNK = 500;
@@ -54,7 +54,7 @@ async function doSync(): Promise<void> {
   try {
     // Never upload one account's local runs into another account on a shared browser.
     await claimLocalData(session.user.id);
-    const uploaded = await push();
+    const uploaded = await push(session.user.id);
     await pull(session.user.id);
     const now = Date.now();
     await setMeta('lastSyncAt', now);
@@ -66,25 +66,70 @@ async function doSync(): Promise<void> {
   }
 }
 
-/** True when any round was uploaded. */
-async function push(): Promise<boolean> {
+/** Ids per request when asking which rows are this account's: they travel in the address, which has a length limit. */
+const ASK_CHUNK = 100;
+
+/**
+ * Uploads rows and returns the ids this account doesn't have afterwards. An id can only exist once in the whole
+ * database, and one that is already taken is skipped without an error. Usually it is this account's own row, sent
+ * before; but after importing a backup made with another email it is the other account's, which can't be read here.
+ */
+async function send(table: 'sessions' | 'attempts', rows: { id: string }[]): Promise<Set<string>> {
   const sb = supabase();
+  const { data, error } = await sb.from(table).upsert(rows, { onConflict: 'id', ignoreDuplicates: true }).select('id');
+  if (error) throw error;
+  const missing = new Set(rows.map((r) => r.id));
+  for (const r of data) missing.delete(r.id);
+  const skipped = [...missing];
+  for (let i = 0; i < skipped.length; i += ASK_CHUNK) {
+    const own = await sb.from(table).select('id').in('id', skipped.slice(i, i + ASK_CHUNK));
+    if (own.error) throw own.error;
+    for (const r of own.data) missing.delete(r.id);
+  }
+  return missing;
+}
+
+/** True when any round was uploaded. */
+async function push(userId: string): Promise<boolean> {
   let uploaded = false;
-  // Sessions first, then attempts. Rows are immutable, so duplicates are simply ignored.
+  // Rows that belong to another account get this account's own id and go up as its own copy. That works the first
+  // time; if it doesn't, something else is wrong, and trying again would never end.
+  const copied = new Set<string>();
+  const copyId = (id: string) => {
+    const mine = ownId(id, userId);
+    if (copied.has(id)) throw new Error('Some rounds couldn’t be uploaded.');
+    copied.add(mine);
+    return mine;
+  };
+  // Sessions first, then attempts. Rows never change once written.
   for (;;) {
     const rows = await db.sessions.where('synced').equals(0).limit(PUSH_CHUNK).toArray();
     if (!rows.length) break;
-    const { error } = await sb.from('sessions').upsert(rows.map(sessionToDb), { onConflict: 'id', ignoreDuplicates: true });
-    if (error) throw error;
-    await db.sessions.bulkUpdate(rows.map((r) => ({ key: r.id, changes: { synced: 1 as const } })));
+    const taken = await send('sessions', rows.map(sessionToDb));
+    await db.transaction('rw', db.sessions, db.attempts, async () => {
+      await db.sessions.bulkUpdate(rows.filter((r) => !taken.has(r.id)).map((r) => ({ key: r.id, changes: { synced: 1 as const } })));
+      for (const r of rows.filter((x) => taken.has(x.id))) {
+        const id = copyId(r.id);
+        await db.sessions.put({ ...r, id });
+        await db.sessions.delete(r.id);
+        await db.attempts.where('sessionId').equals(r.id).and((a) => a.synced === 0).modify({ sessionId: id });
+      }
+    });
     uploaded = true;
   }
   for (;;) {
     const rows = await db.attempts.where('synced').equals(0).limit(PUSH_CHUNK).toArray();
     if (!rows.length) break;
-    const { error } = await sb.from('attempts').upsert(rows.map(attemptToDb), { onConflict: 'id', ignoreDuplicates: true });
-    if (error) throw error;
-    await db.attempts.bulkUpdate(rows.map((r) => ({ key: r.id, changes: { synced: 1 as const } })));
+    const taken = await send('attempts', rows.map(attemptToDb));
+    await db.transaction('rw', db.sessions, db.attempts, async () => {
+      await db.attempts.bulkUpdate(rows.filter((r) => !taken.has(r.id)).map((r) => ({ key: r.id, changes: { synced: 1 as const } })));
+      for (const r of rows.filter((x) => taken.has(x.id))) {
+        // Its round was the other account's too, even if it was imported from a separate file, before or after this.
+        const known = await db.sessions.get(r.sessionId);
+        await db.attempts.put({ ...r, id: copyId(r.id), sessionId: known ? r.sessionId : ownId(r.sessionId, userId) });
+        await db.attempts.delete(r.id);
+      }
+    });
     uploaded = true;
   }
   return uploaded;
