@@ -1,4 +1,4 @@
--- Zetamac Trainer — Supabase schema.
+-- twelvetens: Supabase schema.
 -- Run once in Supabase → SQL Editor → New query → paste → Run. Safe to re-run.
 
 -- ---------- sessions ----------

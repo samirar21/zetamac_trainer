@@ -18,7 +18,7 @@ export function buildReport(attempts: readonly Attempt[], sessions: readonly Ses
   const L: string[] = [];
   const now = new Date();
   const recent = attempts.slice(-3000);
-  L.push('ZETAMAC TRAINER REPORT');
+  L.push('TWELVETENS REPORT');
   L.push(`Generated: ${now.toISOString().slice(0, 16).replace('T', ' ')} UTC`);
   L.push(`Device filter: ${device ?? 'all'} | attempts analysed: ${recent.length} (most recent) | total logged: ${attempts.length}`);
   L.push('Classic = Zetamac defaults: +/− 2–100, ×/÷ 2–12 × 2–100, 120 s. Times are seconds per problem (shown → correct).');

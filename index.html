@@ -5,19 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="theme-color" content="#0F1E33" />
     <meta name="color-scheme" content="dark" />
-    <title>Zetamac trainer: timed arithmetic practice</title>
+    <title>twelvetens: timed arithmetic practice</title>
     <meta name="description" content="Two minutes of arithmetic at Zetamac’s default settings. Every answer is timed, and drills are built from the problems you’re slow on." />
+    <!-- The address comes from VITE_SITE_URL. This file is served for every page, so only the homepage gets a canonical address. -->
+    <script>
+      if (location.pathname === '/') document.head.append(Object.assign(document.createElement('link'), { rel: 'canonical', href: '%SITE_URL%/' }));
+    </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Zetamac trainer" />
-    <meta property="og:title" content="Zetamac trainer: timed arithmetic practice" />
+    <meta property="og:site_name" content="twelvetens" />
+    <meta property="og:title" content="twelvetens: timed arithmetic practice" />
     <meta property="og:description" content="Most trainers give you random problems. This one finds the ones you’re slow on and drills them." />
-    <meta property="og:url" content="https://zetamac-trainer-five.vercel.app/" />
-    <meta property="og:image" content="https://zetamac-trainer-five.vercel.app/og.png" />
+    <meta property="og:url" content="%SITE_URL%/" />
+    <meta property="og:image" content="%SITE_URL%/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="The headline “Find the problems you’re slow on” above a times table with the slow problems marked in orange." />
+    <meta property="og:image:alt" content="The headline “A 2-minute mental math test that finds what you’re slow on.” above part of a times table, with the slow problems in orange." />
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
