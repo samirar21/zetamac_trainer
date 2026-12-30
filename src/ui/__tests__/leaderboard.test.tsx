@@ -76,6 +76,16 @@ it('marks the player’s own row, and counts new rounds before reading the list'
   expect(host.querySelector('.lb-gap')).toBeNull();
 });
 
+it('says how to report a username, when someone else is listed', async () => {
+  mock.places.mockResolvedValue([place(1, 'me_1', true)]);
+  await show();
+  expect(host.querySelector('.lb-report')).toBeNull();
+  mock.places.mockResolvedValue([place(1, 'ada'), place(2, 'me_1', true)]);
+  await click('All time');
+  await settle();
+  expect(host.querySelector('.lb-report a')).not.toBeNull();
+});
+
 it('sets the player’s place apart when it is below the top 100', async () => {
   mock.places.mockResolvedValue([...Array.from({ length: 100 }, (_, i) => place(i + 1, `p${i}`)), place(142, 'me_1', true)]);
   await show();

@@ -204,6 +204,7 @@
 .lb tr:not(.own) :is(.lb-rank, .lb-date) { color: var(--text-2); }
 /* A clear break before the player's own place, when it is below the ones listed. */
 .lb .lb-gap td { height: var(--s7); border-bottom-color: var(--border); color: var(--text-2); font-size: var(--t-note); }
+.lb-report { margin-top: var(--s4); overflow-wrap: anywhere; }
 .lb-outline { display: grid; gap: var(--s1); }
 .lb-outline .hold { height: 44px; border-radius: var(--r-control); }
 .lb-note { display: grid; gap: var(--s4); justify-items: start; }

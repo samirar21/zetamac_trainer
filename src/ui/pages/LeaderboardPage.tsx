@@ -182,7 +182,14 @@ export default function LeaderboardPage() {
         {rows ? (
           <div className="swap-in" key={key}>
             {rows.length ? (
-              <List rows={rows} caption={`Best Classic rounds ${ON[device]}, ${range === 'week' ? 'last 7 days' : 'all time'}`} />
+              <>
+                <List rows={rows} caption={`Best Classic rounds ${ON[device]}, ${range === 'week' ? 'last 7 days' : 'all time'}`} />
+                {rows.some((r) => !r.isMe) && (
+                  <p className="note quiet lb-report">
+                    To report a username, contact <Contact />.
+                  </p>
+                )}
+              </>
             ) : (
               <div className="lb-note">
                 <p className="lead">{`Nobody is on the ${LIST[device]} ${range === 'week' ? 'this week' : 'yet'}.`}</p>
