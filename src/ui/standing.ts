@@ -4,6 +4,7 @@ import { slowName, slowTypes } from '../analytics/slowest';
 import { focusLabel, type FocusSpec } from '../drill/focus';
 import { loadHistory } from '../drill/launch';
 import { focusPresetFor } from '../drill/preset';
+import { roundSaved } from '../logging/logger';
 import { allSessions } from '../logging/repo';
 
 /** What the scoreboard shows a returning player. */
@@ -16,6 +17,7 @@ export interface Standing {
 }
 
 export async function loadStanding(device: DeviceType): Promise<Standing> {
+  await roundSaved();
   const [sessions, history] = await Promise.all([allSessions(), loadHistory(device)]);
   const top = slowTypes(history).types[0];
   const drill = top && focusPresetFor([top.key]);

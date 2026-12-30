@@ -57,13 +57,19 @@
   .scale { --bar: 44px; --axis: 124px; height: 560px; margin: var(--s6) 0 var(--s5); }
   .scale-bar { left: var(--axis); right: auto; top: 0; bottom: 0; width: var(--bar); height: auto; flex-direction: column; }
   .scale-bar i + i { border-left: 0; border-top: 2px solid var(--panel); }
-  .scale-band { left: calc(var(--axis) + var(--bar) + var(--s4)); top: calc(var(--p) * 100%); padding: 0; }
+  .scale-band { left: calc(var(--axis) + var(--bar) + var(--s4)); right: 0; top: calc(var(--p) * 100%); padding: 0; white-space: normal; }
   .scale-trail { left: calc(var(--axis) - 6px); top: calc(var(--p) * 100%); width: 4px; height: calc(var(--len) * 100%); transform: scaleY(var(--fill, 1)); }
   .scale-runner { transform: translateY(var(--shift, 0%)); }
   .scale-mark, .scale-mark.flip { left: 0; top: calc(var(--p) * 100%); width: calc(var(--axis) + var(--bar)); height: auto; padding: var(--s2) 0 0; text-align: left; }
   .scale-mark.flip { padding: 0 0 var(--s2); transform: translateY(-100%); }
   .scale-mark::before, .scale-mark.flip::before { left: 0; right: 0; top: -2px; bottom: auto; width: auto; height: 4px; }
   .scale-mark.flip::before { top: auto; bottom: -2px; }
+}
+
+/* The smallest phones: every range on one line. */
+@media (max-width: 359px) {
+  .scale { --axis: 104px; }
+  .scale-band { left: calc(var(--axis) + var(--bar) + var(--s3)); }
 }
 
 .story { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s6); }

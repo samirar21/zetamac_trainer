@@ -7,17 +7,18 @@ import { Tabs } from './kit/Tabs';
 import { loadPrefs, savePrefs, type Prefs } from './prefs';
 import { AccountLink } from './components/AccountLink';
 import { RouteLink } from './components/RouteLink';
-import { DataShell, ProgressShell } from './components/PageShell';
+import { DataShell, LeaderboardShell, ProgressShell } from './components/PageShell';
 import { FailureBoundary } from './components/Failure';
 import { requestSync } from '../sync/scheduler';
-import { applyUpdate, onUpdateAvailable, updateAvailable } from '../pwa';
+import { applyUpdate, onUpdateAvailable, pageChanged, updateAvailable } from '../updates';
 
 // Heavy pages are split out so the play screen loads (and runs) with the smallest possible bundle.
 const DashboardPage = lazy(PAGES.dashboard);
+const LeaderboardPage = lazy(PAGES.leaderboard);
 const DataPage = lazy(PAGES.data);
 const LegalPage = lazy(PAGES.legal);
 
-const NAV = (['play', 'dashboard', 'data'] as const).map((id) => ({ id, label: { play: 'Play', dashboard: 'Progress', data: 'Data' }[id], href: hrefOf(id) }));
+const NAV = (['play', 'dashboard', 'leaderboard', 'data'] as const).map((id) => ({ id, label: { play: 'Play', dashboard: 'Progress', leaderboard: 'Leaderboard', data: 'Data' }[id], href: hrefOf(id) }));
 
 export function App() {
   const route = useRoute();
@@ -25,11 +26,8 @@ export function App() {
   const [running, setRunning] = useState(false);
   const [hasUpdate, setHasUpdate] = useState(updateAvailable);
   useEffect(() => onUpdateAvailable(() => setHasUpdate(true)), []);
-  // Apply a new version automatically when it can’t disturb anything: right after load (before a run
-  // could have started) or on the dashboard/data pages. Never during a run or on a fresh end screen.
-  useEffect(() => {
-    if (hasUpdate && !running && (performance.now() < 10_000 || route !== 'play')) applyUpdate();
-  }, [hasUpdate, running, route]);
+  // Runs after the new page's own effects, so a round it starts at once already holds the reload back.
+  useEffect(() => pageChanged(), [route]);
   const setPrefs = useCallback((p: Prefs) => {
     setPrefsState(p);
     savePrefs(p);
@@ -49,11 +47,12 @@ export function App() {
     requestSync('load');
   }, []);
 
-  // Warm the Progress and Data chunks once the browser is idle, so they open instantly. Skipped mid-run.
+  // Warm the other pages’ chunks once the browser is idle, so they open instantly. Skipped mid-run.
   useEffect(() => {
     const warm = () => {
       if (document.documentElement.classList.contains('is-playing')) return;
       preload('dashboard');
+      preload('leaderboard');
       preload('data');
     };
     const hasIdle = 'requestIdleCallback' in window;
@@ -88,7 +87,7 @@ export function App() {
           <header className="nav">
             <RouteLink to="play" className="wordmark">
               <span translate="no">
-                zetamac<span className="wordmark-end"> trainer</span>
+                <b>twelve</b>tens
               </span>
             </RouteLink>
             {hasUpdate && (
@@ -105,8 +104,9 @@ export function App() {
         <FailureBoundary key={route}>
           {route === 'play' && <PlayPage key={visit} prefs={prefs} setPrefs={setPrefs} onRunningChange={setRunning} onRunSaved={onRunSaved} />}
           {route === 'missing' && <NotFoundPage />}
-          <Suspense fallback={route === 'dashboard' ? <ProgressShell /> : route === 'data' ? <DataShell /> : <div className="page" aria-busy="true" />}>
+          <Suspense fallback={route === 'dashboard' ? <ProgressShell /> : route === 'leaderboard' ? <LeaderboardShell /> : route === 'data' ? <DataShell /> : <div className="page" aria-busy="true" />}>
             {route === 'dashboard' && <DashboardPage />}
+            {route === 'leaderboard' && <LeaderboardPage />}
             {route === 'data' && <DataPage />}
             {(route === 'privacy' || route === 'terms') && <LegalPage doc={route} />}
           </Suspense>
@@ -123,10 +123,11 @@ export function App() {
 }
 
 const TITLES: Record<Route, string> = {
-  play: 'Zetamac trainer: timed arithmetic practice',
-  dashboard: 'Progress | Zetamac trainer',
-  data: 'Data | Zetamac trainer',
-  privacy: 'Privacy | Zetamac trainer',
-  terms: 'Terms | Zetamac trainer',
-  missing: 'Page not found | Zetamac trainer',
+  play: 'twelvetens: timed arithmetic practice',
+  dashboard: 'Progress | twelvetens',
+  leaderboard: 'Leaderboard | twelvetens',
+  data: 'Data | twelvetens',
+  privacy: 'Privacy | twelvetens',
+  terms: 'Terms | twelvetens',
+  missing: 'Page not found | twelvetens',
 };

@@ -1,6 +1,10 @@
 import type { Attempt, Session } from '../core/types';
 import { db } from './db';
 
+let lastRound: Promise<void> = Promise.resolve();
+/** Resolves once the last round that ended is in the database, so what is read next includes it. */
+export const roundSaved = () => lastRound;
+
 /**
  * Collects attempts during a run without touching IndexedDB on the hot path.
  * Writes are batched and scheduled when the browser is idle; `close()` flushes the rest.
@@ -40,7 +44,11 @@ export class AttemptLogger {
   }
 
   /** Flush remaining attempts and store the session summary. */
-  async close(session: Session): Promise<void> {
+  close(session: Session): Promise<void> {
+    return (lastRound = this.finish(session));
+  }
+
+  private async finish(session: Session): Promise<void> {
     await this.flush();
     try {
       await db.sessions.put({ ...session, synced: 0 });

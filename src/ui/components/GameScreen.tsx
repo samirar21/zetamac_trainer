@@ -107,16 +107,16 @@ export function GameScreen({ config, device, phoneKeyboard, onFinish, onAbort, o
       }
     };
 
-    const finish = (aborted: boolean, again = false) => {
-      if (over) return;
+    const stop = () => {
       over = true;
-      const now = Math.min(performance.now(), endAt);
-      engine.end(now);
+      engine.end(Math.min(performance.now(), endAt));
       clearInterval(interval);
       clearTimeout(timeout);
       window.removeEventListener('keydown', onKey, true);
       handlers.current = null;
-      if (physicalDigit && device === 'mobile') rememberKeyboard();
+    };
+    /** Persists in the background; the end screen shows immediately. */
+    const save = (aborted: boolean) => {
       const session: Session = {
         id: sessionId,
         mode,
@@ -130,9 +130,14 @@ export function GameScreen({ config, device, phoneKeyboard, onFinish, onAbort, o
         aborted,
         ...(label ? { label } : {}),
       };
-      const result = { session, attempts: logger.all };
-      // Persist in the background; the end screen shows immediately.
       void logger.close(session);
+      return { session, attempts: logger.all };
+    };
+    const finish = (aborted: boolean, again = false) => {
+      if (over) return;
+      stop();
+      if (physicalDigit && device === 'mobile') rememberKeyboard();
+      const result = save(aborted);
       (again ? onRestart : aborted ? onAbort : onFinish)(result);
     };
 
@@ -221,14 +226,10 @@ export function GameScreen({ config, device, phoneKeyboard, onFinish, onAbort, o
     return () => {
       inputEl.removeEventListener('blur', onBlur);
       window.removeEventListener('focus', hold);
-      // Unmount mid-run (navigation) counts as abort, but without callbacks.
+      // Leaving mid-round (the browser's Back button) is a stopped round: the answers so far still count.
       if (!over) {
-        over = true;
-        engine.end(performance.now());
-        clearInterval(interval);
-        clearTimeout(timeout);
-        window.removeEventListener('keydown', onKey, true);
-        handlers.current = null;
+        stop();
+        if (engine.score > 0) save(true);
       }
     };
     // Run once per mount; config identity is fixed for a run.

@@ -2,6 +2,30 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
+const DEFAULT_SITE_URL = 'https://zetamac-trainer-five.vercel.app';
+
+/** The public address, without a trailing slash. "twelvetens.com" and "https://twelvetens.com/" both work. */
+export function siteUrl(value: string | undefined): string {
+  const v = value?.trim() || DEFAULT_SITE_URL;
+  try {
+    return new URL(/^https?:\/\//i.test(v) ? v : `https://${v}`).origin;
+  } catch {
+    throw new Error(`VITE_SITE_URL is not a web address: "${v}". Use something like https://twelvetens.com`);
+  }
+}
+
+/** Fill in the site's address in index.html, for link previews and search engines. */
+function siteAddress(): Plugin {
+  let url = '';
+  return {
+    name: 'site-address',
+    configResolved(config) {
+      url = siteUrl(config.env.VITE_SITE_URL as string | undefined);
+    },
+    transformIndexHtml: { order: 'pre', handler: (html) => html.replaceAll('%SITE_URL%', url) },
+  };
+}
+
 /** Preload the self-hosted font, so the first paint already uses it. */
 function preloadFonts(): Plugin {
   return {
@@ -28,7 +52,7 @@ function notFoundPage(): Plugin {
       handler(_opts, bundle) {
         const index = bundle['index.html'];
         if (index?.type !== 'asset') return this.error('index.html is missing from the bundle, so 404.html cannot be made');
-        const html = String(index.source).replace(/<title>[^<]*<\/title>/, '<title>Page not found | Zetamac trainer</title>\n    <meta name="robots" content="noindex" />');
+        const html = String(index.source).replace(/<title>[^<]*<\/title>/, '<title>Page not found | twelvetens</title>\n    <meta name="robots" content="noindex" />');
         this.emitFile({ type: 'asset', fileName: '404.html', source: html });
       },
     },
@@ -37,6 +61,7 @@ function notFoundPage(): Plugin {
 
 export default defineConfig({
   plugins: [
+    siteAddress(),
     preloadFonts(),
     notFoundPage(),
     react(),
@@ -45,8 +70,10 @@ export default defineConfig({
       injectRegister: false,
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Zetamac Trainer',
-        short_name: 'Zetamac',
+        // No `id`, and start_url stays "/": together they identify the app, so changing either would make
+        // copies people have already installed a different app.
+        name: 'twelvetens',
+        short_name: 'twelvetens',
         description: 'Timed arithmetic at Zetamac’s default settings, with drills built from the problems you’re slow on.',
         theme_color: '#0F1E33',
         background_color: '#0F1E33',

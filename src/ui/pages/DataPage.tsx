@@ -10,12 +10,14 @@ import { RouteLink } from '../components/RouteLink';
 import { Stats } from '../components/PageShell';
 import { Button, ReportingButton } from '../kit/Button';
 import { Section, plural } from '../kit/kit';
+import { keepPage, useKeepPage } from '../../updates';
 
 type Counts = Awaited<ReturnType<typeof counts>>;
 type Message = { text: string; ok: boolean };
 const when = (t: number) => new Date(t).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
 export default function DataPage() {
+  useKeepPage('view'); // a typed email, a file chooser and messages would be lost, also while the tab is hidden
   const [c, setC] = useState<Counts | null>(null);
   const [solved, setSolved] = useState<number | null>(null);
   const [blocked, setBlocked] = useState(false);
@@ -59,9 +61,9 @@ export default function DataPage() {
     }
   };
   const exports: [string, string, string, () => Promise<void>][] = [
-    ['Full backup', 'Everything, in one file you can import on another device.', 'Download JSON', save(`zetamac-backup-${stamp}.json`, async () => JSON.stringify(await buildBackup()), 'application/json')],
-    ['Problems', 'One row for each problem, with every timing.', 'Download problems CSV', save(`zetamac-problems-${stamp}.csv`, attemptsCsv, 'text/csv')],
-    ['Rounds', 'One row for each round: score, type, settings and date.', 'Download rounds CSV', save(`zetamac-sessions-${stamp}.csv`, sessionsCsv, 'text/csv')],
+    ['Full backup', 'Everything, in one file you can import on another device.', 'Download JSON', save(`twelvetens-backup-${stamp}.json`, async () => JSON.stringify(await buildBackup()), 'application/json')],
+    ['Problems', 'One row for each problem, with every timing.', 'Download problems CSV', save(`twelvetens-problems-${stamp}.csv`, attemptsCsv, 'text/csv')],
+    ['Rounds', 'One row for each round: score, type, settings and date.', 'Download rounds CSV', save(`twelvetens-sessions-${stamp}.csv`, sessionsCsv, 'text/csv')],
   ];
 
   return (
@@ -149,12 +151,15 @@ function Importer({ onDone }: { onDone: (m: Message) => void }) {
   const file = useRef<HTMLInputElement>(null);
   const run = async (f: File | undefined) => {
     if (!f) return;
+    const release = keepPage('work');
     try {
       const r = await importFile(f.name, await f.text());
       if (!r.sessions && !r.attempts) return onDone({ text: 'Nothing new in that file. Its rounds are already here, or it isn’t a backup from this site.', ok: true });
       onDone({ text: `Imported ${plural(r.sessions, 'round')} and ${plural(r.attempts, 'problem')}.`, ok: true });
     } catch (err) {
       onDone({ text: err instanceof Error && !(err instanceof SyntaxError) && err.message.length < 90 ? `Nothing was imported. ${err.message}` : 'Nothing was imported. That file isn’t a backup from this site. Choose a JSON or CSV file you downloaded under Export.', ok: false });
+    } finally {
+      release();
     }
   };
   return (

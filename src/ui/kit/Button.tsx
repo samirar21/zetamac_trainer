@@ -28,17 +28,17 @@ export function Button({ variant = 'secondary', size, shortcut, className, child
 }
 
 /** The same button as a link to another page of the app. */
-export function ButtonLink({ to, variant = 'secondary', size, children }: Look & { to: Route; children: ReactNode }) {
+export function ButtonLink({ to, query = '', variant = 'secondary', size, children }: Look & { to: Route; /** Added to the address, such as ?next=leaderboard. */ query?: string; children: ReactNode }) {
   return (
     <a
-      href={hrefOf(to)}
+      href={hrefOf(to) + query}
       className={cls(variant, size)}
       onPointerEnter={() => preload(to)}
       onFocus={() => preload(to)}
       onClick={(e: MouseEvent) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
         e.preventDefault();
-        navigate(to);
+        navigate(to, query);
       }}
     >
       {children}

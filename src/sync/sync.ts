@@ -1,6 +1,8 @@
 import { db, getMeta, setMeta } from '../logging/db';
 import { claimLocalData, clearLocalData, unsyncedCount } from '../logging/ownership';
+import { returnPath } from './authReturn';
 import { googleEnabled, supabase } from './client';
+import { postAfterSync } from './leaderboard';
 import { attemptFromDb, attemptToDb, sessionFromDb, sessionToDb, type AttemptDbRow, type SessionDbRow } from './mapping';
 import { getSyncStatus, requestSync, setSyncStatus } from './scheduler';
 
@@ -52,19 +54,22 @@ async function doSync(): Promise<void> {
   try {
     // Never upload one account's local runs into another account on a shared browser.
     await claimLocalData(session.user.id);
-    await push();
+    const uploaded = await push();
     await pull(session.user.id);
     const now = Date.now();
     await setMeta('lastSyncAt', now);
     setSyncStatus({ state: 'idle', lastSyncAt: now, email });
+    void postAfterSync(uploaded); // not part of the sync: it can fail without anything being wrong here
   } catch (e) {
     const message = e instanceof Error ? e.message : String((e as { message?: string })?.message ?? e);
     setSyncStatus({ state: 'error', message, email });
   }
 }
 
-async function push() {
+/** True when any round was uploaded. */
+async function push(): Promise<boolean> {
   const sb = supabase();
+  let uploaded = false;
   // Sessions first, then attempts. Rows are immutable, so duplicates are simply ignored.
   for (;;) {
     const rows = await db.sessions.where('synced').equals(0).limit(PUSH_CHUNK).toArray();
@@ -72,6 +77,7 @@ async function push() {
     const { error } = await sb.from('sessions').upsert(rows.map(sessionToDb), { onConflict: 'id', ignoreDuplicates: true });
     if (error) throw error;
     await db.sessions.bulkUpdate(rows.map((r) => ({ key: r.id, changes: { synced: 1 as const } })));
+    uploaded = true;
   }
   for (;;) {
     const rows = await db.attempts.where('synced').equals(0).limit(PUSH_CHUNK).toArray();
@@ -79,7 +85,9 @@ async function push() {
     const { error } = await sb.from('attempts').upsert(rows.map(attemptToDb), { onConflict: 'id', ignoreDuplicates: true });
     if (error) throw error;
     await db.attempts.bulkUpdate(rows.map((r) => ({ key: r.id, changes: { synced: 1 as const } })));
+    uploaded = true;
   }
+  return uploaded;
 }
 
 interface Cursor {
@@ -130,7 +138,7 @@ async function pull(userId: string) {
 
 // ---------- Auth ----------
 function redirectTo() {
-  return `${location.origin}/data`;
+  return location.origin + returnPath(location.search);
 }
 
 export async function signInWithEmail(email: string): Promise<void> {

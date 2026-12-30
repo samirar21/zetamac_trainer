@@ -1,6 +1,5 @@
 import { addFeatures, factKey, parseFactKey, subFeatures } from '../core/categories';
 import { CLASSIC_SETTINGS } from '../core/settings';
-import type { Op } from '../core/types';
 import type { Pair } from '../analytics/classicDist';
 
 /** A user-chosen focus area. */
@@ -71,10 +70,6 @@ export function describeFocus(spec: FocusSpec): string {
   const list = spec.op === 'add' ? ADD_FEATURES : SUB_FEATURES;
   const names = spec.features.map((f) => list.find((x) => x.key === f)?.label ?? MORE_LABELS[f] ?? f);
   return `${spec.op === 'add' ? 'Addition' : 'Subtraction'}${names.length ? ': ' + names.join(' + ') : ' (all)'}`;
-}
-
-export function poolOps(pool: Pair[]): Set<Op> {
-  return new Set(pool.map((p) => p.op));
 }
 
 export function poolFactKeys(pool: Pair[]): Set<string> {

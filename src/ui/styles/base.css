@@ -15,7 +15,7 @@ button, a, input, select, label { touch-action: manipulation; }
 a { color: inherit; }
 
 .h1, .h2, .h3 { font-family: var(--font-display); font-stretch: var(--narrow); font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
-.h1 { font-size: var(--t-h1); line-height: 1.08; }
+.h1 { font-size: var(--t-h1); line-height: 1.08; overflow-wrap: break-word; }
 .h2 { font-size: var(--t-h2); line-height: 1.12; }
 .h3 { font-size: var(--t-h3); line-height: 1.2; letter-spacing: -0.01em; }
 .lead { font-size: var(--t-lead); line-height: 1.5; }

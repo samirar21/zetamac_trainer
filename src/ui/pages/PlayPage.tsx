@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
-import { CLASSIC_SETTINGS, cloneSettings, sanitizeSettings } from '../../core/settings';
+import { CLASSIC_SETTINGS, cloneSettings, sanitizeSettings, settingsProblems } from '../../core/settings';
 import { generateProblem } from '../../core/generator';
 import { defaultRng } from '../../core/rng';
 import type { GameSettings } from '../../core/types';
@@ -17,6 +17,7 @@ import { openPhoneKeyboard } from '../keyboard';
 import { shapeOfSettings } from '../shape';
 import { takeIntent } from '../intent';
 import { readParam, writeParam } from '../urlState';
+import { keepPage, useKeepPage } from '../../updates';
 
 type Phase = { kind: 'ready' } | { kind: 'run'; key: number } | { kind: 'end'; result: RunResult; aborted: boolean };
 type Make = () => Promise<RunConfig> | RunConfig;
@@ -54,6 +55,9 @@ export function PlayPage({ prefs, setPrefs, onRunningChange, onRunSaved }: Props
   // Re-resolved on every phase change, so a remembered keyboard applies from the next round (never mid-round).
   const device = useMemo(() => resolveDevice(prefs.device), [prefs.device, phase]);
   const running = phase.kind === 'run';
+  // What an update must not take away: a round, a result, and choices that aren't stored (Focus, an unfinished Custom field).
+  const unsaved = tab === 'focus' || (tab === 'custom' && Object.keys(settingsProblems(prefs.custom)).length > 0);
+  useKeepPage(running ? 'work' : phase.kind === 'end' || unsaved ? 'view' : null);
 
   // Decided from a flag before the first paint (no flash for returning players), then checked against the database.
   const [first, setFirst] = useState(() => !localStorage.getItem('zt.returning') && getSyncStatus().state !== 'idle');
@@ -79,10 +83,15 @@ export function PlayPage({ prefs, setPrefs, onRunningChange, onRunSaved }: Props
   const start = useCallback(
     async (make: Make, launch: DrillLaunch | null = null) => {
       if (prefs.device === 'mobile' && prefs.phoneKeyboard) openPhoneKeyboard();
-      const cfg = await make();
-      setAgain({ make, launch });
-      setConfig(cfg);
-      setPhase((p) => ({ kind: 'run', key: (p.kind === 'run' ? p.key : 0) + 1 }));
+      const release = keepPage('work'); // a drill reads its history first; the round counts from the key press
+      try {
+        const cfg = await make();
+        setAgain({ make, launch });
+        setConfig(cfg);
+        setPhase((p) => ({ kind: 'run', key: (p.kind === 'run' ? p.key : 0) + 1 }));
+      } finally {
+        setTimeout(release, 100); // by then the round holds the page itself
+      }
     },
     [prefs.device, prefs.phoneKeyboard],
   );
@@ -97,7 +106,11 @@ export function PlayPage({ prefs, setPrefs, onRunningChange, onRunSaved }: Props
   const drillNow = useCallback((focus: FocusSpec) => startDrill(focus, SHORT_DRILL_SEC), [startDrill]);
 
   // Before paint, so the navigation comes and goes in the same frame as the round.
-  useLayoutEffect(() => onRunningChange(running), [running, onRunningChange]);
+  // Also when the browser's Back button leaves in the middle of a round.
+  useLayoutEffect(() => {
+    onRunningChange(running);
+    return () => onRunningChange(false);
+  }, [running, onRunningChange]);
 
   // Hand-off from the Progress page.
   useEffect(() => {

@@ -91,13 +91,3 @@ export function sameRound(a: GameSettings, b: GameSettings): boolean {
     (!(a.ops.mul || a.ops.div) || (eq(a.mulA, b.mulA) && eq(a.mulB, b.mulB)))
   );
 }
-
-export function isClassicSettings(s: GameSettings): boolean {
-  const c = CLASSIC_SETTINGS;
-  const eq = (x: Range, y: Range) => x.min === y.min && x.max === y.max;
-  return (
-    s.durationSec === c.durationSec &&
-    eq(s.addA, c.addA) && eq(s.addB, c.addB) && eq(s.mulA, c.mulA) && eq(s.mulB, c.mulB) &&
-    s.ops.add && s.ops.sub && s.ops.mul && s.ops.div
-  );
-}

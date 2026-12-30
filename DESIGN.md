@@ -16,7 +16,7 @@ Dark only (`color-scheme: dark`). Tokens live in `src/ui/styles/tokens.css`; nev
 | `--text` | `#F2F5F9` | text, headings, problems, focus ring |
 | `--text-2` | `#A9B8CC` | secondary text |
 | `--border` | `#7C95B8` | the edge of anything you can operate |
-| `--line` | `--border` at 38% | hairlines, band and panel edges. Never the only edge of a control |
+| `--line` | `--border` at 38% | hairlines and panel edges, not bands. Never the only edge of a control |
 | `--orange` | `#FF8A3D` | act here, or this is you |
 | `--orange-hover` | `#FFA566` | a solid orange button under the pointer |
 | `--on-orange` | `#0F1E33` | text on orange and on `--danger` |
@@ -53,10 +53,15 @@ One typeface, **Encode Sans** (variable, self-hosted). It has a width axis, so h
 Spacing: `--s1` 4, `--s2` 8, `--s3` 12, `--s4` 20, `--s5` 32, `--s6` 52, `--s7` 84, `--s8` 136 (phone: `--s7` 68, `--s8` 100). Every margin and gap uses one of these. Space between groups is at least two steps larger than space inside them.
 
 - The game sits on the centre axis. Everything else starts on one left edge (`--gutter`), in a 1120px column.
-- Sections are full-width bands, alternating `--bg` and `--panel`. The lighter bands fade in and out of the dark, with no line: over about a quarter of a screen on the homepage, and over 150px (at most a third of the band) on Progress and Data. The first screen, Progress's and Data's page heads are `--bg`. Content inside a band keeps the shared left edge. Privacy and Terms are plain text pages without bands.
+- Sections are full-width bands, alternating `--bg` and `--panel`. The lighter bands fade in and out of the dark, with no line: over about a quarter of a screen on the homepage, and over 150px (at most a third of the band) on Progress, Leaderboard and Data. The first screen and the page heads of Progress, Leaderboard and Data are `--bg`. Content inside a band keeps the shared left edge. Privacy and Terms are plain text pages without bands.
 - Hairlines separate rows of the same list. A panel (menu, dialog, bordered group) always has a 1px border, because the navy shades are close together. No panel inside a panel.
 - Corners: cells 2px, controls 4px, dialog 12px. Inner is always smaller than outer. No shadows.
 - Works from 320px wide with no sideways scrolling. Touch targets are at least 44 × 44px, except links inside a sentence.
+
+## Name and navigation
+- The name is **twelvetens**: one word, always lowercase, also in text. The wordmark sets "twelve" at 700 and "tens" at 400, both `--text`, and is marked `translate="no"`. Page titles are "Progress | twelvetens". Avoid starting a sentence with the name.
+- Wide screens have one 64px row: wordmark, then Play, Progress, Leaderboard, Data, then the account. From 700px down it is two rows, 100px together: wordmark and account, then the four pages sharing the width. The full name and full labels fit from 320px, with room for "Update app" and "Sync paused". Don't shorten labels or swap the name for the icon.
+- Below 360px the account link gives way while "Update app" is showing.
 
 ## The game
 - First screen: navigation, the headline, the scoreboard, the operations that will come up, Start round, then one row with the round types and, set apart from them, the Input menu. It fills `100svh`, and everything down to Start fits without scrolling at 1440 × 900 and 375 × 667.
@@ -69,7 +74,7 @@ Spacing: `--s1` 4, `--s2` 8, `--s3` 12, `--s4` 20, `--s5` 32, `--s6` 52, `--s7` 
 - The answer is a real `<input inputmode="numeric" autocomplete="off">` that keeps focus. Phones use the built-in keypad by default, so nothing can cover the problem; the phone's own keyboard is an option under Input.
 - The round type is always marked in its row. Settings that apply to every type, such as Input, are never tabs in that row.
 - Custom plays exactly what its form shows. Anything it couldn't play gets a message under the field, a 3px field border, and a disabled Start until it's fixed (`settingsProblems` in `src/core/settings.ts`). Nothing is corrected silently.
-- Keys: Enter starts from the page, from the selected round type, and from a Custom field when the settings are valid. Any other focused button or link keeps its own Enter. On the result, Enter drills the slowest problems. R restarts at any point. Esc stops, then goes back to the start.
+- Keys: Enter starts from the page, from the selected round type, and from a Custom field when the settings are valid. Any other focused button or link keeps its own Enter, so going to Play moves the focus from the link to the page. On the result, Enter drills the slowest problems. R restarts at any point. Esc stops, then goes back to the start.
 - Answers are never negative, so there is no minus key.
 
 ## The result
@@ -89,6 +94,13 @@ In order: score, change from best (after a stopped round: "Score not saved. Your
 - Data leads with two large stats, rounds and problems solved, both counted from what is stored.
 - The import area is a dashed frame that turns orange while a file is over it.
 
+## Leaderboard
+- The page head has the title and one line saying what counts, and beside it a `.box` with the player's own part: sign in, join, or their username with Change username and Leave. On phones the box comes before the list.
+- Next band: This week or All time, Keyboard or Phone, both `kit/Tabs`, kept in the address. It opens on This week and on the device in use. Each tab only ever shows its own answer.
+- A `.tbl` straight on the band: rank, player, score, date. No medals, avatars or colours for the top places. The player's own row is orange and says "(you)". Below the top 100 it comes after a break that names the ranks left out, if any. Their rank is also in one line above the table, so nobody has to scroll for it.
+- Joining says what becomes public before the button. Username errors appear in place of the rule under the field, with a 3px border.
+- Nothing about it appears on the homepage, during a round or on the result.
+
 ## The homepage below the game
 - The example times table has a band to itself, at the full content width with large cells.
 - **Score scale:** one thick bar in five steps of `--data`, dark to light, with the ranges under it at `--t-h3`. A marker is a pin through the bar. My first score, 23, is `--text`; orange is only the player's own best. Phones turn the bar upright.
@@ -105,8 +117,8 @@ In order: score, change from best (after a stopped round: "Score not saved. Your
 - **Tabs:** always `kit/Tabs.tsx`: main navigation, round types, tables, drill length, practice. One `--strong` highlight rests behind the selected tab, glides to the tab under the pointer or focus, and glides home. A 2px orange underline marks the selection and slides on click. A hidden bold copy of each label keeps widths fixed.
 - **Menus:** always `kit/Menu.tsx`, never a native select. The button behaves like any `secondary` button and stays filled while its list is open. The button is as wide as its longest option. A note under the options says what the choice affects, when that isn't obvious.
 - **Links** in text are underlined and turn orange on hover.
-- **Tables** (the result screen): `--border` rule under the head, hairlines between rows, numbers right-aligned. No stripes.
-- **Bordered panels:** `.box`, in whichever navy its band isn't, with a 1px edge. Progress and Data use the full content width.
+- **Tables** (the result screen and the leaderboard): `--border` rule under the head, hairlines between rows, numbers right-aligned. No stripes.
+- **Bordered panels:** `.box`, in whichever navy its band isn't, with a 1px edge. Progress, Leaderboard and Data use the full content width.
 - **Bar rows** (`kit/BarRows.tsx`): Where you lose points, Slowest problems, Operations, and Addition and subtraction all use them. A large number in `--text`, the name, what it means, and a bar. The first row's bar is orange, the rest blue; Operations splits its bar into thinking and typing instead.
 - **Score chart** (`charts/TrendChart.tsx`): rounds are blue dots, best so far is a dashed blue line, the 10-round average is the orange line, and the personal best is one orange point with its score. Score tiers are labelled lines; names never cover data. The readout is a tooltip at the point (score, date, round type, change from the round before) that follows the pointer, a finger or the arrow keys with no delay. Click, tap or Enter opens the round's problems below, with a Drill button.
 - **Dialog:** only to confirm something that deletes or signs out. The safe answer has focus.
